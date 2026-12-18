@@ -1,0 +1,991 @@
+{
+  "browser": {
+    "b06": {
+      "browser_export_sum_click_to_file_s": 0.644770611,
+      "browser_export_transactions": [
+        {
+          "bytes": 48098,
+          "case_id": "warm-high.launch.initial.level",
+          "elapsed_s": 0.039506791,
+          "evidence_id": null,
+          "sha256": "80e494817544291179b4a66aff016731d3b5b4462e3174c5a1993fce90321996"
+        },
+        {
+          "bytes": 51682,
+          "case_id": "design-high.launch.initial.level",
+          "elapsed_s": 0.030187996,
+          "evidence_id": null,
+          "sha256": "61ec0c3918c3584856cf1e892978789c07c467a5ad3b47088e6da051553f3dde"
+        },
+        {
+          "bytes": 45602,
+          "case_id": "warm-expected.launch.initial.level.roll.minus.high",
+          "elapsed_s": 0.016614153,
+          "evidence_id": null,
+          "sha256": "c6ffcae5089a12711a8a54c353153fa9f808e123e72cad11c848a02022250c66"
+        },
+        {
+          "bytes": 45611,
+          "case_id": "warm-expected.launch.initial.level.roll.plus.high",
+          "elapsed_s": 0.016561762,
+          "evidence_id": null,
+          "sha256": "e844286bcc8e49bb00c775b33fcc9dca1f92feee083ebc2c06c27bd7c58e86b6"
+        },
+        {
+          "bytes": 45568,
+          "case_id": "warm-expected.launch.initial.full.roll.minus.high",
+          "elapsed_s": 0.036301929,
+          "evidence_id": null,
+          "sha256": "cca4487ab6aa997fdceb4759fbea0c9517595a986baccc537896d15d813f950b"
+        },
+        {
+          "bytes": 45573,
+          "case_id": "warm-expected.launch.initial.full.roll.plus.high",
+          "elapsed_s": 0.027202212,
+          "evidence_id": null,
+          "sha256": "7381845cb3996c47a1987e679aa8a888b2adf111731a9372fd6aecc216dfc13b"
+        },
+        {
+          "bytes": 45630,
+          "case_id": "warm-expected.launch.initial.steady.roll.minus.high",
+          "elapsed_s": 0.049484821,
+          "evidence_id": null,
+          "sha256": "de4f0700875cdba936ebd8a7cdecc7243119ba66f2ebe4651ed2f2eda11bbf4e"
+        },
+        {
+          "bytes": 45638,
+          "case_id": "warm-expected.launch.initial.steady.roll.plus.high",
+          "elapsed_s": 0.033504731,
+          "evidence_id": null,
+          "sha256": "f04bace2fbf3b54c86933f62d324c3b0102670e5c291e70101baecd9aa1f5cef"
+        },
+        {
+          "bytes": 63847,
+          "case_id": "warm-expected.cruise.pack_forward.level",
+          "elapsed_s": 0.034489265,
+          "evidence_id": null,
+          "sha256": "5da870ac1ddf4b23e514ebe799b0ae9190aa9f1e3a71c241927f6c54546e2bc8"
+        },
+        {
+          "bytes": 63919,
+          "case_id": "design-expected.cruise.pack_aft.level",
+          "elapsed_s": 0.032098594,
+          "evidence_id": null,
+          "sha256": "034bae297dedb8a9b59d4748fdf3aee1242368df7691d9b5ae7395818e29f9bc"
+        },
+        {
+          "bytes": 47180,
+          "case_id": "warm-expected.launch.initial.off",
+          "elapsed_s": 0.031476826,
+          "evidence_id": null,
+          "sha256": "9552a668b2fb02a3efe590ff96bf918668978455d3b3116aa16d9befbabece89"
+        },
+        {
+          "bytes": 45560,
+          "case_id": "warm-expected.launch.initial.off.roll.minus.low",
+          "elapsed_s": 0.048439779,
+          "evidence_id": null,
+          "sha256": "29468a5702b841e01ff04eb5227ff9ae69726d6acc7eb9e481dddb87d7f32025"
+        },
+        {
+          "bytes": 45576,
+          "case_id": "warm-expected.launch.initial.off.roll.plus.low",
+          "elapsed_s": 0.034105424,
+          "evidence_id": null,
+          "sha256": "215b7235f6d547e867b7b8d7b25201f265cbe5ab9aed7c539bc9d4383713ce2f"
+        },
+        {
+          "bytes": 45556,
+          "case_id": "warm-expected.launch.established.off.roll.minus.low",
+          "elapsed_s": 0.036546833,
+          "evidence_id": null,
+          "sha256": "032f70435e4e0e1e8fc8e4b33a2f93e513d8add18c8b136e884cc9e9b30fe0d5"
+        },
+        {
+          "bytes": 45575,
+          "case_id": "warm-expected.launch.established.off.roll.plus.low",
+          "elapsed_s": 0.030901538,
+          "evidence_id": null,
+          "sha256": "7e3e443fc475062840b7cf8d7742feb98ad16c1ac04a8a70233f3296fe7d3678"
+        },
+        {
+          "bytes": 63268,
+          "case_id": "warm-high.cruise.pack_aft.level",
+          "elapsed_s": 0.016105487,
+          "evidence_id": null,
+          "sha256": "c26cd34bebc33e8cca6b13b840e397f818b2b89a21654ce56907deffeb979a65"
+        },
+        {
+          "bytes": 57248,
+          "case_id": "warm-high.cruise.pack_aft.off",
+          "elapsed_s": 0.035018186,
+          "evidence_id": null,
+          "sha256": "b58612d608f7d9c9852117727359f975d301349c5fbd3f75b63e76d6e53b925a"
+        },
+        {
+          "bytes": 12495,
+          "case_id": "warm-expected.launch.initial.off.roll.minus.high",
+          "elapsed_s": 0.014064776,
+          "evidence_id": null,
+          "sha256": "107ca8426a32eefc4db83b7c0f454b38b1e42c11874280d8862fcd648c8ae177"
+        },
+        {
+          "bytes": 12486,
+          "case_id": "warm-expected.launch.initial.off.roll.plus.high",
+          "elapsed_s": 0.025898403,
+          "evidence_id": null,
+          "sha256": "6acd8fcf26abddd8a58911d400b2bc701bdd209d11ccf8d072c2310269520bce"
+        },
+        {
+          "bytes": 224456,
+          "case_id": "warm-expected.cruise.pack_forward.level",
+          "elapsed_s": 0.024705629,
+          "evidence_id": "warm-expected.cruise.pack_forward.level:native-strips",
+          "sha256": "6dd3612b04e0da1aebe2dab3ac33a28b648392f6fc92b4e5c47b5cce45c1d37d"
+        },
+        {
+          "bytes": 22842,
+          "case_id": "low-speed.vsm",
+          "elapsed_s": 0.031555476,
+          "evidence_id": "low-speed.vsm:vsm-lift-curve",
+          "sha256": "b7c1730fd10c1260eeb86b4335a1148ee1a866ed5e5c6d7e348a94ef4f51c777"
+        }
+      ],
+      "browser_start_to_confirmed_selection_s": 1.363986327,
+      "cg_station_case_ids": [
+        "warm-expected.grid.grid-0.off",
+        "warm-expected.grid.grid-1.off",
+        "warm-expected.grid.grid-2.off",
+        "warm-expected.grid.grid-3.off",
+        "warm-expected.grid.grid-4.off",
+        "warm-expected.grid.grid-5.off",
+        "warm-expected.grid.grid-6.off",
+        "warm-expected.grid.grid-7.off",
+        "warm-expected.grid.grid-8.off",
+        "warm-expected.grid.grid-9.off",
+        "warm-expected.grid.grid-10.off",
+        "warm-expected.grid.grid-11.off",
+        "warm-expected.grid.grid-12.off",
+        "warm-expected.grid.grid-13.off",
+        "warm-expected.grid.grid-14.off",
+        "warm-expected.grid.grid-15.off",
+        "warm-expected.grid.grid-16.off"
+      ],
+      "flow5": {
+        "climb": "disabled",
+        "cruise": "disabled"
+      },
+      "focused_power_off_roll": {
+        "warm-expected.launch.initial.off.roll.minus.high": {
+          "assessment": "fail",
+          "available_roll_range_deg": [
+            0.2850999999999999,
+            -0.2850999999999999
+          ],
+          "gap": "No signed differential travel interval at this pitch",
+          "helix": -0.07,
+          "pitch_deg": 20.2851,
+          "sign": -1,
+          "status": "supported",
+          "travel_margin_deg": -0.5701999999999998
+        },
+        "warm-expected.launch.initial.off.roll.plus.high": {
+          "assessment": "fail",
+          "available_roll_range_deg": [
+            0.2850999999999999,
+            -0.2850999999999999
+          ],
+          "gap": "No signed differential travel interval at this pitch",
+          "helix": 0.07,
+          "pitch_deg": 20.2851,
+          "sign": 1,
+          "status": "supported",
+          "travel_margin_deg": -0.5701999999999998
+        }
+      },
+      "installation": {
+        "W10": "open",
+        "W9": "open",
+        "cutout": {
+          "basis": "Actual motor envelope and swept-disc CAD with post-cut clearance",
+          "disc_relief": "check full swept assembly against wing skin at the declared 15 mm post-cut clearance",
+          "motor_relief": "check transformed motor envelope against wing skin and internal structure",
+          "required_disc_clearance_mm": 15,
+          "state": "unresolved"
+        },
+        "frame": "geometry: x aft, y right, z up",
+        "interference": {
+          "disc": "separate_at_root_chord",
+          "method": "root chord axial projection screen",
+          "motor": "possible_overlap",
+          "root_chord_x_bounds_m": [
+            0.0,
+            0.36400000858729237
+          ]
+        },
+        "model": "uncut",
+        "motor": {
+          "catalog_id": "tmotor-mn2806-evo-650",
+          "envelope_x_bounds_m": [
+            0.35290000000000005,
+            0.3789
+          ],
+          "part_id": "motor",
+          "rotation_xyz_deg": [
+            0.0,
+            0.0,
+            180.0
+          ],
+          "station_xyz_m": [
+            0.3687,
+            0.0,
+            0.016
+          ],
+          "thrust_axis_xyz": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "thrust_point_xyz_m": [
+            0.401,
+            0.0,
+            0.016
+          ]
+        },
+        "propeller_disc": {
+          "axis_xyz": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "catalog_id": "aero-naut-camcarbon-z-10x6-folding",
+          "diameter_mm": 254.0,
+          "geometry_basis": "nominal zero-thickness disc",
+          "part_id": "prop",
+          "rotation_xyz_deg": null,
+          "station_xyz_m": [
+            0.401,
+            0.0,
+            0.016
+          ],
+          "sweep_endpoints_xyz_m": null,
+          "sweep_x_bounds_m": [
+            0.401,
+            0.401
+          ]
+        }
+      },
+      "installed_members_sha256": "55d464f9e9a17cdad991b45df2645368be7b142071575ee8a3338226d501be65",
+      "limiting_cases": {
+        "W12": {
+          "case_id": "warm-high.cruise.pack_aft.off",
+          "roll_travel_basis": null,
+          "roll_travel_margin_deg": null,
+          "status": "supported",
+          "support": "available"
+        },
+        "W2": {
+          "case_id": "design-expected.cruise.pack_aft.level",
+          "roll_travel_basis": null,
+          "roll_travel_margin_deg": null,
+          "status": "supported",
+          "support": "available"
+        },
+        "W3": {
+          "case_id": "warm-expected.launch.initial.off",
+          "roll_travel_basis": null,
+          "roll_travel_margin_deg": null,
+          "status": "supported",
+          "support": "available"
+        },
+        "W4": {
+          "case_id": "warm-expected.launch.initial.off",
+          "roll_travel_basis": null,
+          "roll_travel_margin_deg": null,
+          "status": "supported",
+          "support": "available"
+        },
+        "W5.10.-1": {
+          "case_id": "warm-expected.launch.established.off.roll.minus.low",
+          "roll_travel_basis": "signed travel does not bracket balance (equivalent command shortfall)",
+          "roll_travel_margin_deg": -6.878820323701457,
+          "status": "supported",
+          "support": "available"
+        },
+        "W5.10.1": {
+          "case_id": "warm-expected.launch.established.off.roll.plus.low",
+          "roll_travel_basis": "signed travel does not bracket balance (equivalent command shortfall)",
+          "roll_travel_margin_deg": -6.878820323701457,
+          "status": "supported",
+          "support": "available"
+        },
+        "W5.8.-1": {
+          "case_id": "warm-expected.launch.initial.off.roll.minus.low",
+          "roll_travel_basis": "signed travel does not bracket balance (equivalent command shortfall)",
+          "roll_travel_margin_deg": -6.977900666551078,
+          "status": "supported",
+          "support": "available"
+        },
+        "W5.8.1": {
+          "case_id": "warm-expected.launch.initial.off.roll.plus.low",
+          "roll_travel_basis": "signed travel does not bracket balance (equivalent command shortfall)",
+          "roll_travel_margin_deg": -6.977900666551078,
+          "status": "supported",
+          "support": "available"
+        },
+        "W5.direct": {
+          "case_id": "warm-expected.launch.initial.off.roll.minus.low",
+          "roll_travel_basis": "signed travel does not bracket balance (equivalent command shortfall)",
+          "roll_travel_margin_deg": -6.977900666551078,
+          "status": "supported",
+          "support": "available"
+        },
+        "W6": {
+          "case_id": "warm-high.cruise.pack_aft.level",
+          "roll_travel_basis": null,
+          "roll_travel_margin_deg": null,
+          "status": "supported",
+          "support": "available"
+        }
+      },
+      "low_speed": {
+        "attempted_states": 9,
+        "physical_stall": "unresolved",
+        "status": "operating_support_gap",
+        "supported_states": 7
+      },
+      "model_sha256": "bdb875c46cb0b6e30246952d03929a9303495b90430d7d837f586ef11120667a",
+      "operation": {
+        "anticipated_memory_mib": 6144,
+        "attached_wait": 0,
+        "closure_sha256": "d217cd9f062eb0b5c85fda8b8518b8ed29873336a7d9efcf4c1166982619a68c",
+        "guard_closure": "clear",
+        "max_phase_s": 600,
+        "original_guard_child_wait": 0,
+        "phase_service_runtime_s": 33.72,
+        "receipt_sha256": "668dfe75709a15f5fd4e329a01520d62d774ced4846a5c0310d64d11664c856e",
+        "swap_peak_bytes": 0,
+        "tee_wait": 0,
+        "terminal_sha256": "c1200298b220bd415d4d9d8571d84cd40a46f61f0ed3be28a1bfd433e364cf7b"
+      },
+      "original_client_delivery_sha256": "7bbac36d96c77c0d7f511abb9f31a19d12bd994cecf9c75dd73f16634b582073",
+      "original_client_receipt_sha256": "10fe76f24918999626a5c6df147a821af6ae545358e7d185af207891f0bce0e0",
+      "plane_ui_revision": "ab64350cd9e9277579e2417f2d2068f5659f8c9e",
+      "plots": {
+        "cruise": {
+          "case_id": "warm-expected.cruise.pack_forward.level",
+          "chart": {
+            "x": {
+              "field": "y_m",
+              "label": "Span station",
+              "units": "m"
+            },
+            "y": {
+              "field": "lift_per_span_n_m",
+              "label": "Lift per projected span",
+              "units": "N/m"
+            }
+          },
+          "evidence_id": "warm-expected.cruise.pack_forward.level:native-strips",
+          "rows": 284,
+          "rows_sha256": "fd9e1453b1ed7f445280a45d2dfd27ba973e4c7a62a9bec6e111381204ef87d2"
+        },
+        "vsm": {
+          "case_id": "low-speed.vsm",
+          "chart": {
+            "x": {
+              "field": "alpha_deg",
+              "label": "Wing incidence",
+              "units": "deg"
+            },
+            "y": {
+              "field": "lift_n",
+              "label": "Lift",
+              "units": "N"
+            }
+          },
+          "evidence_id": "low-speed.vsm:vsm-lift-curve",
+          "rows": 9,
+          "rows_sha256": "169f9a177589fcf967d1828904c59ed9970d0f6a02e9577f705af991b5ef1d6d"
+        }
+      },
+      "preview_delivery_sha256": "b00c9e51aacd88e89fd724fe037aab89eaddc737454d286a0e2d33326ee63ea6",
+      "preview_receipt_sha256": "5bb5687ee4e8c2748056594d962e4ce9ce9c0902c6e4f14f7c6f0e164484a199",
+      "propulsion": {
+        "case_id": "warm-expected.cruise.pack_forward.level",
+        "electrical_power_w": 18.085520689049062
+      },
+      "public_assets_sha256": {
+        "installation.png": "e8fd423c1a90c95ac84a651643d6a4bea6218f6f4945646026754158bd2c31b5",
+        "limit-warm-expected.launch.initial.off.roll.minus.high.png": "26a7b40c1ef6650c21a2b5808c33cc55c19e6cc98dde336c1293da36874322ee",
+        "limit-warm-expected.launch.initial.off.roll.plus.high.png": "bacb5e41310b206aad18ea92c48b9d38cf44d1413fd762c6940e036f478a9de8",
+        "loading.png": "21d76aead0fd4e6261fc38ee754f713bc15bcfdc8467e3a608b3af4f807db977",
+        "off-high-roll-minus-export.json": "107ca8426a32eefc4db83b7c0f454b38b1e42c11874280d8862fcd648c8ae177",
+        "off-high-roll-plus-export.json": "6acd8fcf26abddd8a58911d400b2bc701bdd209d11ccf8d072c2310269520bce",
+        "propulsion.png": "f2f7a36a99f705e1a5ed679bd41e858e544f63455583bac146982bbc52f9f88f",
+        "wing-loading-export.json": "6dd3612b04e0da1aebe2dab3ac33a28b648392f6fc92b4e5c47b5cce45c1d37d"
+      },
+      "result_sha256": "c4bfe27a13d32cd04c2b048c609b8287e44393e77e1a6c2119bf70e2a0634ae4",
+      "run_id": "fw_routine-20da0add3f314b86850fdcdc79140686",
+      "runtime_sha256": "64c0c743c04395e904bb60e4e20b051befad201a121bad48e935417faa6522a6",
+      "saved_inventory_after_sha256": "1388fdfa6c465d2360851f727f1e424e863f53f0fe8298a9b7600a8a6c7b4a4d",
+      "saved_inventory_before_sha256": "1388fdfa6c465d2360851f727f1e424e863f53f0fe8298a9b7600a8a6c7b4a4d",
+      "saved_inventory_files": 2279,
+      "stability_governors": {
+        "W12": "warm-high.cruise.pack_aft.off",
+        "W6": "warm-high.cruise.pack_aft.level"
+      },
+      "visited_operating_case_ids": [
+        "warm-high.launch.initial.level",
+        "design-high.launch.initial.level",
+        "warm-expected.launch.initial.level.roll.minus.high",
+        "warm-expected.launch.initial.level.roll.plus.high",
+        "warm-expected.launch.initial.full.roll.minus.high",
+        "warm-expected.launch.initial.full.roll.plus.high",
+        "warm-expected.launch.initial.steady.roll.minus.high",
+        "warm-expected.launch.initial.steady.roll.plus.high",
+        "warm-expected.cruise.pack_forward.level",
+        "design-expected.cruise.pack_aft.level",
+        "warm-expected.launch.initial.off",
+        "warm-expected.launch.initial.off.roll.minus.low",
+        "warm-expected.launch.initial.off.roll.plus.low",
+        "warm-expected.launch.established.off.roll.minus.low",
+        "warm-expected.launch.established.off.roll.plus.low",
+        "warm-high.cruise.pack_aft.level",
+        "warm-high.cruise.pack_aft.off",
+        "warm-expected.launch.initial.off.roll.minus.high",
+        "warm-expected.launch.initial.off.roll.plus.high"
+      ],
+      "warning_count": 13
+    },
+    "b06m7": {
+      "browser_export_sum_click_to_file_s": 0.60213679,
+      "browser_export_transactions": [
+        {
+          "bytes": 48100,
+          "case_id": "warm-high.launch.initial.level",
+          "elapsed_s": 0.023367485,
+          "evidence_id": null,
+          "sha256": "d360cfa6997f5e1b39f3238153cbbda58cbfca526b7184ae7593906a3c3b9e6f"
+        },
+        {
+          "bytes": 48133,
+          "case_id": "design-high.launch.initial.level",
+          "elapsed_s": 0.031860802,
+          "evidence_id": null,
+          "sha256": "dfb52aa0bfd24cebb38c21e943aa303da74d6609a59ebd17312a4da54e5624d8"
+        },
+        {
+          "bytes": 12584,
+          "case_id": "warm-expected.launch.initial.level.roll.minus.high",
+          "elapsed_s": 0.014817579,
+          "evidence_id": null,
+          "sha256": "b6c04fe8340fdf1b40fceb31d245075bf96ae23cae1c2032635b8fa3463c7f4a"
+        },
+        {
+          "bytes": 12577,
+          "case_id": "warm-expected.launch.initial.level.roll.plus.high",
+          "elapsed_s": 0.038667573,
+          "evidence_id": null,
+          "sha256": "dca66c15b22316ad9020135196de42f215fa61a2c339d64476740e2abc3503c5"
+        },
+        {
+          "bytes": 45586,
+          "case_id": "warm-expected.launch.initial.full.roll.minus.high",
+          "elapsed_s": 0.031840397,
+          "evidence_id": null,
+          "sha256": "b79195ed33bd324c75a987c2f39cb404ce21aded12925ba791f8b0472945ec7e"
+        },
+        {
+          "bytes": 45590,
+          "case_id": "warm-expected.launch.initial.full.roll.plus.high",
+          "elapsed_s": 0.028708921,
+          "evidence_id": null,
+          "sha256": "655e573c01d480512716611da414a6e50b142c40255ee54a3da0f30ee855ea53"
+        },
+        {
+          "bytes": 45611,
+          "case_id": "warm-expected.launch.initial.steady.roll.minus.high",
+          "elapsed_s": 0.033954382,
+          "evidence_id": null,
+          "sha256": "ef8f6d469602e3cedd40904fdb0fb980f3d62d83331b8b3616498e172d63119f"
+        },
+        {
+          "bytes": 45615,
+          "case_id": "warm-expected.launch.initial.steady.roll.plus.high",
+          "elapsed_s": 0.032542174,
+          "evidence_id": null,
+          "sha256": "4b2c7fce35655aafcc371e07ae5602453287c0da0fccca9253a3b6be13705375"
+        },
+        {
+          "bytes": 63898,
+          "case_id": "warm-expected.cruise.pack_forward.level",
+          "elapsed_s": 0.030388193,
+          "evidence_id": null,
+          "sha256": "f4154c3d24671fecd0ec37b03d256a33d0d3e7e4ef6deb9d9382503a096980ca"
+        },
+        {
+          "bytes": 64048,
+          "case_id": "design-expected.cruise.pack_aft.level",
+          "elapsed_s": 0.021007848,
+          "evidence_id": null,
+          "sha256": "254dc050918a26cf32f3858e8ebc53a10f1b2a2e238e859edb1407c48ffff097"
+        },
+        {
+          "bytes": 47184,
+          "case_id": "warm-expected.launch.initial.off",
+          "elapsed_s": 0.026405865,
+          "evidence_id": null,
+          "sha256": "750020a745b1d6a65695fbd53a43f7436a451f8b07f63969dd055deb450c611e"
+        },
+        {
+          "bytes": 45526,
+          "case_id": "warm-expected.launch.initial.off.roll.minus.low",
+          "elapsed_s": 0.017307084,
+          "evidence_id": null,
+          "sha256": "72a53cca82b9aa6f2b88435550c6020773cbda628fe30565ba9607727a6c5bab"
+        },
+        {
+          "bytes": 45543,
+          "case_id": "warm-expected.launch.initial.off.roll.plus.low",
+          "elapsed_s": 0.035100349,
+          "evidence_id": null,
+          "sha256": "944834cddfb03ba3d6adc0db7ad01fbd7a74fbe8c0e6af1943c3edf03f518c65"
+        },
+        {
+          "bytes": 45553,
+          "case_id": "warm-expected.launch.established.off.roll.minus.low",
+          "elapsed_s": 0.044415448,
+          "evidence_id": null,
+          "sha256": "b8a3fcfe04466c1f495ed398609d99e748f124c8b6caa0d0e200650ad6204cb6"
+        },
+        {
+          "bytes": 45575,
+          "case_id": "warm-expected.launch.established.off.roll.plus.low",
+          "elapsed_s": 0.026432229,
+          "evidence_id": null,
+          "sha256": "7b78e597c0bc887f9d6484903184d8bda77aa8c37e462ffdacd1195ef89226b5"
+        },
+        {
+          "bytes": 62739,
+          "case_id": "warm-high.cruise.pack_aft.level",
+          "elapsed_s": 0.040828833,
+          "evidence_id": null,
+          "sha256": "d79488aa4e711f73aecf771b2f13e64cdb4e110036638532ecca8950aa6ebf23"
+        },
+        {
+          "bytes": 57277,
+          "case_id": "warm-high.cruise.pack_aft.off",
+          "elapsed_s": 0.01420055,
+          "evidence_id": null,
+          "sha256": "403475f86a06f6ef5a4007a7d95f61f6b07ddc9f5578fd7aa78a2bbbfaf0f9b2"
+        },
+        {
+          "bytes": 12498,
+          "case_id": "warm-expected.launch.initial.off.roll.minus.high",
+          "elapsed_s": 0.014976037,
+          "evidence_id": null,
+          "sha256": "12fc0eb6d63e86ef5b5f071c71e438e0cc0200ae92faa3f3feaebecf0faed32f"
+        },
+        {
+          "bytes": 12491,
+          "case_id": "warm-expected.launch.initial.off.roll.plus.high",
+          "elapsed_s": 0.03926338,
+          "evidence_id": null,
+          "sha256": "30b5fa6c41e0439512f31a0242f759ac2c73140d4310326ea3453fab3311af82"
+        },
+        {
+          "bytes": 224444,
+          "case_id": "warm-expected.cruise.pack_forward.level",
+          "elapsed_s": 0.02736707,
+          "evidence_id": "warm-expected.cruise.pack_forward.level:native-strips",
+          "sha256": "fb8609fb6e8774aaae739203a79fcfc5465733bbcd668e0fbea520d289224535"
+        },
+        {
+          "bytes": 22969,
+          "case_id": "low-speed.vsm",
+          "elapsed_s": 0.028684591,
+          "evidence_id": "low-speed.vsm:vsm-lift-curve",
+          "sha256": "fa5b31515aa950eb2412a8167133c31a9baf486ffe28739dacdcf94c21f4afb3"
+        }
+      ],
+      "browser_start_to_confirmed_selection_s": 1.221704943,
+      "cg_station_case_ids": [
+        "warm-expected.grid.grid-0.off",
+        "warm-expected.grid.grid-1.off",
+        "warm-expected.grid.grid-2.off",
+        "warm-expected.grid.grid-3.off",
+        "warm-expected.grid.grid-4.off",
+        "warm-expected.grid.grid-5.off",
+        "warm-expected.grid.grid-6.off",
+        "warm-expected.grid.grid-7.off",
+        "warm-expected.grid.grid-8.off",
+        "warm-expected.grid.grid-9.off",
+        "warm-expected.grid.grid-10.off",
+        "warm-expected.grid.grid-11.off",
+        "warm-expected.grid.grid-12.off",
+        "warm-expected.grid.grid-13.off",
+        "warm-expected.grid.grid-14.off",
+        "warm-expected.grid.grid-15.off",
+        "warm-expected.grid.grid-16.off"
+      ],
+      "flow5": {
+        "climb": "disabled",
+        "cruise": "disabled"
+      },
+      "focused_power_off_roll": {
+        "warm-expected.launch.initial.off.roll.minus.high": {
+          "assessment": "fail",
+          "available_roll_range_deg": [
+            0.8408499999999997,
+            -0.8408499999999997
+          ],
+          "gap": "No signed differential travel interval at this pitch",
+          "helix": -0.07,
+          "pitch_deg": 20.84085,
+          "sign": -1,
+          "status": "supported",
+          "travel_margin_deg": -1.6816999999999993
+        },
+        "warm-expected.launch.initial.off.roll.plus.high": {
+          "assessment": "fail",
+          "available_roll_range_deg": [
+            0.8408499999999997,
+            -0.8408499999999997
+          ],
+          "gap": "No signed differential travel interval at this pitch",
+          "helix": 0.07,
+          "pitch_deg": 20.84085,
+          "sign": 1,
+          "status": "supported",
+          "travel_margin_deg": -1.6816999999999993
+        }
+      },
+      "installation": {
+        "W10": "open",
+        "W9": "open",
+        "cutout": {
+          "basis": "Actual motor envelope and swept-disc CAD with post-cut clearance",
+          "disc_relief": "check full swept assembly against wing skin at the declared 15 mm post-cut clearance",
+          "motor_relief": "check transformed motor envelope against wing skin and internal structure",
+          "required_disc_clearance_mm": 15,
+          "state": "unresolved"
+        },
+        "frame": "geometry: x aft, y right, z up",
+        "interference": {
+          "disc": "separate_at_root_chord",
+          "method": "root chord axial projection screen",
+          "motor": "possible_overlap",
+          "root_chord_x_bounds_m": [
+            0.0,
+            0.36400000858729237
+          ]
+        },
+        "model": "uncut",
+        "motor": {
+          "catalog_id": "tmotor-mn2806-evo-650",
+          "envelope_x_bounds_m": [
+            0.35290000000000005,
+            0.3789
+          ],
+          "part_id": "motor",
+          "rotation_xyz_deg": [
+            0.0,
+            0.0,
+            180.0
+          ],
+          "station_xyz_m": [
+            0.3687,
+            0.0,
+            0.016
+          ],
+          "thrust_axis_xyz": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "thrust_point_xyz_m": [
+            0.401,
+            0.0,
+            0.016
+          ]
+        },
+        "propeller_disc": {
+          "axis_xyz": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "catalog_id": "aero-naut-camcarbon-z-10x6-folding",
+          "diameter_mm": 254.0,
+          "geometry_basis": "nominal zero-thickness disc",
+          "part_id": "prop",
+          "rotation_xyz_deg": null,
+          "station_xyz_m": [
+            0.401,
+            0.0,
+            0.016
+          ],
+          "sweep_endpoints_xyz_m": null,
+          "sweep_x_bounds_m": [
+            0.401,
+            0.401
+          ]
+        }
+      },
+      "installed_members_sha256": "55d464f9e9a17cdad991b45df2645368be7b142071575ee8a3338226d501be65",
+      "limiting_cases": {
+        "W12": {
+          "case_id": "warm-high.cruise.pack_aft.off",
+          "roll_travel_basis": null,
+          "roll_travel_margin_deg": null,
+          "status": "supported",
+          "support": "available"
+        },
+        "W2": {
+          "case_id": "design-expected.cruise.pack_aft.level",
+          "roll_travel_basis": null,
+          "roll_travel_margin_deg": null,
+          "status": "supported",
+          "support": "available"
+        },
+        "W3": {
+          "case_id": "warm-expected.launch.initial.off",
+          "roll_travel_basis": null,
+          "roll_travel_margin_deg": null,
+          "status": "supported",
+          "support": "available"
+        },
+        "W4": {
+          "case_id": "warm-expected.launch.initial.off",
+          "roll_travel_basis": null,
+          "roll_travel_margin_deg": null,
+          "status": "supported",
+          "support": "available"
+        },
+        "W5.10.-1": {
+          "case_id": "warm-expected.launch.established.off.roll.minus.low",
+          "roll_travel_basis": "signed travel does not bracket balance (equivalent command shortfall)",
+          "roll_travel_margin_deg": -6.8709392786078025,
+          "status": "supported",
+          "support": "available"
+        },
+        "W5.10.1": {
+          "case_id": "warm-expected.launch.established.off.roll.plus.low",
+          "roll_travel_basis": "signed travel does not bracket balance (equivalent command shortfall)",
+          "roll_travel_margin_deg": -6.8709392786078025,
+          "status": "supported",
+          "support": "available"
+        },
+        "W5.8.-1": {
+          "case_id": "warm-expected.launch.initial.off.roll.minus.low",
+          "roll_travel_basis": "signed travel does not bracket balance (equivalent command shortfall)",
+          "roll_travel_margin_deg": -6.97180536493134,
+          "status": "supported",
+          "support": "available"
+        },
+        "W5.8.1": {
+          "case_id": "warm-expected.launch.initial.off.roll.plus.low",
+          "roll_travel_basis": "signed travel does not bracket balance (equivalent command shortfall)",
+          "roll_travel_margin_deg": -6.97180536493134,
+          "status": "supported",
+          "support": "available"
+        },
+        "W5.direct": {
+          "case_id": "warm-expected.launch.initial.off.roll.minus.low",
+          "roll_travel_basis": "signed travel does not bracket balance (equivalent command shortfall)",
+          "roll_travel_margin_deg": -6.97180536493134,
+          "status": "supported",
+          "support": "available"
+        },
+        "W6": {
+          "case_id": "warm-high.cruise.pack_aft.level",
+          "roll_travel_basis": null,
+          "roll_travel_margin_deg": null,
+          "status": "supported",
+          "support": "available"
+        }
+      },
+      "low_speed": {
+        "attempted_states": 9,
+        "physical_stall": "unresolved",
+        "status": "operating_support_gap",
+        "supported_states": 7
+      },
+      "model_sha256": "bdb875c46cb0b6e30246952d03929a9303495b90430d7d837f586ef11120667a",
+      "operation": {
+        "anticipated_memory_mib": 4096,
+        "attached_wait": 0,
+        "closure_sha256": "326f9510ad768f9fde57b2d6472be2b10b2696108c9f6b2483bce39202725632",
+        "guard_closure": "clear",
+        "max_phase_s": 600,
+        "original_guard_child_wait": 0,
+        "phase_service_runtime_s": 31.693,
+        "receipt_sha256": "8d2ad423aae7dac05fd2bac1f07b78a64550965a7895f3f958c50b16d6d1d54f",
+        "swap_peak_bytes": 0,
+        "tee_wait": 0,
+        "terminal_sha256": "6be3923a860724c3e450c4841030c7813029af750a85d88afe5a7cd6d92a4efb"
+      },
+      "original_client_delivery_sha256": "484cd7a26150bbb18af2766b5c4363d3d84b070a07e3dbe301315b28be2859f5",
+      "original_client_receipt_sha256": "d149b8437cfa40ecbe6a78c6c2f0f2741b74056c2c5d98d2de620edaa20b5b3e",
+      "plane_ui_revision": "ab64350cd9e9277579e2417f2d2068f5659f8c9e",
+      "plots": {
+        "cruise": {
+          "case_id": "warm-expected.cruise.pack_forward.level",
+          "chart": {
+            "x": {
+              "field": "y_m",
+              "label": "Span station",
+              "units": "m"
+            },
+            "y": {
+              "field": "lift_per_span_n_m",
+              "label": "Lift per projected span",
+              "units": "N/m"
+            }
+          },
+          "evidence_id": "warm-expected.cruise.pack_forward.level:native-strips",
+          "rows": 284,
+          "rows_sha256": "01a680cff8022f8df5f1f4985f7dfa44bdba9669632bdf8f95a4f18eaa46f823"
+        },
+        "vsm": {
+          "case_id": "low-speed.vsm",
+          "chart": {
+            "x": {
+              "field": "alpha_deg",
+              "label": "Wing incidence",
+              "units": "deg"
+            },
+            "y": {
+              "field": "lift_n",
+              "label": "Lift",
+              "units": "N"
+            }
+          },
+          "evidence_id": "low-speed.vsm:vsm-lift-curve",
+          "rows": 9,
+          "rows_sha256": "0e612cf2656da6c9db292961e6d700e7767e715950c10c75d06cd43daa22c301"
+        }
+      },
+      "preview_delivery_sha256": "cb9e415aa36007b16e08a1f4fe3485b10a8955b829a0b7688848e4f552cb7ca4",
+      "preview_receipt_sha256": "475c0d5e84aa3e143f89e01dce7315945eac4b8a7e04be889edd7a1914730a44",
+      "propulsion": {
+        "case_id": "warm-expected.cruise.pack_forward.level",
+        "electrical_power_w": 18.415104558958408
+      },
+      "public_assets_sha256": {
+        "installation.png": "8e1b6095e669fa5cbf17be94da5faa1ab1ca852e0bb51d63ebcaf687ad55e923",
+        "limit-warm-expected.launch.initial.off.roll.minus.high.png": "a05024566ea85f7da612081197b24dc9ce8d3a1321d3c97c16ad6c8bae3cae76",
+        "limit-warm-expected.launch.initial.off.roll.plus.high.png": "591465723974be0974d0ecf9a87f356b11fbbad5f6e5e80c94a5094b7bb1ca04",
+        "loading.png": "ab5c4415011e61428f7eb831a4f99ef48e16cd589d90adf3a05b6602a0470513",
+        "off-high-roll-minus-export.json": "12fc0eb6d63e86ef5b5f071c71e438e0cc0200ae92faa3f3feaebecf0faed32f",
+        "off-high-roll-plus-export.json": "30b5fa6c41e0439512f31a0242f759ac2c73140d4310326ea3453fab3311af82",
+        "propulsion.png": "99b2b2a54107b1e0e2a7d030e0a7b66d98dd52be41a0c1b482df2ddbc516cb21",
+        "wing-loading-export.json": "fb8609fb6e8774aaae739203a79fcfc5465733bbcd668e0fbea520d289224535"
+      },
+      "result_sha256": "77f5af01c67027ebe3a5b194f226c954328cb9717988cbe7e55adaf8eebcf643",
+      "run_id": "fw_routine-59b8a7d333dd4d1a96ae6467e84097c9",
+      "runtime_sha256": "64c0c743c04395e904bb60e4e20b051befad201a121bad48e935417faa6522a6",
+      "saved_inventory_after_sha256": "4628b45bcafa64731e7ea13c2536bc72124236e51350c7e2fc2073b9a7384578",
+      "saved_inventory_before_sha256": "4628b45bcafa64731e7ea13c2536bc72124236e51350c7e2fc2073b9a7384578",
+      "saved_inventory_files": 2236,
+      "stability_governors": {
+        "W12": "warm-high.cruise.pack_aft.off",
+        "W6": "warm-high.cruise.pack_aft.level"
+      },
+      "visited_operating_case_ids": [
+        "warm-high.launch.initial.level",
+        "design-high.launch.initial.level",
+        "warm-expected.launch.initial.level.roll.minus.high",
+        "warm-expected.launch.initial.level.roll.plus.high",
+        "warm-expected.launch.initial.full.roll.minus.high",
+        "warm-expected.launch.initial.full.roll.plus.high",
+        "warm-expected.launch.initial.steady.roll.minus.high",
+        "warm-expected.launch.initial.steady.roll.plus.high",
+        "warm-expected.cruise.pack_forward.level",
+        "design-expected.cruise.pack_aft.level",
+        "warm-expected.launch.initial.off",
+        "warm-expected.launch.initial.off.roll.minus.low",
+        "warm-expected.launch.initial.off.roll.plus.low",
+        "warm-expected.launch.established.off.roll.minus.low",
+        "warm-expected.launch.established.off.roll.plus.low",
+        "warm-high.cruise.pack_aft.level",
+        "warm-high.cruise.pack_aft.off",
+        "warm-expected.launch.initial.off.roll.minus.high",
+        "warm-expected.launch.initial.off.roll.plus.high"
+      ],
+      "warning_count": 13
+    }
+  },
+  "guard_source_sha256": "2c785344759a3a9e98954af4d8faa85034d8191ac6fa7b53e62a2ff62b4e23e7",
+  "launcher": {
+    "observed": {
+      "launcher_sha256": "19134bf2401848993bd0a45ffa54941a1f59fbd7d24779932891c19ec32fd82c",
+      "model_sha256": "bdb875c46cb0b6e30246952d03929a9303495b90430d7d837f586ef11120667a",
+      "pidfd_exit_observed": true,
+      "plane_ui_revision": "ab64350cd9e9277579e2417f2d2068f5659f8c9e",
+      "prepare_sha256": "74923d24069023b91f8a5730f91489bf652ec36d222582891edff73a0b414bd7",
+      "readback_s": 3.26160685800005,
+      "saved_runs": {
+        "fw_routine-20da0add3f314b86850fdcdc79140686": {
+          "case_id": "warm-expected.cruise.pack_forward.level",
+          "result_sha256": "c4bfe27a13d32cd04c2b048c609b8287e44393e77e1a6c2119bf70e2a0634ae4",
+          "revision": "b06",
+          "status": "supported",
+          "support": "available"
+        },
+        "fw_routine-59b8a7d333dd4d1a96ae6467e84097c9": {
+          "case_id": "warm-expected.cruise.pack_forward.level",
+          "result_sha256": "77f5af01c67027ebe3a5b194f226c954328cb9717988cbe7e55adaf8eebcf643",
+          "revision": "b06m7",
+          "status": "supported",
+          "support": "available"
+        }
+      },
+      "schema": "fw-b06-installed-ui-launch-check-v1",
+      "server_returncode": 0,
+      "signals_sent": [
+        "SIGINT"
+      ],
+      "started_browser": false
+    },
+    "operation": {
+      "anticipated_memory_mib": 2048,
+      "attached_wait": 0,
+      "closure_sha256": "f2ade72834b4f7b7239baf8a6b36d67e3cecadcac7d7520610e24b630d7b4dfe",
+      "guard_closure": "clear",
+      "max_phase_s": 300,
+      "original_guard_child_wait": 0,
+      "phase_service_runtime_s": 5.358,
+      "receipt_sha256": "a0ce837d25c7740f837dcab142c1b481f8254fd057ea6a33f22768d7fb996b93",
+      "swap_peak_bytes": 0,
+      "tee_wait": 0,
+      "terminal_sha256": "b74400ad6adb0866c18c6d1ad95c288a06549f79926ef7a311e9e96c2560a006"
+    }
+  },
+  "preflight_stops": [
+    {
+      "phase": "installed_launcher",
+      "reason": "Operator argv count check corrected before unit creation",
+      "unit_started": false
+    },
+    {
+      "phase": "parent_browser",
+      "reason": "Operator argv count check corrected before unit creation",
+      "unit_started": false
+    },
+    {
+      "approved_later_phase_claim_mib": 4096,
+      "approved_later_threshold_windows_mib": 5120,
+      "available_windows_mib": 6726,
+      "initial_phase_claim_mib": 6144,
+      "initial_threshold_windows_mib": 7000,
+      "phase": "edit_browser",
+      "reason": "Available Windows memory below the initial phase threshold",
+      "unit_started": false,
+      "windows_available_at_admitted_launch_mib": 6799
+    }
+  ],
+  "schema": "fw-b06-installed-plane-ui-evidence-v1",
+  "wrapper_source_sha256": "c496ec001311489642d8bfefb17b4a6c7aa7c403152c3ccad86c1f8038635d30"
+}

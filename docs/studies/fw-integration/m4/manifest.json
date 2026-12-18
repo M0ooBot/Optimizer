@@ -1,0 +1,1477 @@
+{
+  "artifacts": [
+    {
+      "bytes": 316,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/.gitattributes",
+      "sha256": "6c5c202a017ebd12875dab7c54a718404aa3caed3b206883ef11e3814161c908"
+    },
+    {
+      "bytes": 15481,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/README.md",
+      "sha256": "adbf403f7fdaeac70c26ff57ac07ba8e08977545baa2cf476ba36e6749d93af8"
+    },
+    {
+      "bytes": 2866,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/campaign-protocol.md",
+      "sha256": "62e0b1824cad97fe3988658e6ccf6e4f698f5fce97588c0c0adb369a5657e439"
+    },
+    {
+      "bytes": 3050,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/cfd/LEDGER.md",
+      "sha256": "ff194b7ba8180e6c0536db63bf5c75640c021d12f811d176a06763259a8472cd"
+    },
+    {
+      "bytes": 3822,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/cfd/PREPARATION.md",
+      "sha256": "7a5152de384e2d53f3c37559aded559549ea893bdcbbb73e8f1418326cff8c8c"
+    },
+    {
+      "bytes": 5126,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/cfd/PROTOCOL.md",
+      "sha256": "807045ea90ef0d31e76652aeab2fe0bd15cb6f970a6e55a497b7b5ad59efd124"
+    },
+    {
+      "bytes": 12569,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/cfd/README.md",
+      "sha256": "bd605d5d4accb036fde4d9dc7a41b49e4f34473c4c4b476f02ab4fbb72256bfa"
+    },
+    {
+      "bytes": 3849,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/cfd/RECURRING.md",
+      "sha256": "acf34eecd7508c077b56edca12c6131496408078d55301f14b89ea698cb7e112"
+    },
+    {
+      "bytes": 815326,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/cfd/avl-bare4.tar.gz",
+      "sha256": "c225d20dfc9666de42aa639d5b0294cd74d363d18236482410e589da896d7b14"
+    },
+    {
+      "bytes": 3657727,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/cfd/combined/recurring.json",
+      "sha256": "be68793539ae9ace937f6ed04719d7fe42dea4dff86d1ce5de89840c6fcad40a"
+    },
+    {
+      "bytes": 6403,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/cfd/combined/recurring.md",
+      "sha256": "7efe3247a40ae7f2555acac762d5326b2129cd886a2ea930c2a03a66b226922a"
+    },
+    {
+      "bytes": 88917,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/cfd/dynamics-results.json",
+      "sha256": "17d6219bcce7a88e919574b49d02ad621a5ae1ae797a08b921a245e1363251ea"
+    },
+    {
+      "bytes": 3588621,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/cfd/flow-control/recurring.json",
+      "sha256": "f193bd4adda2933a2a20f06ed0d84b2eade3ed68e3126b392e998253c9bada79"
+    },
+    {
+      "bytes": 6342,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/cfd/flow-control/recurring.md",
+      "sha256": "3f6ec44bfece2717ecb2a343f15dd534b6f6a6c60ef1967b5efd06b01aacade7"
+    },
+    {
+      "bytes": 8195,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/cfd/proposed-states.json",
+      "sha256": "b6d3f764c6f0cf5c95cc23baaf7865cf39bcb840e4ca7d4eb62f47b3d677a3f4"
+    },
+    {
+      "bytes": 56512,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/cfd/replay-inputs.json",
+      "sha256": "989abfbf46c0a20aebe6c4528afb25acd7583804ea262060f65e34c36bfad9fe"
+    },
+    {
+      "bytes": 9028957,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/cfd/single/recurring.json",
+      "sha256": "1fecb5ff270d6a135a158f356f87e092d4c61394010045d40eec5725e0983bab"
+    },
+    {
+      "bytes": 8941,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/cfd/single/recurring.md",
+      "sha256": "e02c880483849b13156ea695fdc82a658a6a5009e8031b805f410494f848e6d7"
+    },
+    {
+      "bytes": 130604,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/cfd/span-loads.png",
+      "sha256": "73a3f43559099223dc7d054215d6bb351498fa6e140c3048aabbde7b64124318"
+    },
+    {
+      "bytes": 52470,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/cfd/span-results.json",
+      "sha256": "88cf6b2e1bb3a0badacbb802333d3a172715b8a5d02d2ac53473205ad5bdc5a9"
+    },
+    {
+      "bytes": 79,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/flow5/.gitattributes",
+      "sha256": "76d5f319a5bcf2ed86ad5e31a22afb4a3ec08347992205d67672c9472af855a6"
+    },
+    {
+      "bytes": 7598,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/flow5/README.md",
+      "sha256": "812142745e44de80c08870bf8d82539ceacbc22ed7384cd655ae9ce8cfcc45bd"
+    },
+    {
+      "bytes": 337383,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/flow5/correctness/native.tar.gz",
+      "sha256": "d8ec8be375d82fdfdfaf2cd5db5141680584589ddc1dbfb3f7c4e9d67d823a4c"
+    },
+    {
+      "bytes": 113853,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/flow5/correctness/result.json",
+      "sha256": "e3ab36d91b5338fdc0cfc5cd6540e7bb8a3f7b7cef999c8879bee6b0e6453e89"
+    },
+    {
+      "bytes": 2200,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/flow5/correctness/telemetry.json",
+      "sha256": "bed88e0b2d771babc902dfbb8a76f00176f27c494c8b47d64a131a47e82241a5"
+    },
+    {
+      "bytes": 1727,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/flow5/failed-pair/result.json",
+      "sha256": "c826126dbd0ca285c84f94113cc0dc9bbd93866c86578d18b3f6da9bc688566f"
+    },
+    {
+      "bytes": 2461,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/flow5/manifest.sha256",
+      "sha256": "aa0beef6e51b2f6d37c4d423d1d09c114432cfeaf69c958a5faee4b15c6974d4"
+    },
+    {
+      "bytes": 4548,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/flow5/protocol.md",
+      "sha256": "16e087c7f517103b02f62c9b38ad7166d0f575cbf9d8c9bb6dc8447de8440c8b"
+    },
+    {
+      "bytes": 3630,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/flow5/provenance.json",
+      "sha256": "d18dd7c6cd7211a2d2de5e4396152b7c2e9d38143cc004d605f63227f2f6ecbb"
+    },
+    {
+      "bytes": 12076,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/flow5/timed-source.tar.gz",
+      "sha256": "0637b91e628a4a510f01fdf0db6a08a30eb0cc439ea9191fc9190593bf961b05"
+    },
+    {
+      "bytes": 1727,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/flow5/timing/cold-disabled/result.json",
+      "sha256": "c826126dbd0ca285c84f94113cc0dc9bbd93866c86578d18b3f6da9bc688566f"
+    },
+    {
+      "bytes": 337286,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/flow5/timing/cold-enabled/native.tar.gz",
+      "sha256": "7a45066cfdd64f97cdeca20a848eecb26cfcf508f15d7849c5ae22876a9b26e4"
+    },
+    {
+      "bytes": 114574,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/flow5/timing/cold-enabled/result.json",
+      "sha256": "3ef59a946f53fd6580ff4f39502b134e9fc677f46235aa805895e0588faed29d"
+    },
+    {
+      "bytes": 1727,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/flow5/timing/conditioning-disabled/result.json",
+      "sha256": "c826126dbd0ca285c84f94113cc0dc9bbd93866c86578d18b3f6da9bc688566f"
+    },
+    {
+      "bytes": 337354,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/flow5/timing/conditioning-enabled/native.tar.gz",
+      "sha256": "6829bfb5e3f228a4a45e47cee9c7d0a49a3aa36fa37620f057f99556d6efda2e"
+    },
+    {
+      "bytes": 114577,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/flow5/timing/conditioning-enabled/result.json",
+      "sha256": "dfeb3a50c4e8d83b1e95bf940a1cc916e975458550d00106ac84411376eb7a68"
+    },
+    {
+      "bytes": 16585,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/flow5/timing/timing.json",
+      "sha256": "97460f2bed36296534a5a2348d76d6c00b872e95e24efd52dfce04c8322fcd6d"
+    },
+    {
+      "bytes": 1727,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/flow5/timing/warm-1-disabled/result.json",
+      "sha256": "c826126dbd0ca285c84f94113cc0dc9bbd93866c86578d18b3f6da9bc688566f"
+    },
+    {
+      "bytes": 337084,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/flow5/timing/warm-1-enabled/native.tar.gz",
+      "sha256": "85fbcf27cd27b968be680daf3648b77b5dd5a4bb13e9d9e8bb960c90e45139bc"
+    },
+    {
+      "bytes": 114575,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/flow5/timing/warm-1-enabled/result.json",
+      "sha256": "ea190d585fbd651035de7c29d6aa87b03e03fec2d17ab80621547493c2bcb315"
+    },
+    {
+      "bytes": 1727,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/flow5/timing/warm-2-disabled/result.json",
+      "sha256": "c826126dbd0ca285c84f94113cc0dc9bbd93866c86578d18b3f6da9bc688566f"
+    },
+    {
+      "bytes": 337347,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/flow5/timing/warm-2-enabled/native.tar.gz",
+      "sha256": "e16e88492c1cec366582d6804809a0af22e5507d40d3fb148067ed80bd3c0f02"
+    },
+    {
+      "bytes": 114575,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/flow5/timing/warm-2-enabled/result.json",
+      "sha256": "bb0c029905df304b10d2936a0e6f33e46c49a3eaf00e54dad63f9af858902537"
+    },
+    {
+      "bytes": 1727,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/flow5/timing/warm-3-disabled/result.json",
+      "sha256": "c826126dbd0ca285c84f94113cc0dc9bbd93866c86578d18b3f6da9bc688566f"
+    },
+    {
+      "bytes": 337084,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/flow5/timing/warm-3-enabled/native.tar.gz",
+      "sha256": "1539928a9c267055a07680744b66daeb779a5f70f7b9d5ebdcdcecc2e1f0ca92"
+    },
+    {
+      "bytes": 114576,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/flow5/timing/warm-3-enabled/result.json",
+      "sha256": "40f4061050d89f4be3d6bf11648812a58b20ef8a99267afa09b3dab69e7600da"
+    },
+    {
+      "bytes": 4134,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/flow5/upstream.patch",
+      "sha256": "45cbcf211bf86b80d2f86771a8cf331c354c0b9377042050c025dfedcf8b5d91"
+    },
+    {
+      "bytes": 70647,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/installation.png",
+      "sha256": "f359f009ac593efd23631ed40eff1dcf5dfd4581f8a99540083164cd11d4de25"
+    },
+    {
+      "bytes": 1935,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/manifest.md",
+      "sha256": "b764e3f53b18c3bc4ca5592b83dd2a5075c2e73629547c45bfa88a39b33e1d83"
+    },
+    {
+      "bytes": 5292,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/publication.md",
+      "sha256": "bd254aa519f50ed6f5b9a27531b85674637eef2255e0466e231be3a3b678d515"
+    },
+    {
+      "bytes": 8125,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/reduction-protocol.md",
+      "sha256": "3d995a07c6143498fb4cc74fca727d3d075f98c0e58811d9b9af6248dbd9ae05"
+    },
+    {
+      "bytes": 50150676,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00000.zip",
+      "sha256": "aaee32a313986340205089a6bc8f0509bb6eb33091453cd93eaa0dd5c80c005c"
+    },
+    {
+      "bytes": 18208329,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00001.zip",
+      "sha256": "c3f711989e9e7335a997f876973a93d2641e4e1b7af187317123c1a865be52df"
+    },
+    {
+      "bytes": 29803,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00002.zip",
+      "sha256": "381d9b43e552e438c254e4db6ceebc5490871dea4ebe05be67c9213cb83e894a"
+    },
+    {
+      "bytes": 50238006,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00003.zip",
+      "sha256": "d2c94fe96a69aa5d7b1c26f5c7e39f3b01e434e261ba2afd9b6848819f350d08"
+    },
+    {
+      "bytes": 19978172,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00004.zip",
+      "sha256": "ad6724cc1faead97126e57956cdc7a3841e2f511e69dd9e76b1fc9764abe9457"
+    },
+    {
+      "bytes": 2058,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00005.zip",
+      "sha256": "f38b0375076af28b943cab5a04e4270535f436eafc0db19f181448fd4ebeb238"
+    },
+    {
+      "bytes": 50172064,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00006.zip",
+      "sha256": "b8d14932a4e87adf6463f4f86b1d76d548ae1f373cd4bab74fa7add642d7029e"
+    },
+    {
+      "bytes": 2753939,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00007.zip",
+      "sha256": "bca1828f7d3bf4733085d879e8fe781be71438dcfb3ce2e9cedafb362babba6b"
+    },
+    {
+      "bytes": 2671,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00008.zip",
+      "sha256": "d9862f698075ec2fcdf581b7a5e1a4674bc88b7bdf159e5744a0f9b57f75f3d2"
+    },
+    {
+      "bytes": 50154166,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00009.zip",
+      "sha256": "0acd7ec03b90cd40e71387d77b976a49c98788cd63787f506f4a8fb257a89ed4"
+    },
+    {
+      "bytes": 17283126,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00010.zip",
+      "sha256": "bae5749e7b990349659d33e9b7a7aa4ca2619e2bc50045dd86afe07cf7e9167a"
+    },
+    {
+      "bytes": 3254,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00011.zip",
+      "sha256": "5016c759c9ba168d09e128945e3e51364a50a6088b866037103e41e37a9ba153"
+    },
+    {
+      "bytes": 49995537,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00012.zip",
+      "sha256": "faa6937949968fcfa77a681ad46b1cde74b23cf61afaf584f1f27421b33ce346"
+    },
+    {
+      "bytes": 50246060,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00013.zip",
+      "sha256": "16badc766e65c18c8912db3a749893b7ea7fb05efb438523ad5fff12aed3e09b"
+    },
+    {
+      "bytes": 20641963,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00014.zip",
+      "sha256": "ce2913bb5925577efac8a15cfd0fa2d9421c309143a550d1ba6ec9b918060604"
+    },
+    {
+      "bytes": 3834,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00015.zip",
+      "sha256": "e7e5733618fcf5aa3303d2acfa96494b4e2a195c9c08f9e37345fe83763aadd2"
+    },
+    {
+      "bytes": 50150742,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00016.zip",
+      "sha256": "edf7bb2746b889ccd1db55d45b058b72d1a9d0c2a44a59438378c3fd9c86f177"
+    },
+    {
+      "bytes": 17282253,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00017.zip",
+      "sha256": "a673a3f4e9f11dab58b192578e9434fc4d96c91e88865044c38273cc4366d681"
+    },
+    {
+      "bytes": 4418,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00018.zip",
+      "sha256": "10ef773200d323ae4d2d529524787b9616583bdd07e8588920f2c998c98d47aa"
+    },
+    {
+      "bytes": 50189087,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00019.zip",
+      "sha256": "3851c6560ad12d8e732cfdfd1de7233439435b3d24f9f47d6805e4f55b30b6ae"
+    },
+    {
+      "bytes": 17331127,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00020.zip",
+      "sha256": "a5912edbde47eb706cfaa0a88b5207a11dd2b4cd1fa6b76c6eae038b91abbf6e"
+    },
+    {
+      "bytes": 4965,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00021.zip",
+      "sha256": "a772bfd001d5ad9632a1c884228228e58cc6759180d4395774bfd254d0faf0f5"
+    },
+    {
+      "bytes": 50172055,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00022.zip",
+      "sha256": "9f2b4421850e6e143bc0657ea3a6b6211f55793ba00a6ddc4ded27628211fc6d"
+    },
+    {
+      "bytes": 2740553,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00023.zip",
+      "sha256": "d2d4d36206484b00c71147d9c05ac9df655a2cb6e0c66c003a6efe4e9cf7dc4a"
+    },
+    {
+      "bytes": 5532,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00024.zip",
+      "sha256": "997f8da9a428cfd6e90bcdf13a5c2c362dd44679b0df640098904d0bf1961939"
+    },
+    {
+      "bytes": 50154195,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00025.zip",
+      "sha256": "7e865a2a9a01c29a7b309a33a61795d9df87117e7b80ee71db9b030c986a5a63"
+    },
+    {
+      "bytes": 17272681,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00026.zip",
+      "sha256": "3b15b2ac76f94c9b4c6e4d5b9cf76dc050f14c3b2cf03b19532afa62df0884c6"
+    },
+    {
+      "bytes": 6086,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00027.zip",
+      "sha256": "b33cbe5f3685b62c4e57d2db4885079a71df2ab385a9bde72c0f33f976de3ac4"
+    },
+    {
+      "bytes": 47803288,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00028.zip",
+      "sha256": "b216b25812b0e4b75148ba7a25bd95aabc2cbbee504a2345184296a84aa75ca9"
+    },
+    {
+      "bytes": 2611340,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00029.zip",
+      "sha256": "66a1762ea696fe1ec1336e3cf00d621d720ecdc3ef66f4eda797954b7da31294"
+    },
+    {
+      "bytes": 6669,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00030.zip",
+      "sha256": "4e20a82ee0f56bce264343cab39c4e1ee6e492ebd451478a18c7a8b8c9f8abb5"
+    },
+    {
+      "bytes": 50189032,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00031.zip",
+      "sha256": "9b2aa2c504cf0a6bd14ec50228779ac43098e477e7dca2de6c2dd1575fdc74b8"
+    },
+    {
+      "bytes": 17331187,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00032.zip",
+      "sha256": "44e7cf46d51379f6eca7181b98bfd003b350e4ebb5ea0ff4cd6d7851df10cdbc"
+    },
+    {
+      "bytes": 7230,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00033.zip",
+      "sha256": "907a71bee6346c4404324f272d6e9c13ba6acdc3e365ad0a993e696e6e53b6f9"
+    },
+    {
+      "bytes": 50172184,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00034.zip",
+      "sha256": "81a11523149ffa9feedf2d1bf11799bbbedd83351408c2aded0b4b4d4c52db6b"
+    },
+    {
+      "bytes": 2742336,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00035.zip",
+      "sha256": "1583c6a3db3bd8befdbbd7e9e1850ac934a2896bcc2a7ae4b540b1b360d71a00"
+    },
+    {
+      "bytes": 7787,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00036.zip",
+      "sha256": "c2bd3e92096ef0427dc16897204601d76e6e2eade071b63f546f573006b17751"
+    },
+    {
+      "bytes": 50154197,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00037.zip",
+      "sha256": "9b7adaaf1101efd89ef97093cfd0373e9023558072e37242c6b2a4a08e7f4afa"
+    },
+    {
+      "bytes": 17277525,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00038.zip",
+      "sha256": "6740c850c7231de019f10faa59bc87671db4222974304547544b777d8e394556"
+    },
+    {
+      "bytes": 8333,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00039.zip",
+      "sha256": "ba3cc69f8553aa863141575d626a9b9c3a6fb3afc8313ae9e500b4e31ad458d6"
+    },
+    {
+      "bytes": 47803187,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00040.zip",
+      "sha256": "122e87129acc0f6ff6addefe849adb2968b0bf05ad704db62c60de14a9d35ed4"
+    },
+    {
+      "bytes": 2605340,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00041.zip",
+      "sha256": "f3b9296cf20c03810a36e198bfed53322cb55363cb8a15418991119ec91bbe1a"
+    },
+    {
+      "bytes": 8874,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00042.zip",
+      "sha256": "e16b437c42282a6e9f1f178949e776b4d2eb0b6e3e789290727a4bf3a76a26ec"
+    },
+    {
+      "bytes": 50150713,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00043.zip",
+      "sha256": "22241e01e16275fe430182cb9a8bfb331ba96c7ab4161e19ea4f82ca6696c0fb"
+    },
+    {
+      "bytes": 17271570,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00044.zip",
+      "sha256": "51c824e7d6d9b0f8c3ddd969e19386b81b69ecf9fde0170534cc9c5ab2a8b2de"
+    },
+    {
+      "bytes": 9430,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00045.zip",
+      "sha256": "f0d8cb97e9f5dc36c703c3ac8e7a311548b57f12bca21668384ef65bb44d72d2"
+    },
+    {
+      "bytes": 50150690,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00046.zip",
+      "sha256": "e84b560c0d71d76caefc7185642ce5b5ab0c35c6de710197b980f50f60e2a339"
+    },
+    {
+      "bytes": 17282918,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00047.zip",
+      "sha256": "2ed24ec13e91b095e08a0aa2bb089aba5b111289dd28a87e101015be19da2196"
+    },
+    {
+      "bytes": 807104,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00048.zip",
+      "sha256": "5863a34e768ac14224c4dc3cb0ec8b8678e4ad0a26964b55b412bf605d86a913"
+    },
+    {
+      "bytes": 50189090,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00049.zip",
+      "sha256": "f47e49b6384177867d20e7b3ba608d59f3dc3f9e030c16fe97046d09f6b82a76"
+    },
+    {
+      "bytes": 17327868,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00050.zip",
+      "sha256": "ada48061f2b6e6b2a224a3a9861720cc08a3d73abd5eaa83bf402a311f45ed4c"
+    },
+    {
+      "bytes": 85194,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00051.zip",
+      "sha256": "ebec8d4fc595928e35eb27f1301616cb8a48a2644ddc74266878666d460cc19e"
+    },
+    {
+      "bytes": 50172217,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00052.zip",
+      "sha256": "8bc3c180ddc7b98b9f7030a9c523852d8a48d25e8ff707c55f2885d5551b5906"
+    },
+    {
+      "bytes": 2737921,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00053.zip",
+      "sha256": "5382b92594031bf00c9013c8925ec2994b33f50e325bd3be79e773046a654514"
+    },
+    {
+      "bytes": 72212,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00054.zip",
+      "sha256": "86613c733d49055ff276d6d7356e5b79d2dc9abddf32b1235de5f8a8b14a7092"
+    },
+    {
+      "bytes": 50154204,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00055.zip",
+      "sha256": "c70092cebc3a888fcad64f1ad4402d32350fcd8041bd105d0bde2445ee759765"
+    },
+    {
+      "bytes": 17282584,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00056.zip",
+      "sha256": "6269b501d13d87fadf12e88396f655ba0f62b34c73065ee3a5689282d59865f4"
+    },
+    {
+      "bytes": 73699,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00057.zip",
+      "sha256": "d620b136d698dbd323a381e8d6d926939b0ab6c42ee02538c5e568614146851a"
+    },
+    {
+      "bytes": 47803352,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00058.zip",
+      "sha256": "1edc62dd9ace36480e6da00fbcf16b7bb802809b49dffff5923180175e295c8e"
+    },
+    {
+      "bytes": 2605554,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00059.zip",
+      "sha256": "d2570a591fe1876efcea3ddeffb1c7d9f36cd5a66331eca5291ae2998a1b2153"
+    },
+    {
+      "bytes": 80910,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00060.zip",
+      "sha256": "950e58fbc4dfb18949283a0f18b2c5960b0345c2dfaf3ad5dcfec8c313d1cc7d"
+    },
+    {
+      "bytes": 50150747,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00061.zip",
+      "sha256": "5be86d8e3d74b091ab28d8412230ea9d074d0f35c2b3fe792ffaae603015f8a1"
+    },
+    {
+      "bytes": 17263647,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00062.zip",
+      "sha256": "e362cd717b2c6dd886ac866b4abf11a6a478b53343fbf2f94efca2afd664b404"
+    },
+    {
+      "bytes": 27406,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00063.zip",
+      "sha256": "c0a74ac5dc0b5daf43a53658f1f7dd2180c8ab258f717dc9751d03f43d959c2e"
+    },
+    {
+      "bytes": 35901378,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00064.zip",
+      "sha256": "b64d9cd4c0b654a05611e5d28a5941ec8a7d22716207a09ead57e3f91befbb55"
+    },
+    {
+      "bytes": 2042,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00065.zip",
+      "sha256": "5bc83f61cb069c5e1aaf0c13d9b5b16c29e9d7bf4e79520f4a383d35f2a2331b"
+    },
+    {
+      "bytes": 50150731,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00066.zip",
+      "sha256": "d23830dfa7a0fd0657f2a31238a938ceb91689a4798cdbf4865363977e5e6d9b"
+    },
+    {
+      "bytes": 17256970,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00067.zip",
+      "sha256": "388b01209988c85171fd01474c407be06ac4111e2439f3ea7e08a18752ab276e"
+    },
+    {
+      "bytes": 72470,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00068.zip",
+      "sha256": "6ff6ad65ac5e3ddbd140fdf4a25076cc0486e197f2b8a64db125f5cbb3203acc"
+    },
+    {
+      "bytes": 35908485,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00069.zip",
+      "sha256": "a8085bb57742cfd84bdb6687e402038c62075de68f95a8cd6dba2cc25cef54dd"
+    },
+    {
+      "bytes": 72853,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00070.zip",
+      "sha256": "af4666c5ff056633c8582a9d6a9470b9745fa2a1fde8759ca8c378d274000ee3"
+    },
+    {
+      "bytes": 35905422,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00071.zip",
+      "sha256": "a882e2cc7fc921fa42bf69e43c30515794d184a4258edef43976df1c43b80e1a"
+    },
+    {
+      "bytes": 3748,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00072.zip",
+      "sha256": "cf47de4ac73f70a7d908b069de60641d656a5b3c9ac3a49d81821288860d526f"
+    },
+    {
+      "bytes": 50150720,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00073.zip",
+      "sha256": "34c9859f3d434882d97a4fb3cf237ad8adc0448abb68f4233d3766d04871b93f"
+    },
+    {
+      "bytes": 17276936,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00074.zip",
+      "sha256": "9497bb80e260dde4180b514002e3195beb3a8181489e67b8f763735ccdbc31fe"
+    },
+    {
+      "bytes": 74118,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00075.zip",
+      "sha256": "f299290db342ebae46ef650ec2271357c5a1b1b87a9bdacd855089c4753e12ea"
+    },
+    {
+      "bytes": 50150737,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00076.zip",
+      "sha256": "ed7a894363b99e728bc3d34d2aeb21b333b31cc9bcd007e0df172b3666dc89d2"
+    },
+    {
+      "bytes": 17284963,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00077.zip",
+      "sha256": "4f16c2b127b8fc6e453782e18eaa96ad0c5c0f353441af8f17303cb1fd134218"
+    },
+    {
+      "bytes": 4888,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00078.zip",
+      "sha256": "d702f4573b31b3c9cb9d5150e28da4cf9990e99fa0990e979a17ed2e749d23a0"
+    },
+    {
+      "bytes": 35900786,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00079.zip",
+      "sha256": "c0861992b068024ffd08897688a9aa045177c8e11d9723dc8ffc2dcedb8e2323"
+    },
+    {
+      "bytes": 75667,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00080.zip",
+      "sha256": "4e302afb9662c384afb4f038570ef7de937a0e7c04675b0ca2cd94fb7b6568e6"
+    },
+    {
+      "bytes": 50150741,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00081.zip",
+      "sha256": "401293acce8c407a9f14b595866b7a6b07a77facdaa3f3e6466d1da57809df78"
+    },
+    {
+      "bytes": 17225628,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00082.zip",
+      "sha256": "0aaacb3106d5f4eaf915003a09cc3ac8de9fbc7e797524ef9f9f57c117d11514"
+    },
+    {
+      "bytes": 27399,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00083.zip",
+      "sha256": "c03d8bbd9251b264cb4cd1aeb6294a7fd4f0059a9d25d7dc39cd198f71c195f2"
+    },
+    {
+      "bytes": 50150697,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00084.zip",
+      "sha256": "e822a6be9ca17151efe670ea76ac49e4f4e52ece670f937bbdabec650f277302"
+    },
+    {
+      "bytes": 17277027,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00085.zip",
+      "sha256": "e76bbcd257fb5a50cf364636369f6170f7503ac315bbe03daef945e4712d0a46"
+    },
+    {
+      "bytes": 2058,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00086.zip",
+      "sha256": "92e5010ceaee3ff2d07b656b56b1da0e62104f203a07ddd442610831a9a88c2c"
+    },
+    {
+      "bytes": 50150844,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00087.zip",
+      "sha256": "1d0fb69a6f9024bf275c1e90beb0797ebfb586634280218b1ab7141df851fc04"
+    },
+    {
+      "bytes": 17227490,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00088.zip",
+      "sha256": "1f32e33e8151417e12cf8854d606191af6ee3ce30290cd5984bbcd66437b6595"
+    },
+    {
+      "bytes": 2644,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00089.zip",
+      "sha256": "0152b87118d125f2b6a4cbb67a9730b4e099873b73b959fcda859c5044db67b4"
+    },
+    {
+      "bytes": 50150645,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00090.zip",
+      "sha256": "9774ac5ba8791a2c0a72a444eef3e6741194912d715e357e0ce569547456eb15"
+    },
+    {
+      "bytes": 17268832,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00091.zip",
+      "sha256": "e6057c29596c1bb15713f8e1596f9fcf47a5a424604cb96dea34852b7721197b"
+    },
+    {
+      "bytes": 3206,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00092.zip",
+      "sha256": "179ce316f685f7d2afeee07abe26e3fcbea0104bda06f747d778a100794d90ec"
+    },
+    {
+      "bytes": 50150682,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00093.zip",
+      "sha256": "aa3f8d1c503b3e9d7fc86cfdcb73e8b0630737e8c0a94739e28638673e1363d0"
+    },
+    {
+      "bytes": 17266861,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00094.zip",
+      "sha256": "c796a57deff1ee7c0eeb81d9a352073d5abb1725eb6b8a640e354c008e65493b"
+    },
+    {
+      "bytes": 121870,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00095.zip",
+      "sha256": "437284d73b794b01501bd81d5e3f2f5fc4290d20a7ad6d77e20cb0e9dec9c702"
+    },
+    {
+      "bytes": 50150645,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00096.zip",
+      "sha256": "48151580fc8300a66f20be081f668f538e7149b5c916c5b41c718aabb49bfa2e"
+    },
+    {
+      "bytes": 17240040,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00097.zip",
+      "sha256": "b2f485618915a0d56e5f6fef9180ddca2ed44ddb41198c4252933be0a25f7a9e"
+    },
+    {
+      "bytes": 63418,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00098.zip",
+      "sha256": "90eafd56c5a5df127bdda41e5d79f306f49b4a9cc401e5079d684f4ee54adb71"
+    },
+    {
+      "bytes": 50150669,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00099.zip",
+      "sha256": "91dd609cfdfafb7d93e9e7d96c2d2b52add872a62aeb7f1e93629e68e0c4360c"
+    },
+    {
+      "bytes": 17234222,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00100.zip",
+      "sha256": "cf6b7189ca679b7607a9abead9d1cbbe2f5bb0e5ac5473b6fa038e88daf62a3f"
+    },
+    {
+      "bytes": 4976,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00101.zip",
+      "sha256": "9cdeb97aceba7f95e2d996f95914a61c80768f2b6930f14209a4ba19d38c0085"
+    },
+    {
+      "bytes": 50150685,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00102.zip",
+      "sha256": "aac9ded792cf4859b6e77d9e33dfcbbe61570b06f47fccdd7f7a1724a1bd4eeb"
+    },
+    {
+      "bytes": 17267506,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00103.zip",
+      "sha256": "cdd4cbb26da5ac85d9238fc3a351ecd64be5ef8b49a8af86b452613645701ff6"
+    },
+    {
+      "bytes": 64962,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/release/chunks/00104.zip",
+      "sha256": "d0152e1a34ccd41e5e2e73d3ffb726188c54c0403a7906322f3f2b427c32d7a0"
+    },
+    {
+      "bytes": 15587730,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/release/release.json",
+      "sha256": "515e38257eea5e058d6db7621b62bc7417273cdc34dcd12c2e882e0ba6379c49"
+    },
+    {
+      "bytes": 72461,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/combined-cold-disabled-vs-m3.json.gz",
+      "sha256": "54c1c71e8a0192a20bd230b5531d88f8351c03b61a6da7875d84de66aba53ed7"
+    },
+    {
+      "bytes": 85203,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/combined-cold-powered+roll-vs-disabled.json.gz",
+      "sha256": "dcce39619e51b80c21fe1c7abf088ea42f41a1ff56c93e61d59c96f7c00b7dfa"
+    },
+    {
+      "bytes": 85044,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/combined-cold-powered+roll-vs-m3.json.gz",
+      "sha256": "31dcfc7b5855baf62fbcd27d4665c261f64bb89797bd75cd94e22efa2549d551"
+    },
+    {
+      "bytes": 72559,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/combined-warm-1-disabled-vs-m3.json.gz",
+      "sha256": "79d765c4509fdf8532190e885501d3a797d0485e5bf866d00f521aad329d522a"
+    },
+    {
+      "bytes": 85094,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/combined-warm-1-powered+roll-vs-disabled.json.gz",
+      "sha256": "1d0c9a3be2e288c7b95f40ffb9573f81f86365a094c70cb59a98010ff2479fb0"
+    },
+    {
+      "bytes": 85026,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/combined-warm-1-powered+roll-vs-m3.json.gz",
+      "sha256": "e03f8dbd54da6a1463ff6352819b7184c4ed347d6aacff8571a1f2dc0ce4704a"
+    },
+    {
+      "bytes": 72341,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/combined-warm-2-disabled-vs-m3.json.gz",
+      "sha256": "17a60a6b09c8016d7ae32a1e56d54aaf9a772048ba3fc5089be0d6a83da7570a"
+    },
+    {
+      "bytes": 85197,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/combined-warm-2-powered+roll-vs-disabled.json.gz",
+      "sha256": "4cfaac7530914a09352b69c2e965d16662618ec1cc399acc5bee6621d2d49e41"
+    },
+    {
+      "bytes": 84982,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/combined-warm-2-powered+roll-vs-m3.json.gz",
+      "sha256": "16541597c59811cbc683bb8aa75bcef09e27eead4586027a978519968f5bdfa3"
+    },
+    {
+      "bytes": 72489,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/combined-warm-3-disabled-vs-m3.json.gz",
+      "sha256": "2028c68e1b84ae95d2667fc98aed426f3e16fe673a2edff7806eb007ddef0caf"
+    },
+    {
+      "bytes": 85168,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/combined-warm-3-powered+roll-vs-disabled.json.gz",
+      "sha256": "d0a758667a234bdb888d4f3d7769f9558860505eff0a4e780b9e07fe6bdf040e"
+    },
+    {
+      "bytes": 84927,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/combined-warm-3-powered+roll-vs-m3.json.gz",
+      "sha256": "d1cabda6f314b0ecf21ec296f2d3e413a5f0056a512b4fdbca50152154a03b2c"
+    },
+    {
+      "bytes": 72039,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/flow-control-cold-disabled-vs-m3.json.gz",
+      "sha256": "ceb6fcca0eaf3cbaaddc8e476d5e862b707b902a658537b9a45336c2937c9261"
+    },
+    {
+      "bytes": 72481,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/flow-control-cold-flow5-vs-disabled.json.gz",
+      "sha256": "f936fe29a7e40d797d19c223fd6739d8554b9320954f65f83159d657767f33b9"
+    },
+    {
+      "bytes": 72572,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/flow-control-cold-flow5-vs-m3.json.gz",
+      "sha256": "5225fcddee887a48c715de66babbf8b9e128f7ea73e2b64cc799f3ba542eaf33"
+    },
+    {
+      "bytes": 72020,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/flow-control-warm-1-disabled-vs-m3.json.gz",
+      "sha256": "323bf2d768a55e560d351eb69073b19429897352399225a151add3dc30b73381"
+    },
+    {
+      "bytes": 72336,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/flow-control-warm-1-flow5-vs-disabled.json.gz",
+      "sha256": "bd614eeb73bc644a5b081f482577c09ca72d3d27243900d7e6f4e2cd5b6651ae"
+    },
+    {
+      "bytes": 72435,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/flow-control-warm-1-flow5-vs-m3.json.gz",
+      "sha256": "273ae5a9541d5c39ab29ae2e5859fedb39340cb7a06c6acdfa522b095eca0a74"
+    },
+    {
+      "bytes": 72087,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/flow-control-warm-2-disabled-vs-m3.json.gz",
+      "sha256": "f31378a70eaddf2e223af3b0df662721d42fc20a9eb5d20117575934638a9abe"
+    },
+    {
+      "bytes": 72387,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/flow-control-warm-2-flow5-vs-disabled.json.gz",
+      "sha256": "41059ff798cdac5a8182a357444c43de91dbe96501b764fe9db6ad94468dd4bd"
+    },
+    {
+      "bytes": 72433,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/flow-control-warm-2-flow5-vs-m3.json.gz",
+      "sha256": "5643c39ed90dc006b40394c7c8714e888db135ae28436d75d25bee512f138f7f"
+    },
+    {
+      "bytes": 72052,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/flow-control-warm-3-disabled-vs-m3.json.gz",
+      "sha256": "838be7b9a35f225dee218099010173f9e05f2cc440537ccccc5745d8ca76759f"
+    },
+    {
+      "bytes": 72395,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/flow-control-warm-3-flow5-vs-disabled.json.gz",
+      "sha256": "1e31586701e7ccae5f6c32ad925c874ac36c904b2207484da70f42c87f7404dc"
+    },
+    {
+      "bytes": 72487,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/flow-control-warm-3-flow5-vs-m3.json.gz",
+      "sha256": "6767248125f62917795c5476b142bfd984a50894a234e40914a2911aa427338b"
+    },
+    {
+      "bytes": 17947137,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/results/release-tables.json",
+      "sha256": "5a91f93a779f394756e28aceac806a8dfa0c13f78a0fe892fb190649935d2478"
+    },
+    {
+      "bytes": 53061,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/results/results.md",
+      "sha256": "72f218095fca1761d750d108b59b011453b89cd9ff9e18946565bbfb5ede7b81"
+    },
+    {
+      "bytes": 72430,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-cold-disabled-vs-m3.json.gz",
+      "sha256": "b3f579eb892cd56bf607a35faca1fe54ecb14c7be24323ff7e4ea29f3255da6c"
+    },
+    {
+      "bytes": 76310,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-cold-grid-vs-disabled.json.gz",
+      "sha256": "de8e708c2a8101643d49e1b196c901cd3500a78b3e8bb4fdadd7b6397b1f6e47"
+    },
+    {
+      "bytes": 76204,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-cold-grid-vs-m3.json.gz",
+      "sha256": "2456218b64538b5c20fc96f0d460f71674bac6b3db30d7b4edfcf4e99f78423f"
+    },
+    {
+      "bytes": 82518,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-cold-powered-vs-disabled.json.gz",
+      "sha256": "c83baae099ac25aba355fbee1ca9879c7dbe3cde32bd035d37116b127cea5cd0"
+    },
+    {
+      "bytes": 82425,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-cold-powered-vs-m3.json.gz",
+      "sha256": "9258fcd12b6c42beded38084f589339d63c7ef3b1d44434156f40e33099954d9"
+    },
+    {
+      "bytes": 75417,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-cold-roll-vs-disabled.json.gz",
+      "sha256": "8d79a75f3a33d965fd253903b2ea6fceebdeaa180b9781276b0f8351a9ef4c2b"
+    },
+    {
+      "bytes": 75478,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-cold-roll-vs-m3.json.gz",
+      "sha256": "fe44594999a189ae8cd090e00a696e356b44fafaccdf9856303673728b20674f"
+    },
+    {
+      "bytes": 91212,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-cold-variations-vs-disabled.json.gz",
+      "sha256": "546a786382158a50b5d8dfae7e9f40a39cc8a8c203f54d811dd1558dd7517c9c"
+    },
+    {
+      "bytes": 91096,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-cold-variations-vs-m3.json.gz",
+      "sha256": "6d4917a73af6b55c8764ec5100c68ec09adb914ce0b1eee2038ade19efe3a82f"
+    },
+    {
+      "bytes": 72376,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-1-disabled-vs-m3.json.gz",
+      "sha256": "00c5cd897d974d7bf47a57b281ec92728ba11bc50166a539c9ef8ceb5c04d5bf"
+    },
+    {
+      "bytes": 76040,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-1-grid-vs-disabled.json.gz",
+      "sha256": "7b7806865279f230343c5aeb0c2ed5fbdc926b17d71c91db32d48134237ff288"
+    },
+    {
+      "bytes": 76197,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-1-grid-vs-m3.json.gz",
+      "sha256": "580083657dec6f56730edb16b8155a50d493e4c87443b65af008e2c5c6c47e37"
+    },
+    {
+      "bytes": 82552,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-1-powered-vs-disabled.json.gz",
+      "sha256": "e312f3d1878541473279bd63d22e528809659011bdf5cbd1d9a95eb9105b15b7"
+    },
+    {
+      "bytes": 82425,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-1-powered-vs-m3.json.gz",
+      "sha256": "e5db54e561e214c58271a2ec89fbce9268760c268ca3a5e20084adc036238bac"
+    },
+    {
+      "bytes": 75414,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-1-roll-vs-disabled.json.gz",
+      "sha256": "84bc9e8a2c1eae41c3e04ead15e6c39809e504228fef8cec16d5ca80d846a6c4"
+    },
+    {
+      "bytes": 75521,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-1-roll-vs-m3.json.gz",
+      "sha256": "d3e838d70429fe4e0261efdaabc5d10d02eeb1fd13d239f37505913957fcc0dd"
+    },
+    {
+      "bytes": 91114,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-1-variations-vs-disabled.json.gz",
+      "sha256": "c44b6dda5ce9a000e7cd1d230a52f2f889fd380ea9fc279a91ccbfa2de69dc7d"
+    },
+    {
+      "bytes": 91201,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-1-variations-vs-m3.json.gz",
+      "sha256": "5afb4d73e5ad45cc697a1e3d46c371e92744846378871fb40a396227d338f9e0"
+    },
+    {
+      "bytes": 72518,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-2-disabled-vs-m3.json.gz",
+      "sha256": "2df2984d1386f52a425cc4e1bfaf3b2120f598e79db371113dffe14706df4677"
+    },
+    {
+      "bytes": 76278,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-2-grid-vs-disabled.json.gz",
+      "sha256": "9878e5ef91a52b8130e4430a8492011ac07e0a61752c8954b91a427deee8e616"
+    },
+    {
+      "bytes": 76246,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-2-grid-vs-m3.json.gz",
+      "sha256": "567504782f58072e17f53ce82f36ba8578435dc834c8bf098fa4ac367b4962f6"
+    },
+    {
+      "bytes": 82476,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-2-powered-vs-disabled.json.gz",
+      "sha256": "4e7e7ae5dda5430be627dd6e440bb9fe6fb2d3eb39feca79d9559ddcc31f6a61"
+    },
+    {
+      "bytes": 82351,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-2-powered-vs-m3.json.gz",
+      "sha256": "8af471e5e7fb3f6859e049e22fa1bdfca92b2502dac5e24b28beeb073b7e6655"
+    },
+    {
+      "bytes": 75344,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-2-roll-vs-disabled.json.gz",
+      "sha256": "44fd95016222f08fb9e278b2fa360ce46f26477e26d470cf53ea655fbc1d7736"
+    },
+    {
+      "bytes": 75417,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-2-roll-vs-m3.json.gz",
+      "sha256": "fb888c75bfd084559be584958c324af5eb01cac2455e1a184a8f43b11507aa3f"
+    },
+    {
+      "bytes": 91118,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-2-variations-vs-disabled.json.gz",
+      "sha256": "00e783da93acbb709f975346eced150a86cf912fcfa1041e4f200b852159479e"
+    },
+    {
+      "bytes": 91192,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-2-variations-vs-m3.json.gz",
+      "sha256": "8c5328fdabecc36945d8033b3ca8583d99fd0592565d713889abe55ccd8c70a6"
+    },
+    {
+      "bytes": 72571,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-3-disabled-vs-m3.json.gz",
+      "sha256": "3922fd3d587ca93e080116ee8f2424fca36887af0b4e1dbab058cc804918c864"
+    },
+    {
+      "bytes": 76169,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-3-grid-vs-disabled.json.gz",
+      "sha256": "085e383e5f527e6391166bb71cd5f0027e7b69af875a26b798d7b0ee030cf227"
+    },
+    {
+      "bytes": 76222,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-3-grid-vs-m3.json.gz",
+      "sha256": "dd16ee840f1babcd02a347c12a8c445a5e7a8b68cbea3d171a764d85487a0b74"
+    },
+    {
+      "bytes": 82564,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-3-powered-vs-disabled.json.gz",
+      "sha256": "dcca83e7278f25e55ca83348782cda86a91034330e133c640f9c77ca1ca28d8d"
+    },
+    {
+      "bytes": 82442,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-3-powered-vs-m3.json.gz",
+      "sha256": "a5c355793a91d9da31d2285b98f6e5fa8345b212675685bde16a55ce115abc55"
+    },
+    {
+      "bytes": 75384,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-3-roll-vs-disabled.json.gz",
+      "sha256": "03ff646a3a7a87d581ffccfd4490a6c2830b58c54db10a107e79eabd7f19318e"
+    },
+    {
+      "bytes": 75474,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-3-roll-vs-m3.json.gz",
+      "sha256": "b73f19ad5d84098c73ae17f56729959f0ebcd6777694269fd6608d6e645d7932"
+    },
+    {
+      "bytes": 91255,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-3-variations-vs-disabled.json.gz",
+      "sha256": "f46dadc39ef83fdc7ad9abe16ed7d028dfb9b8dec4310d933762404e1a3efb4b"
+    },
+    {
+      "bytes": 91239,
+      "encoding": "binary",
+      "path": "docs/studies/fw-integration/m4/results/single-warm-3-variations-vs-m3.json.gz",
+      "sha256": "002a0b08ebb8baa89c6e9c9e680931c51039582641fd0f3642eb674f7e91b58e"
+    },
+    {
+      "bytes": 8510,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/selection.md",
+      "sha256": "680b084126a8564e5eef572f64e69d7e3b91571f64e0e5948e66bd53aa13f2ea"
+    },
+    {
+      "bytes": 1799,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/stability/README.md",
+      "sha256": "cec2ed1d6d74c86a375424886e8e1bb13f535d2df053657c6514a91ee31d42f6"
+    },
+    {
+      "bytes": 356519,
+      "encoding": "lf",
+      "path": "docs/studies/fw-integration/m4/stability/replay.json",
+      "sha256": "4b7c2b8f09d30b26159872dbad945473a9c2706fc8a59a0aa0a65afab6cf4202"
+    }
+  ],
+  "campaigns": {
+    "combined": {
+      "published": 8,
+      "scheduled": 8
+    },
+    "flow-control": {
+      "published": 8,
+      "scheduled": 8
+    },
+    "single": {
+      "published": 20,
+      "scheduled": 20
+    }
+  },
+  "m3_reference": {
+    "bindings": [
+      {
+        "bytes": 88787,
+        "encoding": "lf",
+        "path": "docs/studies/fw-integration/m3/expanded/requests/expanded-cold/client-events.jsonl",
+        "sha256": "66df3bdc834131d807695f99a442ffe1c4039a07c379ffb611cab21f714135fe"
+      },
+      {
+        "bytes": 985,
+        "encoding": "lf",
+        "path": "docs/studies/fw-integration/m3/expanded/requests/expanded-cold/client.json",
+        "sha256": "bd505d6269be49cce8e669536fd10601e2823710c6785d585e9d31c466b5e0a0"
+      },
+      {
+        "bytes": 77903387,
+        "encoding": "binary",
+        "path": "docs/studies/fw-integration/m3/expanded/requests/expanded-cold/evidence-000.zip",
+        "sha256": "8bf929c1b3f15e647dfa1b54f4ab83556afc7879b85a48a670cc2421f74b26c5"
+      },
+      {
+        "bytes": 77823401,
+        "encoding": "binary",
+        "path": "docs/studies/fw-integration/m3/expanded/requests/expanded-cold/evidence-001.zip",
+        "sha256": "896d87fd2d5f704c2808249e465d58b6e170f6b7d5345d3467a9d0788cee43e1"
+      },
+      {
+        "bytes": 77946729,
+        "encoding": "binary",
+        "path": "docs/studies/fw-integration/m3/expanded/requests/expanded-cold/evidence-002.zip",
+        "sha256": "587426f7c6c8bcffce9bc57dd0b04e1df7330993495a2ec59301ecbc6c96d61c"
+      },
+      {
+        "bytes": 46600350,
+        "encoding": "binary",
+        "path": "docs/studies/fw-integration/m3/expanded/requests/expanded-cold/evidence-003.zip",
+        "sha256": "71fd67c957e6ef3389a69cddee7ea913bfde486c6a8679b37b070993d873c1b6"
+      },
+      {
+        "bytes": 26195,
+        "encoding": "lf",
+        "path": "docs/studies/fw-integration/m3/expanded/requests/expanded-cold/provenance.json",
+        "sha256": "73ecf468dba2a874be50d66385120e37be086b37b37998a1aee435484fa9911c"
+      },
+      {
+        "bytes": 70283,
+        "encoding": "lf",
+        "path": "docs/studies/fw-integration/m3/expanded/requests/expanded-cold/release.json",
+        "sha256": "6c4237e7efa24b1dcc1ad46b9599b3315a731a4e15223fcdba273124991fc3ae"
+      },
+      {
+        "bytes": 4102364,
+        "encoding": "binary",
+        "path": "docs/studies/fw-integration/m3/expanded/requests/expanded-cold/result.json.gz",
+        "sha256": "ccd86166cf73b3f2db4f7e6ad73121416a4df3f15e831eb22c29165d8d8310a7"
+      },
+      {
+        "bytes": 821139,
+        "encoding": "binary",
+        "path": "docs/studies/fw-integration/m3/expanded/requests/expanded-cold/source.tar.gz",
+        "sha256": "83e4d814c8fbccc25b6a58ab48b827bbe2263125f9c84b563e6802b51775e082"
+      },
+      {
+        "bytes": 20,
+        "encoding": "binary",
+        "path": "docs/studies/fw-integration/m3/expanded/requests/expanded-cold/tracked.patch.gz",
+        "sha256": "d1111b245f685176180e6f1631e6dc49badf6672368e9ce260c71355165effdf"
+      },
+      {
+        "bytes": 65965,
+        "encoding": "lf",
+        "path": "docs/studies/fw-integration/m3/manifest.json",
+        "sha256": "a5b3ebedc7f9e7e42ed0c7796b2ee0ae83c6e3ca18d39f0d32c14f4f8570c4f5"
+      }
+    ],
+    "sha256": "e98b722e918ac82c6c0e1f52e8afeff1b248a07f7990003b5eaa57c4d3344b07"
+  },
+  "missing": [],
+  "protocol": {
+    "bindings": [
+      {
+        "bytes": 2866,
+        "encoding": "lf",
+        "path": "docs/studies/fw-integration/m4/campaign-protocol.md",
+        "sha256": "62e0b1824cad97fe3988658e6ccf6e4f698f5fce97588c0c0adb369a5657e439"
+      },
+      {
+        "bytes": 5126,
+        "encoding": "lf",
+        "path": "docs/studies/fw-integration/m4/cfd/PROTOCOL.md",
+        "sha256": "807045ea90ef0d31e76652aeab2fe0bd15cb6f970a6e55a497b7b5ad59efd124"
+      },
+      {
+        "bytes": 4548,
+        "encoding": "lf",
+        "path": "docs/studies/fw-integration/m4/flow5/protocol.md",
+        "sha256": "16e087c7f517103b02f62c9b38ad7166d0f575cbf9d8c9bb6dc8447de8440c8b"
+      },
+      {
+        "bytes": 8125,
+        "encoding": "lf",
+        "path": "docs/studies/fw-integration/m4/reduction-protocol.md",
+        "sha256": "3d995a07c6143498fb4cc74fca727d3d075f98c0e58811d9b9af6248dbd9ae05"
+      }
+    ],
+    "sha256": "9b0ec85cd8e209c21ae694739959ea3b92cdf754a4b92b59dd1c951cbd18ef45"
+  },
+  "schema": "fw-m4-evidence-v1",
+  "source": {
+    "bindings": {
+      "campaigns": {
+        "combined": "608769b07e63153b27e574436b63942ca8b8d9f2",
+        "flow-control": "608769b07e63153b27e574436b63942ca8b8d9f2",
+        "single": "608769b07e63153b27e574436b63942ca8b8d9f2"
+      },
+      "cfd_span": "a78b47fbd62a3b83396267892227eb41eb526409",
+      "flow5": {
+        "bracket_amendment_commit": "6cff28cbec57d139fc206a1a8d384801c58bd9c1",
+        "flow5_revision": "498394f34520513bb110a0d7a21c230f97ae943b",
+        "m3_reference_commit": "ff8a8a5ff3849fbbca2e9c11f4ec24dd981317bf",
+        "protocol_commit": "48cb94af88b2d4f95bc54fce4f5eafc154c87b9d",
+        "study2_source_commit": "a78b47fbd62a3b83396267892227eb41eb526409"
+      }
+    },
+    "sha256": "fe9535f3a3a38ca32778328a87acee011a1d79bd45a54b9c9e789fcc79b77069"
+  },
+  "status": "complete"
+}

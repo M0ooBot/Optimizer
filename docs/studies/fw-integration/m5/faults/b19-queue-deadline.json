@@ -1,0 +1,221 @@
+{
+  "avl_attempts": [
+    {
+      "at": 2.8610035910096485,
+      "command_sha256": "57355284096ff7be0023949c3cac4f2c2b2f7a6fa991b98472dff5c6fc8db537",
+      "event": "avl_start",
+      "lattice_sha256": "da3e6c073e923f1d5ff7275c1ca5b5909bc28b0ed9bd37225c39a78425e25858",
+      "operating_point": 1,
+      "pid": 543978,
+      "start_ticks": 15950829,
+      "work": [
+        "warm-expected.cruise.pack_aft.off"
+      ],
+      "worker_pid": 543933
+    },
+    {
+      "at": 2.8757137389911804,
+      "command_sha256": "57355284096ff7be0023949c3cac4f2c2b2f7a6fa991b98472dff5c6fc8db537",
+      "event": "avl_start",
+      "lattice_sha256": "1db10eb18804ab5a6c9e0ccbe589ec2f8ebbf102f63687fa75fb935a41922772",
+      "operating_point": 1,
+      "pid": 543979,
+      "start_ticks": 15950830,
+      "work": [
+        "warm-expected.cruise.pack_forward.off"
+      ],
+      "worker_pid": 543931
+    },
+    {
+      "at": 36.104499067005236,
+      "command_sha256": "57355284096ff7be0023949c3cac4f2c2b2f7a6fa991b98472dff5c6fc8db537",
+      "event": "avl_reaped",
+      "lattice_sha256": "da3e6c073e923f1d5ff7275c1ca5b5909bc28b0ed9bd37225c39a78425e25858",
+      "operating_point": 1,
+      "pid": 543978,
+      "returncode": 0,
+      "start_ticks": 15950829,
+      "work": [
+        "warm-expected.cruise.pack_aft.off"
+      ],
+      "worker_pid": 543933
+    },
+    {
+      "at": 36.10469144498347,
+      "command_sha256": "57355284096ff7be0023949c3cac4f2c2b2f7a6fa991b98472dff5c6fc8db537",
+      "event": "avl_reaped",
+      "lattice_sha256": "1db10eb18804ab5a6c9e0ccbe589ec2f8ebbf102f63687fa75fb935a41922772",
+      "operating_point": 1,
+      "pid": 543979,
+      "returncode": 0,
+      "start_ticks": 15950830,
+      "work": [
+        "warm-expected.cruise.pack_forward.off"
+      ],
+      "worker_pid": 543931
+    },
+    {
+      "at": 37.10491465899395,
+      "command_sha256": "9135baeeca2bafbdcfa13f6fe29d7138be96ac959bd36c4832d9a9775987dd11",
+      "event": "avl_start",
+      "lattice_sha256": "1db10eb18804ab5a6c9e0ccbe589ec2f8ebbf102f63687fa75fb935a41922772",
+      "operating_point": 2,
+      "pid": 544154,
+      "start_ticks": 15954253,
+      "work": [
+        "warm-expected.launch.initial.off"
+      ],
+      "worker_pid": 543931
+    },
+    {
+      "at": 37.107067876000656,
+      "command_sha256": "6dea1dfccde93277a2812ad27b1cac08778f39c2c9bb9de343d06369189f6156",
+      "event": "avl_start",
+      "lattice_sha256": "1db10eb18804ab5a6c9e0ccbe589ec2f8ebbf102f63687fa75fb935a41922772",
+      "operating_point": 2,
+      "pid": 544155,
+      "start_ticks": 15954254,
+      "work": [
+        "warm-expected.launch.established.off"
+      ],
+      "worker_pid": 543933
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "warm-expected.cruise.pack_forward.off",
+      "counts": {
+        "electrical_solves": 0,
+        "lifting_line_attempts": 0,
+        "native_invocations": 1,
+        "native_s": 32.81209811300505,
+        "operating_points": 1,
+        "process_starts": 1,
+        "requested_cases": 1,
+        "retries": 0,
+        "scheduled_tasks": 1,
+        "trim_iterations": 4
+      },
+      "status": "supported",
+      "time_s": 36.858222651993856
+    },
+    {
+      "case_id": "warm-expected.cruise.pack_aft.off",
+      "counts": {
+        "electrical_solves": 0,
+        "lifting_line_attempts": 0,
+        "native_invocations": 1,
+        "native_s": 32.47320450498955,
+        "operating_points": 1,
+        "process_starts": 1,
+        "requested_cases": 1,
+        "retries": 0,
+        "scheduled_tasks": 1,
+        "trim_iterations": 4
+      },
+      "status": "supported",
+      "time_s": 36.858347926987335
+    }
+  ],
+  "cpu_slots": 2,
+  "deadline_s": 38,
+  "flow5_enabled": false,
+  "memory_mib": 2560,
+  "mode": "queue",
+  "peak_sampled_pool_rss_bytes": 3129348096,
+  "pool_events": [
+    {
+      "at": 0.028488443000242114,
+      "cpus": 1,
+      "event": "pool_submit",
+      "job": "('warm-expected.cruise.pack_forward.off',)",
+      "memory_mib": 768
+    },
+    {
+      "at": 0.02852947000064887,
+      "cpus": 1,
+      "event": "pool_submit",
+      "job": "('warm-expected.cruise.pack_aft.off',)",
+      "memory_mib": 768
+    },
+    {
+      "at": 0.030187747004674748,
+      "event": "pool_start",
+      "job": "('warm-expected.cruise.pack_forward.off',)",
+      "queue_wait_s": 0.0017932789924088866,
+      "reserved_cpus": 1,
+      "reserved_memory_mib": 768,
+      "slot_pid": 543931
+    },
+    {
+      "at": 0.03085773199563846,
+      "event": "pool_start",
+      "job": "('warm-expected.cruise.pack_aft.off',)",
+      "queue_wait_s": 0.0023350699921138585,
+      "reserved_cpus": 2,
+      "reserved_memory_mib": 1536,
+      "slot_pid": 543933
+    },
+    {
+      "at": 36.882922618009616,
+      "event": "pool_finish",
+      "job": "('warm-expected.cruise.pack_forward.off',)",
+      "slot_pid": 543931,
+      "worker_pid": 543931
+    },
+    {
+      "at": 36.88482347599347,
+      "event": "pool_finish",
+      "job": "('warm-expected.cruise.pack_aft.off',)",
+      "slot_pid": 543933,
+      "worker_pid": 543933
+    },
+    {
+      "at": 36.884947427985026,
+      "cpus": 1,
+      "event": "pool_submit",
+      "job": "('warm-expected.launch.initial.off',)",
+      "memory_mib": 768
+    },
+    {
+      "at": 36.88631011400139,
+      "event": "pool_start",
+      "job": "('warm-expected.launch.initial.off',)",
+      "queue_wait_s": 0.001414808997651562,
+      "reserved_cpus": 1,
+      "reserved_memory_mib": 768,
+      "slot_pid": 543931
+    },
+    {
+      "at": 36.886813329998404,
+      "cpus": 1,
+      "event": "pool_submit",
+      "job": "('warm-expected.launch.established.off',)",
+      "memory_mib": 768
+    },
+    {
+      "at": 36.888395929010585,
+      "event": "pool_start",
+      "job": "('warm-expected.launch.established.off',)",
+      "queue_wait_s": 0.0015972820110619068,
+      "reserved_cpus": 2,
+      "reserved_memory_mib": 1536,
+      "slot_pid": 543933
+    },
+    {
+      "at": 38.02792554299231,
+      "event": "pool_cleanup",
+      "forced": true,
+      "interrupted": true
+    }
+  ],
+  "reductions": [],
+  "result_published": false,
+  "retained": true,
+  "revision": "d8707525",
+  "source_sha256": {
+    "stdout": "625e709a68ac0c4856b0423e0d4721a63dd0ba353002eafe485f715c6a63f72d",
+    "worker_trace": "ab39efe430782dca0730a886102a94ea6070847079766b12d490c927fee2d89f"
+  },
+  "workers": 2
+}

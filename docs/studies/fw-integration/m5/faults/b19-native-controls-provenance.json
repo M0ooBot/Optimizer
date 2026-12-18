@@ -1,0 +1,54 @@
+{
+  "affinity": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "avl_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+  "comparator_sha256_lf": "6d618e711ef4b78eaf95b3bfb9148359c171855ce817a5f5c778c17108c6c958",
+  "initial_attempt": {
+    "comparator_revision": "8c3c5a06",
+    "completed_arm_file": false,
+    "status": "aborted with SIGINT to fix timing-sensitive digest",
+    "stderr_sha256": "587b598e3088b874f4f3ab85085ba1f37b25b3300e8e450a7dc3c3c075519044"
+  },
+  "layout_results": {
+    "fresh-serial": {
+      "case_count": 4,
+      "numerical_worker_count": 4,
+      "peak_reserved_cpus": 1,
+      "seconds": 116.8995713260083,
+      "stock_starts": 4
+    },
+    "retained-concurrent": {
+      "case_count": 4,
+      "numerical_worker_count": 2,
+      "peak_reserved_cpus": 2,
+      "seconds": 57.885309060977306,
+      "stock_starts": 4
+    },
+    "retained-constrained": {
+      "case_count": 4,
+      "numerical_worker_count": 1,
+      "peak_reserved_cpus": 1,
+      "seconds": 120.34570055501536,
+      "stock_starts": 4
+    },
+    "retained-reverse": {
+      "case_count": 4,
+      "numerical_worker_count": 1,
+      "peak_reserved_cpus": 1,
+      "seconds": 120.06576558900997,
+      "stock_starts": 4
+    }
+  },
+  "process_exit": 0,
+  "results_sha256": "86c122eb074dd20e803295d1e236fd636da7b175022a3c2d9f9e8291bf4aeb7d",
+  "solver_and_runtime_revision": "8c3c5a06",
+  "standalone_comparator_revision": "8b4a874c"
+}

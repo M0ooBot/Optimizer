@@ -1,0 +1,35 @@
+# M2 direct AVL protocol
+
+Frozen before the first M2 native measurement on 2026-12-14. Use fresh AVL processes, one operating point each, zero retries and zero lifting-line attempts. Use the verified B19 and B06 exports. B19 is the nominal fixture. B06, opposite asymmetric commands and an unequal mesh are held out of the timing experiment. Resolve cruise speed from the mission declaration on each export. The historical 4° B19 bare neutral state uses its archived speed and atmosphere instead. It is a compatibility test only.
+
+| Stock reference | Comparisons |
+|---|---|
+| B19 finned stock M1 trim twice | Exact requested target, all 380 strips and deterministic physical evidence |
+| B19 finned fixed state at the trim angles, same CG and a second reference offset by +0.018 m aft, +0.007 m right, −0.012 m up | Body force, direct moment vs cross-product transfer and derivative units |
+| B19 finned 12 m/s, fixed 5° angle, −2° pitch, roll commands ±4° | Mirrored loads and lateral signs, measured signed control response |
+| B19 finned 12 m/s at 3°, 5°, and 7°, −2° pitch and neutral roll | Lift curve and local alpha derivative |
+| B19 finned 5°, −2° pitch, neutral roll, 6 chordwise panels instead of stock | Changed identity and native geometry, report differences without assuming mesh convergence |
+| B06 installed mission trim | Independent geometry, mass and atmosphere; require trim and load closure |
+| B19 historical bare 4°, neutral | Compare only matched conditions with archived native curve; report missing provenance/fields independently |
+
+Preserve totals, stability derivatives, strips, the direct state, solver deck and run log. Validate force closure at 5e-5 qS per component and trim/fixed state residuals at 1e-4 in native coefficient or angle units. For moment transfer compare each component at 5e-5 qS max(b,c) N m. Check symmetric totals for CL, CD, Cm and CDff and mirrored CY, Cl and Cn within 5e-5 absolute coefficients. Along the lift curve require increasing CL and a central difference within 0.08 per radian of printed CLa. Confirm roll derivative sign against the finite signed response with native stability-axis conventions. For archive compatibility compare total lift within 0.02 N and central ±150 mm share within 0.5 percentage point. If independently bound inputs fail to match, report that gap and do not score those tolerances.
+
+Benchmark one native implementation change only, replacing the installed source build's bundled LAPACK routines with single-threaded OpenBLAS at link time. Preserve all non-LAPACK object files, compiler/link settings, inputs, case deck, strict validation and full capture. First measure the stock reference and attribute native time using a diagnostic relink of stock objects with link wrappers around DGETRF/DGETRS. Only proceed to the candidate if these routines account for at least half of native time and the stock reference controls have returned. Keep the original binary and application defaults. Candidate parity requires identical units, condition, support, meshes, strip identifiers and coverage. Compare physical floating-point coefficients, dimensional loads, derivatives and strip values with 5e-5 absolute or 5e-6 relative tolerance, whichever is larger. Preserve all native outputs and compare raw output presence. No paired timing claim without evidence parity, including stock vs candidate on B06 and one asymmetric held-out command.
+
+Measure full capture-on B19 M1 requests with one cold fresh server per arm and three warm pairs in order stock/candidate, candidate/stock, stock/candidate. Use CPUs 0–7 on WSL with one math thread, no concurrent intentional benchmark, exact M1 client visibility and committed reply. Report all samples, medians/ranges, preparation, native time, evidence capture and publication, RSS/CPU, startup and load context. Validate stock/candidate offline with zero solver invocations. Stock reference cases and isolated profiling use CPUs 8–15 during the independent M1 refresh and do not count as timing pairs. This incremental comparison is about the B19 workload and cannot establish complete-routine performance.
+
+## Protocol revision 2
+
+The first diagnostic observed 10.004 s in DGETRF and 0.625 s in DGETRS out of 35.51 s. The predeclared 50% gate was missed. No OpenBLAS solver was built or invoked under the initial plan. Preserve the stock controls and the diagnostic metrics.
+
+Extend stock attribution to VVOR (horseshoe influence assembly), VELSUM (velocity summation) and AERO (aerodynamic force evaluation). Include DGETRF and DGETRS again. Confirm raw output parity with installed stock. Choose only the largest verified operation, using 25% of native time as the minimum threshold for a second experiment. If VVOR leads, compile only upstream aic.f at -O3 in place of -O, retaining the original floating-point semantics and all other source, object and link inputs. If reference DGETRF/DGETRS lead, replace only their linked implementation with single-threaded OpenBLAS. If another operation leads, defer any candidate under this protocol. The stock control remains the installed executable. The relinked stock ELF must have the same allocated section addresses, sizes and bytes except the build ID. The fresh request roster, physical parity and timing rules above continue to apply. No optimized arm moves into application code.
+
+## Protocol revision 3
+
+The corrected stock stage wrappers attributed the largest observed cost to VELSUM, the full induced velocity and derivative summation. Raw native totals and stability outputs matched the installed control byte-for-byte. Preserve the initial revision 2 wrapper error separately. Reject its singular-factor output because the wrapper dropped its final argument.
+
+The only candidate is the installed build relinked with upstream asetup.f recompiled from -O to -O3. Keep floating-point rules, mesh, requested conditions, declarations, other stock objects and dependencies. The translation unit also defines SETUP, GUCALC, GDCALC, MUNGEA, MUNGEB and GAMSUM. This experiment concerns the cost of changing the translation unit's compiler optimization level. Timings alone cannot assign its effect exclusively to VELSUM. No LAPACK, AIC, algebraic or search change is in the candidate. Before benchmarking, require capture and output parity on the B19 trim, B06 trim and one asymmetric command. Reuse the installed-control reference outputs from fresh sessions, with matching input hashes. All remaining revision 1 measurement, physical parity and offline acceptance rules apply.
+
+## Protocol revision 4
+
+The initial revision 3 candidate linked the recompiled object at the end of the link command. This changed the ordering in addition to the compilation option. Preserve the partially measured revision 3 trace as an invalid pairing attempt. The corrected link command substitutes asetup.o at its original position. Repeat the candidate preflight and all stock/candidate requests under the frozen roster above. Each arm still satisfies its own build identity guard.

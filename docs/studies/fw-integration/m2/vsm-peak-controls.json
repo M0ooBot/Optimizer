@@ -1,0 +1,13 @@
+{
+  "schema": "fw-m2-vsm-peak-control-supplement-v1",
+  "prerequisite": "Preserve the first 8 m/s rectangle pilot. Both synthetic foils had numerical maxima with an unsupported falling flank.",
+  "purpose": "Exercise native interior peak logic using different physical conditions. Use the original solver, confidence, and continuity thresholds.",
+  "fixtures": [
+    {"foil": "naca0012", "chord_m": 0.27, "span_m": 2.4, "speed_ms": 8, "angles_deg": [10, 10.5, 11, 11.5, 12, 12.5, 13, 13.5, 14, 14.5, 15, 15.5, 16]},
+    {"foil": "naca4412", "chord_m": 0.27, "span_m": 2.4, "speed_ms": 8, "angles_deg": [13, 13.5, 14, 14.5, 15, 15.5, 16, 16.5, 17, 17.5, 18, 18.5, 19]},
+    {"foil": "naca0012", "chord_m": 0.54, "span_m": 4.8, "speed_ms": 8, "angles_deg": [10, 10.5, 11, 11.5, 12, 12.5, 13, 13.5, 14, 14.5, 15, 15.5, 16]},
+    {"foil": "naca4412", "chord_m": 0.54, "span_m": 4.8, "speed_ms": 8, "angles_deg": [13, 13.5, 14, 14.5, 15, 15.5, 16, 16.5, 17, 17.5, 18, 18.5, 19]}
+  ],
+  "maximum_states": 52,
+  "conclusion_scope": "Independent solver controls. No use as measured wing stall, a W7 verdict, primary refinements, or physical validation."
+}

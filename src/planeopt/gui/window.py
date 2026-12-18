@@ -308,6 +308,10 @@ class MainWindow(QMainWindow):
         open_action.triggered.connect(self.choose_workspace)
         run_menu.addAction(open_action)
 
+        mission_action = QAction("Open mission &result…", self)
+        mission_action.triggered.connect(self._choose_mission_result)
+        run_menu.addAction(mission_action)
+
         refresh_action = QAction("&Refresh runs", self)
         refresh_action.setShortcut("F5")
         refresh_action.triggered.connect(self.reload)
@@ -326,6 +330,14 @@ class MainWindow(QMainWindow):
         if remember:
             QSettings(SETTINGS_ORG, SETTINGS_APP).setValue(WORKSPACE_KEY, str(workspace.root))
         self.reload()
+
+    def _choose_mission_result(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Open mission result", "", "Mission result (*.json *.json.gz)",
+        )
+        if path:
+            self.detail.show_mission_result(Path(path))
+            self.stack.setCurrentWidget(self.detail)
 
     def choose_workspace(self) -> None:
         chosen = QFileDialog.getExistingDirectory(

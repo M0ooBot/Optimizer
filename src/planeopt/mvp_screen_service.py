@@ -1,21 +1,30 @@
 """Request lifecycle for the flying-wing screen and development MCP tools."""
 
+from copy import deepcopy
 from hashlib import sha256
 import json
+from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
 
 from . import fingerprint
+from .fw_results_adapters import owned_path, run_directory
+from .fw_successor_native import ENGINE as SUCCESSOR_ENGINE
+from .fw_successor_routine_bindings import ENGINE as ROUTINE_ENGINE
+from .fw_successor_routine_report import public_record
+from .fw_successor_routine_store import RUN_PREFIX, read_routine_run
+from .fw_successor_store import KIND as SUCCESSOR_KIND, read_successor_run
 from .mvp_candidate import has_candidate
 from .mvp_evaluate import _bound_avl, prepare_flying_wing_screen
 from .mvp_fw_avl import avl_execution
 from .mvp_fw_development import investigation_catalog, run_development, validate_selections
 from .mvp_fw_screen import CG_SCREEN_POLICY, run_cg_screen
-from .mvp_runtime import EvaluationRuntime, WorkDeadline, stage
+from .mvp_runtime import ComputeSettings, EvaluationRuntime, WorkDeadline, stage
 from .mvp_server import child, input_snapshot, run_in_thread, save_run, snapshot_inputs, timing_summary
 
 
 DEVELOPMENT_KINDS = {"development_screen", "development_investigation"}
+DEVELOPMENT_ENGINE = "legacy"
 DEVELOPMENT_POLICY = "flying-wing-development-v1"
 SOFT_GOAL_S = 60.
 _SOLVER_BINDINGS = ("model_sha256", "solver_versions", "avl_executable_sha256", "model_settings", "avl_execution")
@@ -23,9 +32,8 @@ _SOLVER_BINDINGS = ("model_sha256", "solver_versions", "avl_executable_sha256", 
 
 def development_record(design, run_id):
     """Read a saved development run scoped to its owning design."""
-    runs = child(design, "runs")
-    run = child(runs, run_id)
-    path = child(run, "result.json")
+    design = Path(design)
+    path = owned_path(run_directory(design, run_id) / "result.json")
     if not path.is_file():
         raise ValueError(f"Missing development run {run_id}")
     record = json.loads(path.read_text(encoding="utf-8"))
@@ -33,6 +41,99 @@ def development_record(design, run_id):
             or record.get("design_folder") != design.name):
         raise ValueError(f"Expected a development screen or investigation from {design.name} at {run_id}")
     return dict(record, result=str(path))
+
+
+def screen_record(design, run_id):
+    """Read the screen or child selected by its owning design and saved run ID."""
+    run_directory(design, run_id)
+    if run_id.startswith(RUN_PREFIX):
+        return public_record(read_routine_run(design, run_id))
+    if run_id.startswith(f"{SUCCESSOR_KIND}-"):
+        from .fw_successor_service import successor_investigations
+
+        record = read_successor_run(design, run_id)
+        return dict(record, result=record["result_path"], investigations=successor_investigations(record))
+    record = development_record(design, run_id)
+    return dict(record, engine=record.get("engine", DEVELOPMENT_ENGINE))
+
+
+def _require_engine(engine, record=None):
+    if engine not in (DEVELOPMENT_ENGINE, SUCCESSOR_ENGINE, ROUTINE_ENGINE):
+        raise ValueError(f"Unknown development engine {engine!r}")
+    if record is not None and engine != record["engine"]:
+        raise ValueError(f"Saved run {record['run_id']} has incompatible engine {record['engine']!r} "
+                         f"for the requested engine {engine!r}")
+
+
+async def screen_design_request(design, revision, catalog_dir, evaluating, compute=None, *,
+                                engine=DEVELOPMENT_ENGINE, time_limit_s=None, compare_to=None, started=None,
+                                configuration=None, preview=False, mission_declaration=None,
+                                routine_settings=None, server_compute=None, event=None):
+    """Screen a candidate with the default legacy engine or the explicit finned M1 experiment."""
+    started = perf_counter() if started is None else started
+    design = Path(design)
+    _require_engine(engine)
+    if engine == ROUTINE_ENGINE:
+        from .fw_successor_routine_service import run_routine_request
+
+        comparison = screen_record(design, compare_to) if compare_to is not None else None
+        return await run_routine_request(
+            design, revision, catalog_dir, evaluating, compute, configuration=configuration, preview=preview,
+            declaration=mission_declaration, time_limit_s=time_limit_s, comparison=comparison, started=started,
+            server_settings=routine_settings, server_compute=server_compute, event=event,
+        )
+    if configuration is not None or preview or mission_declaration is not None:
+        raise ValueError("Configuration, preview and mission declaration require the routine engine")
+    comparison = screen_record(design, compare_to) if compare_to is not None else None
+    _require_engine(engine, comparison)
+    if engine == SUCCESSOR_ENGINE:
+        from .fw_successor_service import run_successor_request, successor_investigations
+
+        if comparison is not None:
+            raise ValueError("For successor comparisons, retrieve both saved cases through get_spanwise_data")
+        result = await run_successor_request(
+            design, revision, catalog_dir, evaluating, time_limit_s=time_limit_s, started=started,
+        )
+        return dict(result, investigations=successor_investigations(result))
+    return await run_screen_request(
+        design, revision, catalog_dir, evaluating, compute or ComputeSettings(), kind="development_screen",
+        time_limit_s=time_limit_s, started=started, comparison=comparison,
+    )
+
+
+async def investigate_request(design, run_id, requests, catalog_dir, evaluating, compute=None, *,
+                              engine=DEVELOPMENT_ENGINE, time_limit_s=None, started=None,
+                              configuration=None, routine_settings=None, server_compute=None, event=None):
+    """Run only validated child selections from a saved parent of the specified engine."""
+    started = perf_counter() if started is None else started
+    design = Path(design)
+    parent = screen_record(design, run_id)
+    _require_engine(engine, parent)
+    if engine == ROUTINE_ENGINE:
+        from .fw_successor_routine_service import run_routine_request
+
+        return await run_routine_request(
+            design, None, catalog_dir, evaluating, compute, configuration=configuration,
+            time_limit_s=time_limit_s, started=started, parent_run_id=run_id, requests=requests,
+            server_settings=routine_settings, server_compute=server_compute, event=event,
+        )
+    if configuration is not None:
+        raise ValueError("Configuration requires the routine engine")
+    if engine == SUCCESSOR_ENGINE:
+        from .fw_successor_service import run_successor_request, successor_investigations
+
+        result = await run_successor_request(
+            design, parent["revision"], catalog_dir, evaluating, time_limit_s=time_limit_s, started=started,
+            parent_run_id=run_id, requests=requests,
+        )
+        return dict(result, investigations=successor_investigations(result))
+    requests = deepcopy(requests)
+    selected = validate_selections(parent["investigations"], requests)
+    return await run_screen_request(
+        design, parent["revision"], catalog_dir, evaluating, compute or ComputeSettings(),
+        kind="development_investigation", time_limit_s=time_limit_s, started=started,
+        parent=parent, requests=selected, requested=requests,
+    )
 
 
 def _snapshot_hashes(snapshot):
@@ -46,6 +147,8 @@ def _solver_bindings(provenance):
 
 def _check_parent(parent, prepared, snapshot_hashes):
     differences = []
+    if parent.get("engine", DEVELOPMENT_ENGINE) != DEVELOPMENT_ENGINE:
+        raise ValueError(f"Development run {parent['run_id']} has an incompatible engine")
     if parent["policy_version"] != DEVELOPMENT_POLICY or parent["cg_policy_version"] != CG_SCREEN_POLICY:
         differences.append("development policy")
     if parent["input_hashes"] != prepared.input_hashes or parent["snapshot_hashes"] != snapshot_hashes:
@@ -100,6 +203,11 @@ async def run_screen_request(design, revision, catalog_dir, evaluating, compute,
 
         runtime = EvaluationRuntime(compute, screening=True, deadline=deadline)
 
+        def check_saved_records():
+            for record in (parent, comparison):
+                if record is not None and screen_record(design, record["run_id"]) != record:
+                    raise ValueError(f"Saved development run {record['run_id']} changed during the request")
+
         def work():
             if deadline and deadline.expired():
                 return _before_snapshot(kind, revision, deadline, started, "snapshot", **phases)
@@ -126,6 +234,7 @@ async def run_screen_request(design, revision, catalog_dir, evaluating, compute,
                             if parent is not None:
                                 _check_parent(parent, prepared, snapshot_hashes)
                                 validate_selections(investigation_catalog(prepared), requests)
+                            check_saved_records()
                         work_started = perf_counter()
                         phases["snapshot_s"] = work_started - capture_start
                         # A valid request still needs a plan for any unstarted checks at cutoff.
@@ -170,6 +279,7 @@ async def run_screen_request(design, revision, catalog_dir, evaluating, compute,
                         raise ValueError("The AVL executable changed before publication")
                     if avl_execution() != prepared.provenance["avl_execution"]:
                         raise ValueError("The AVL execution settings changed before publication")
+                    check_saved_records()
                     runtime.check()
 
                 publication_started = perf_counter()
@@ -178,6 +288,10 @@ async def run_screen_request(design, revision, catalog_dir, evaluating, compute,
                                     "basis": "Elapsed request time before final publication"}
                 saved = save_run(design, record, kind, inputs=snapshot, check=publish_check, run_id=run_id)
             response = screen_summary(saved)
+            if kind in DEVELOPMENT_KINDS:
+                from .fw_results import compact_evidence
+
+                response["evidence"] = compact_evidence(design, saved["run_id"], saved=saved)
             response["timing"] = {**phases, **_budget(deadline, started),
                                   "publication_s": perf_counter() - publication_started}
             response["timing"]["soft_goal_met"] = (
@@ -200,7 +314,7 @@ def work_complete(record):
 def _development_metadata(record, run_id, parent, requested, comparison):
     from .mvp_screen_history import cumulative_development, development_comparison
 
-    record.update(policy_version=DEVELOPMENT_POLICY, cg_policy_version=CG_SCREEN_POLICY,
+    record.update(engine=DEVELOPMENT_ENGINE, policy_version=DEVELOPMENT_POLICY, cg_policy_version=CG_SCREEN_POLICY,
                   parent_id=parent["run_id"] if parent else None, requested=requested)
     record["cumulative"] = cumulative_development(record, run_id, parent)
     if comparison is not None:
@@ -209,7 +323,8 @@ def _development_metadata(record, run_id, parent, requested, comparison):
 
 def screen_summary(record):
     """Return actionable counts and scoped evidence, with complete rows in the saved record."""
-    common = ("kind", "design_folder", "revision", "run_id", "result", "status", "reason", "reason_code", "policy_version")
+    common = ("kind", "engine", "design_folder", "revision", "run_id", "result", "status", "reason", "reason_code",
+              "policy_version")
     response = {key: record[key] for key in common if key in record}
     response["runtime"] = timing_summary(record["runtime"])
     response["runtime"]["solver_calls"] = record["runtime"]["solver_calls"]

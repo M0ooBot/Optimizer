@@ -1,0 +1,24 @@
+# M6 cross-check · 15 December 2026
+
+## Which evidence changed the review?
+
+The [CFD main tree](https://github.com/M0ooBot/CFD/tree/55ca239dff4021a1fed10fd60872da301c9c7e37/results) and the active local checkout at `ac096957` list RC v1 results. The separate [lift-validation study](https://github.com/M0ooBot/CFD/tree/a8c1fee2ee0430ac1f8c794dabc5613e3c69c929/benchmarks/lift_bias) contains two B19 replays. At 22:30 Toronto the retained Issue 28 queue log ended with completion on 14 December. Neither the default local study store nor the inspected ledger showed a new finned or deflected B19 result. The live campaign store named in the report was unavailable on this host. This snapshot cannot inventory unreported work elsewhere.
+
+The [Phase 1 report, E1.7](https://github.com/M0ooBot/CFD/blob/a8c1fee2ee0430ac1f8c794dabc5613e3c69c929/benchmarks/lift_bias/reports/phase1-report.md) and the [recorded comparison](https://github.com/M0ooBot/CFD/blob/a8c1fee2ee0430ac1f8c794dabc5613e3c69c929/benchmarks/lift_bias/evidence/P1-B19SA-COARSE-001/replay/compare-b19.json) recover the following values at the one historical bare, neutral B19 condition. The geometry was uncut, without propulsion, at 4°, 9.649435 m/s and zero sideslip.
+
+| Run | Cells | Iterations | Lift, N | Share ±50 mm | Share ±150 mm | Iterative status |
+|---|---:|---:|---:|---:|---:|---|
+| P1-B19SA-COARSE-001 | 438,042 | 400 | 2.135147 | 16.4086% | 49.5435% | Unqualified |
+| P1-B19SA-FINE-001 | 719,232 | 500 | 2.335456 | 16.8729% | 49.7022% | Unqualified |
+
+Both wall integrations passed force and moment closure. The fixed runs lack settled lift and pitching moment bounds. The [ledger](https://github.com/M0ooBot/CFD/blob/a8c1fee2ee0430ac1f8c794dabc5613e3c69c929/benchmarks/lift_bias/ledger/runs.jsonl) records OpenFOAM 14-a4867fc914c1, study source `a3a49c06` with local changes, the fully turbulent SA recipe and no prism layers. The section digest matches `beebb555…`. The [coarse](https://github.com/M0ooBot/CFD/blob/a8c1fee2ee0430ac1f8c794dabc5613e3c69c929/benchmarks/lift_bias/evidence/P1-B19SA-COARSE-001/replay/replay-prepare.json) and [fine preparation](https://github.com/M0ooBot/CFD/blob/a8c1fee2ee0430ac1f8c794dabc5613e3c69c929/benchmarks/lift_bias/evidence/P1-B19SA-FINE-001/replay/replay-prepare.json) record changed STL bytes (`5c708ce0…` to `3c07f4ef…`) and changed setup hashes. Both grid point files match their respective archive digests (`898d3b1e…` and `95139a3e…`). Retain the replay as a reproducibility check. Keep the original reference intact and require geometric verification for any new match.
+
+**FW-CFD-01 stays open.** The two replays reproduce the original loads at the precision of the [M4 comparison](../../m4/cfd/README.md). The approximately 9.38% total-lift change and 0.16 percentage-point centre-share change still coexist. M4 AVL remains approximately 0.258 N and 0.458 N below the two CFD totals, despite its higher central share. The earlier lifting-line centre deficit remains a historical diagnostic. There is no measured B19 lift reference here.
+
+**FW-CFD-07 stays open.** In the [FX experiment](https://github.com/M0ooBot/CFD/blob/a8c1fee2ee0430ac1f8c794dabc5613e3c69c929/benchmarks/lift_bias/README.md), changing Reynolds number from 80,000 to 100,000 at 4° changes the fixed-run lift coefficient by 0.02194. Measured changes were 0.17569 and 0.18543 for the two sweep directions. P1-FXSA-080K-C01 and P1-FXSA-100K-C01 later qualified for iterative convergence on one grid. This leaves the model transfer, pitch and absolute drag questions open. No correction was applied to B19.
+
+## Optimizer replay and next comparison
+
+The existing M4 span and independent dynamics regressions passed at `f2e2f5c9` using the pinned Issue 28 inputs and M3 record, with no fresh solver invocation. Run `python -m pytest -q tests/test_fw_m4_cfd_replay.py tests/test_fw_m4_stability.py` with `src` on the Python path and the source Git objects available. They exercise the centre deficit, redistribution at constant ±150 mm share, missing strip, fin and speed mismatch, raw tampering, both cruise endpoints and inertia/derivative gaps. The held-out `cold-low.cruise.pack_forward.level` remains a modeled failure of both W6 and W12, as does the governing `warm-high.cruise.pack_aft.off`. The direct archive has 24 failures for each. The [equation replay](../../m4/cfd/dynamics-results.json) tests numerical consistency only.
+
+The first useful additional CFD set remains [the deflected finned warm-high aft trim](../../m4/cfd/PREPARATION.md) with 0° and ±2° sideslip. The [historical estimate](../../m4/cfd/README.md) is 15–25 minutes excluding geometry preparation. Require designer approval before dispatch. No new CFD solve, stall inference, rank change or FW-4 verification follows from this review.

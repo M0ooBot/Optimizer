@@ -1,0 +1,109 @@
+{
+  "schema": "fw-successor-m1-fault-replay-v1",
+  "revision": "b19",
+  "python": "3.12.14",
+  "kernel": "6.18.33.2-microsoft-standard-WSL2",
+  "replay_command": "FW_SUCCESSOR_TEST_INPUTS=/tmp/fw-m0-b19/inputs PYTHONPATH=src:. python -m pytest -q tests/test_fw_successor_service.py",
+  "simulated_faults": [
+    "cleanup exception after actual teardown",
+    "ENOSPC during private staged index write"
+  ],
+  "timing_scope": "pytest suite including fixture copies, process supervision and two direct native reference runs",
+  "suite_elapsed_s": 130.93,
+  "test_counts": {
+    "tests": 16,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "avl_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+  "source_sha256": {
+    "src/planeopt/fw_successor_service.py": "e0ce9678e6a3065352991fa41f42381671a1c693e906107f3ef644ec3a020736",
+    "src/planeopt/fw_successor_worker.py": "a789f069b8fb733eb2d164a3b4b6083a1c3bce22790bc8f82c578f7a12e0d37b",
+    "src/planeopt/fw_successor_native.py": "5166e65cbdf93a99fb3c183bf6f645c3d787169a80471ee7df27e852fafb6f3b",
+    "src/planeopt/fw_successor_store.py": "e30f8214886e1cd849ce19d7271ead7d5734aefcdacec025ca8340d3d5a7b68f",
+    "tests/test_fw_successor_service.py": "12d82586313b9ff47b03b85fb6695ed71521748c46272f372f7b6b09d5486776"
+  },
+  "tests": [
+    {
+      "name": "test_assemble_retains_out_of_order_complete_cases_and_checks_duplicates",
+      "elapsed_s": 0.0,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_expired_lock_waiter_never_wakes_up_later",
+      "elapsed_s": 0.048,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_worker_rejects_native_crash_and_missing_outputs[kill -SEGV $$-AVL exited with code]",
+      "elapsed_s": 1.415,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_worker_rejects_native_crash_and_missing_outputs[exit 0-omitted required outputs]",
+      "elapsed_s": 1.355,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_single_worker_deadline_interrupts_real_descendants",
+      "elapsed_s": 10.094,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_cancellation_interrupts_real_descendants_and_publishes_nothing",
+      "elapsed_s": 1.192,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_stop_and_save_before_dispatch_retains_bound_geometry",
+      "elapsed_s": 1.071,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_stale_source_after_native_completion_prevents_publication",
+      "elapsed_s": 39.971,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_bad_parent_binding_refused_before_avl_dispatch",
+      "elapsed_s": 1.999,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_cleanup_failure_prevents_publication",
+      "elapsed_s": 1.028,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_disk_failure_prevents_publication",
+      "elapsed_s": 1.083,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_real_publication_has_no_lifting_line_attempt[True]",
+      "elapsed_s": 41.161,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_real_publication_has_no_lifting_line_attempt[False]",
+      "elapsed_s": 21.93,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_actual_worker_crash_is_not_saved_as_partial",
+      "elapsed_s": 1.161,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_normal_hang_fails_and_reaps_real_descendants",
+      "elapsed_s": 5.012,
+      "outcome": "passed"
+    },
+    {
+      "name": "test_duplicate_requests_each_get_an_independent_record",
+      "elapsed_s": 2.135,
+      "outcome": "passed"
+    }
+  ]
+}

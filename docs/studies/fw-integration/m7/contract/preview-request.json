@@ -1,0 +1,33 @@
+{
+  "name": "screen_design",
+  "arguments": {
+    "design_folder": "example-wing",
+    "candidate_revision": "example-wing-r1",
+    "engine": "fw-successor-routine-v1",
+    "configuration": "stock-direct-v1",
+    "compute": {
+      "mode": "custom",
+      "cpu_limit": 2,
+      "use_accelerators": false
+    },
+    "time_limit_s": 300,
+    "mission_declaration": {
+      "schema": "fw-routine-declaration-v1",
+      "revision": "example-wing-r1",
+      "launch": [
+        {
+          "id": "initial",
+          "speed_m_s": 8,
+          "source": "contract example",
+          "rationale": "initial climb"
+        }
+      ],
+      "low_speed": {
+        "speed_m_s": 8,
+        "source": "contract example",
+        "rationale": "bare neutral VSM diagnostic"
+      }
+    },
+    "preview": true
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "sources": {
+    "study_1b_sha256": "a194baf954b5211e036895756d7ae358283cee6e60547e532b8a9b3256aaea26",
+    "study_2_sha256": "2dfc934c469e7251a566ed6edd44785d3f1e62019ffb4426497c11359414a858"
+  },
+  "states": [
+    {
+      "alpha_deg": 0.0,
+      "archived_source": "C-base-base-primary-up-32-8-00",
+      "current_source": "primary_ascending:0",
+      "archived": {
+        "cl": -0.060999862282781314,
+        "lift_n": -0.5905460123176534,
+        "drag_n": 0.1099401727293083,
+        "pitch_nm": -0.010402313215392747
+      },
+      "current": {
+        "cl": -0.06099986228278126,
+        "lift_n": -0.5905460123176528,
+        "drag_n": 0.1099401727293083,
+        "pitch_nm": -0.010402313215392815
+      },
+      "current_minus_archived": {
+        "cl": 5.551115123125783e-17,
+        "lift_n": 5.551115123125783e-16,
+        "drag_n": 0.0,
+        "pitch_nm": -6.765421556309548e-17
+      },
+      "same_supported_peak_count": true
+    },
+    {
+      "alpha_deg": 2.0,
+      "archived_source": "C-base-base-primary-up-32-8-02",
+      "current_source": "primary_ascending:1",
+      "archived": {
+        "cl": 0.06318636577207772,
+        "lift_n": 0.6117137800502553,
+        "drag_n": 0.11342268680656109,
+        "pitch_nm": 0.01719163262837456
+      },
+      "current": {
+        "cl": 0.06318636769081282,
+        "lift_n": 0.6117137986257295,
+        "drag_n": 0.11342268653005973,
+        "pitch_nm": 0.017191633057720968
+      },
+      "current_minus_archived": {
+        "cl": 1.9187351013583154e-09,
+        "lift_n": 1.8575474158843974e-08,
+        "drag_n": -2.765013634720148e-10,
+        "pitch_nm": 4.2934640911984623e-10
+      },
+      "same_supported_peak_count": true
+    },
+    {
+      "alpha_deg": 4.0,
+      "archived_source": "C-base-base-primary-up-32-8-04",
+      "current_source": "primary_ascending:2",
+      "archived": {
+        "cl": 0.1707588441752297,
+        "lift_n": 1.6531341337817782,
+        "drag_n": 0.1495120026577259,
+        "pitch_nm": 0.020448136887797622
+      },
+      "current": {
+        "cl": 0.17075884419511153,
+        "lift_n": 1.6531341339742562,
+        "drag_n": 0.1495120026537096,
+        "pitch_nm": 0.02044813689268481
+      },
+      "current_minus_archived": {
+        "cl": 1.9881818413836072e-11,
+        "lift_n": 1.9247803351163384e-10,
+        "drag_n": -4.016315058308351e-12,
+        "pitch_nm": 4.887187876612131e-12
+      },
+      "same_supported_peak_count": true
+    },
+    {
+      "alpha_deg": 6.0,
+      "archived_source": "C-base-base-primary-up-32-8-06",
+      "current_source": "primary_ascending:3",
+      "archived": {
+        "cl": 0.25751188421928833,
+        "lift_n": 2.492999339000674,
+        "drag_n": 0.22026006597303474,
+        "pitch_nm": 0.023205108762394407
+      },
+      "current": {
+        "cl": 0.2575118842295581,
+        "lift_n": 2.492999339100097,
+        "drag_n": 0.2202600659771409,
+        "pitch_nm": 0.023205108764750786
+      },
+      "current_minus_archived": {
+        "cl": 1.0269785022387623e-11,
+        "lift_n": 9.942313639044187e-11,
+        "drag_n": 4.1061598565761415e-12,
+        "pitch_nm": 2.3563789808278557e-12
+      },
+      "same_supported_peak_count": true
+    }
+  ],
+  "maximum_absolute_deltas": {
+    "cl": 1.9187351013583154e-09,
+    "lift_n": 1.8575474158843974e-08,
+    "drag_n": 2.765013634720148e-10,
+    "pitch_nm": 4.2934640911984623e-10
+  },
+  "archived_distinct_histories": {
+    "ascending": {
+      "lift_n": 2.413378647012524,
+      "four_degree_key": "18a8c9077d7ae5a2a1c378e3ac8b84d323350b521112990295470f37a5c192c7",
+      "compared_points": 3
+    },
+    "descending": {
+      "lift_n": 2.328930327177217,
+      "four_degree_key": "42ae1a55d5ca29be26c3571a91742315f63c9be677d9b4ff9c1d38c05b91632a",
+      "compared_points": 13
+    },
+    "distinct_histories": true,
+    "angle_only_aliases": true,
+    "matches_archived_rounding": {
+      "ascending": true,
+      "descending": true
+    },
+    "packages": {
+      "vsm": "2.3.0",
+      "numpy": "2.2.6",
+      "scipy": "1.18.1",
+      "numba": "0.68.1",
+      "aerosandbox": "4.2.10",
+      "neuralfoil": "0.3.3"
+    },
+    "vsm_solver_sha256": "4bd8831af2b93fa920b11f97e734d657258f5f7564c0c301d85b46f384906508"
+  }
+}

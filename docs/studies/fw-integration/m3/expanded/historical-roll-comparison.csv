@@ -1,0 +1,55 @@
+arm,historical_parent,direct_id,helix,band_offset_deg,historical_available,historical_roll_deg,direct_roll_deg,historical_margin_deg,direct_margin_deg,historical_residual,direct_residual,direct_assessment,direct_gap
+primary,002-v8-full,warm-expected.launch.initial.full.roll.minus.low,-0.07,-2,True,7.553277040611178,7.5530188983837245,6.413982363190254,2.7216811016162747,0.0,0.0,unresolved,Parent trim has unresolved propulsion or aerodynamic support
+primary,002-v8-full,warm-expected.launch.initial.full.roll.plus.low,0.07,-2,True,-7.553277040611178,-7.5530188983837245,6.413982363190254,2.7216811016162747,-0.0,0.0,unresolved,Parent trim has unresolved propulsion or aerodynamic support
+primary,002-v8-full,warm-expected.launch.initial.full.roll.minus.nominal,-0.07,0.0,True,7.549295774647887,7.550605713044806,6.417963629153545,2.724094286955193,1e-05,0.0,unresolved,Parent trim has unresolved propulsion or aerodynamic support
+primary,002-v8-full,warm-expected.launch.initial.full.roll.plus.nominal,0.07,0.0,True,-7.549295774647887,-7.550605713044806,6.417963629153545,2.724094286955193,-1e-05,0.0,unresolved,Parent trim has unresolved propulsion or aerodynamic support
+primary,002-v8-full,warm-expected.launch.initial.full.roll.minus.high,-0.07,2,True,7.5478155828467886,7.546449007889215,6.419443820954643,2.7282509921107847,0.0,9.999999999999999e-06,unresolved,Parent trim has unresolved propulsion or aerodynamic support
+primary,002-v8-full,warm-expected.launch.initial.full.roll.plus.high,0.07,2,True,-7.5478155828467886,-7.546449007889215,6.419443820954643,2.7282509921107847,-0.0,-9.999999999999999e-06,unresolved,Parent trim has unresolved propulsion or aerodynamic support
+primary,005-v8-off,warm-expected.launch.initial.off.roll.minus.low,-0.07,-2,True,7.635666733911641,7.635082489747788,6.33159266988979,2.6396175102522115,1e-05,9.999999999999999e-06,pass,
+primary,005-v8-off,warm-expected.launch.initial.off.roll.plus.low,0.07,-2,True,-7.635666733911641,-7.635082489747788,6.33159266988979,2.6396175102522115,-1e-05,-9.999999999999999e-06,pass,
+primary,005-v8-off,warm-expected.launch.initial.off.roll.minus.nominal,-0.07,0.0,True,7.632216390795317,7.629456532489108,6.335043013006115,2.645243467510891,-0.0,9.999999999999999e-06,pass,
+primary,005-v8-off,warm-expected.launch.initial.off.roll.plus.nominal,0.07,0.0,True,-7.632216390795317,-7.629456532489108,6.335043013006115,2.645243467510891,0.0,-9.999999999999999e-06,pass,
+primary,005-v8-off,warm-expected.launch.initial.off.roll.minus.high,-0.07,2,True,7.626742072308625,7.625646140502074,6.340517331492807,2.6490538594979256,0.0,9.999999999999999e-06,pass,
+primary,005-v8-off,warm-expected.launch.initial.off.roll.plus.high,0.07,2,True,-7.626742072308625,-7.625646140502074,6.340517331492807,2.6490538594979256,-0.0,-9.999999999999999e-06,pass,
+primary,010-v8-steady-cap,warm-expected.launch.initial.steady.roll.minus.low,-0.07,-2,True,7.589609343536045,7.591050254608833,6.3776500602653865,2.6836497453911665,1e-05,0.0,pass,
+primary,010-v8-steady-cap,warm-expected.launch.initial.steady.roll.plus.low,0.07,-2,True,-7.589609343536045,-7.591050254608833,6.3776500602653865,2.6836497453911665,-1e-05,0.0,pass,
+primary,010-v8-steady-cap,warm-expected.launch.initial.steady.roll.minus.nominal,-0.07,0.0,True,7.586137416884948,7.5868468421293915,6.381121986916484,2.6878531578706077,1e-05,0.0,pass,
+primary,010-v8-steady-cap,warm-expected.launch.initial.steady.roll.plus.nominal,0.07,0.0,True,-7.586137416884948,-7.5868468421293915,6.381121986916484,2.6878531578706077,-1e-05,0.0,pass,
+primary,010-v8-steady-cap,warm-expected.launch.initial.steady.roll.minus.high,-0.07,2,True,7.584677419354838,7.582413731553638,6.382581984446594,2.6922862684463613,-0.0,9.999999999999999e-06,pass,
+primary,010-v8-steady-cap,warm-expected.launch.initial.steady.roll.plus.high,0.07,2,True,-7.584677419354838,-7.582413731553638,6.382581984446594,2.6922862684463613,0.0,-9.999999999999999e-06,pass,
+primary,013-v8-steady-level,warm-expected.launch.initial.level.roll.minus.low,-0.07,-2,True,7.626537608388789,7.626443766148478,6.340721795412643,2.648256233851521,1e-05,9.999999999999999e-06,unresolved,Parent trim has unresolved propulsion or aerodynamic support
+primary,013-v8-steady-level,warm-expected.launch.initial.level.roll.plus.low,0.07,-2,True,-7.626537608388789,-7.626443766148478,6.340721795412643,2.648256233851521,-1e-05,-9.999999999999999e-06,unresolved,Parent trim has unresolved propulsion or aerodynamic support
+primary,013-v8-steady-level,warm-expected.launch.initial.level.roll.minus.nominal,-0.07,0.0,True,7.623083131557707,7.620959484038062,6.3441762722437245,2.653740515961937,0.0,9.999999999999999e-06,unresolved,Parent trim has unresolved propulsion or aerodynamic support
+primary,013-v8-steady-level,warm-expected.launch.initial.level.roll.plus.nominal,0.07,0.0,True,-7.623083131557707,-7.620959484038062,6.3441762722437245,2.653740515961937,-0.0,-9.999999999999999e-06,unresolved,Parent trim has unresolved propulsion or aerodynamic support
+primary,013-v8-steady-level,warm-expected.launch.initial.level.roll.minus.high,-0.07,2,True,7.618086394832458,7.617807254046594,6.3491730089689735,2.656892745953405,0.0,9.999999999999999e-06,unresolved,Parent trim has unresolved propulsion or aerodynamic support
+primary,013-v8-steady-level,warm-expected.launch.initial.level.roll.plus.high,0.07,2,True,-7.618086394832458,-7.617807254046594,6.3491730089689735,2.656892745953405,-0.0,-9.999999999999999e-06,unresolved,Parent trim has unresolved propulsion or aerodynamic support
+primary,002-v10-full,warm-expected.launch.established.full.roll.minus.low,-0.07,-2,True,7.455168245013096,7.45444632063993,6.512091158788336,2.8202536793600697,-0.0,0.0,pass,
+primary,002-v10-full,warm-expected.launch.established.full.roll.plus.low,0.07,-2,True,-7.455168245013096,-7.45444632063993,6.512091158788336,2.8202536793600697,0.0,-0.0,pass,
+primary,002-v10-full,warm-expected.launch.established.full.roll.minus.nominal,-0.07,0.0,True,7.45714861867312,7.456628703599744,6.510110785128312,2.818071296400255,-0.0,0.0,pass,
+primary,002-v10-full,warm-expected.launch.established.full.roll.plus.nominal,0.07,0.0,True,-7.45714861867312,-7.456628703599744,6.510110785128312,2.818071296400255,0.0,0.0,pass,
+primary,002-v10-full,warm-expected.launch.established.full.roll.minus.high,-0.07,2,True,7.459644874899112,7.45728229584954,6.5076145289023195,2.8174177041504596,-1e-05,1e-05,pass,
+primary,002-v10-full,warm-expected.launch.established.full.roll.plus.high,0.07,2,True,-7.459644874899112,-7.45728229584954,6.5076145289023195,2.8174177041504596,1e-05,-1e-05,pass,
+primary,002-v10-off,warm-expected.launch.established.off.roll.minus.low,-0.07,-2,True,7.4853919000604465,7.484490974673986,6.481867503740985,2.7902090253260132,-0.0,0.0,pass,
+primary,002-v10-off,warm-expected.launch.established.off.roll.plus.low,0.07,-2,True,-7.4853919000604465,-7.484490974673986,6.481867503740985,2.7902090253260132,0.0,-0.0,pass,
+primary,002-v10-off,warm-expected.launch.established.off.roll.minus.nominal,-0.07,0.0,True,7.487396652550919,7.486833742333347,6.479862751250513,2.7878662576666526,-1e-05,0.0,pass,
+primary,002-v10-off,warm-expected.launch.established.off.roll.plus.nominal,0.07,0.0,True,-7.487396652550919,-7.486833742333347,6.479862751250513,2.7878662576666526,1e-05,0.0,pass,
+primary,002-v10-off,warm-expected.launch.established.off.roll.minus.high,-0.07,2,True,7.488400242081904,7.485732458087054,6.4788591617195275,2.788967541912945,-0.0,1e-05,pass,
+primary,002-v10-off,warm-expected.launch.established.off.roll.plus.high,0.07,2,True,-7.488400242081904,-7.485732458087054,6.4788591617195275,2.788967541912945,0.0,-1e-05,pass,
+primary,004-v10-steady-cap,warm-expected.launch.established.steady.roll.minus.low,-0.07,-2,True,7.466747279322853,7.467825268225441,6.500512124478579,2.806874731774558,0.0,0.0,pass,
+primary,004-v10-steady-cap,warm-expected.launch.established.steady.roll.plus.low,0.07,-2,True,-7.466747279322853,-7.467825268225441,6.500512124478579,2.806874731774558,-0.0,0.0,pass,
+primary,004-v10-steady-cap,warm-expected.launch.established.steady.roll.minus.nominal,-0.07,0.0,True,7.465214761040532,7.469056089145466,6.502044642760899,2.805643910854533,2e-05,0.0,pass,
+primary,004-v10-steady-cap,warm-expected.launch.established.steady.roll.plus.nominal,0.07,0.0,True,-7.465214761040532,-7.469056089145466,6.502044642760899,2.805643910854533,-2e-05,-0.0,pass,
+primary,004-v10-steady-cap,warm-expected.launch.established.steady.roll.minus.high,-0.07,2,True,7.471751412429378,7.469833039458832,6.495507991372054,2.804866960541167,-0.0,1e-05,pass,
+primary,004-v10-steady-cap,warm-expected.launch.established.steady.roll.plus.high,0.07,2,True,-7.471751412429378,-7.469833039458832,6.495507991372054,2.804866960541167,0.0,-1e-05,pass,
+primary,004-v10-steady-level,warm-expected.launch.established.level.roll.minus.low,-0.07,-2,True,7.483376989723957,7.481670682008671,6.483882414077475,2.793029317991328,-0.0,1e-05,pass,
+primary,004-v10-steady-level,warm-expected.launch.established.level.roll.plus.low,0.07,-2,True,-7.483376989723957,-7.481670682008671,6.483882414077475,2.793029317991328,0.0,-1e-05,pass,
+primary,004-v10-steady-level,warm-expected.launch.established.level.roll.minus.nominal,-0.07,0.0,True,7.481854838709677,7.482262935097589,6.485404565091755,2.79243706490241,1e-05,1e-05,pass,
+primary,004-v10-steady-level,warm-expected.launch.established.level.roll.plus.nominal,0.07,0.0,True,-7.481854838709677,-7.482262935097589,6.485404565091755,2.79243706490241,-1e-05,-1e-05,pass,
+primary,004-v10-steady-level,warm-expected.launch.established.level.roll.minus.high,-0.07,2,True,7.486382892878758,7.48485003168715,6.480876510922673,2.7898499683128497,-0.0,1e-05,pass,
+primary,004-v10-steady-level,warm-expected.launch.established.level.roll.plus.high,0.07,2,True,-7.486382892878758,-7.48485003168715,6.480876510922673,2.7898499683128497,0.0,-1e-05,pass,
+plus9,004-v8-steady-level,warm-expected.launch.initial.level.roll.minus.low,-0.07,-2,True,7.63009277934651,7.629273873703111,6.337166624454921,8.41592612629689,0.0,0.0,pass,
+plus9,004-v8-steady-level,warm-expected.launch.initial.level.roll.plus.low,0.07,-2,True,-7.63009277934651,-7.629273873703111,6.337166624454921,8.41592612629689,-0.0,0.0,pass,
+plus9,004-v8-steady-level,warm-expected.launch.initial.level.roll.minus.nominal,-0.07,0.0,True,7.625100887812752,7.622596539232252,6.34215851598868,8.42260346076775,0.0,9.999999999999999e-06,pass,
+plus9,004-v8-steady-level,warm-expected.launch.initial.level.roll.plus.nominal,0.07,0.0,True,-7.625100887812752,-7.622596539232252,6.34215851598868,8.42260346076775,-0.0,-9.999999999999999e-06,pass,
+plus9,004-v8-steady-level,warm-expected.launch.initial.level.roll.minus.high,-0.07,2,True,7.621643448415102,7.620907405229524,6.34561595538633,8.424292594770478,-0.0,0.0,pass,
+plus9,004-v8-steady-level,warm-expected.launch.initial.level.roll.plus.high,0.07,2,True,-7.621643448415102,-7.620907405229524,6.34561595538633,8.424292594770478,0.0,0.0,pass,

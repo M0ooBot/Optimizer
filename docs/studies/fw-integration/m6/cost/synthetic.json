@@ -1,0 +1,116 @@
+{
+  "run_id": "shared-retry",
+  "fixture": "synthetic store-level capture",
+  "rows_per_attempt": 8193,
+  "attempts": [
+    {
+      "attempt_id": "attempt-1",
+      "status": "failed"
+    },
+    {
+      "attempt_id": "attempt-2",
+      "status": "verified",
+      "retry_of": "attempt-1"
+    }
+  ],
+  "distinct_attempt_outputs": true,
+  "shared_consumer_output_reused": true,
+  "recorded_solver_counts": {
+    "native_invocations": 2,
+    "retries": 1
+  },
+  "capture_timing": {
+    "elapsed_s": 0.18578591098776087,
+    "rss_before_bytes": 49037312,
+    "rss_after_bytes": 49582080
+  },
+  "staging_s": 0.1845103969972115,
+  "bytes": {
+    "index_bytes": 50471,
+    "unique_object_bytes": 459427,
+    "unique_objects": 258,
+    "object_references": 387,
+    "evidence_bytes": 509898,
+    "input_snapshot_bytes": 0,
+    "input_snapshot_files": 0
+  },
+  "page": {
+    "repeated": [
+      {
+        "elapsed_s": 0.011578178993659094,
+        "rss_before_bytes": 49729536,
+        "rss_after_bytes": 50262016
+      },
+      {
+        "elapsed_s": 0.0010987749847117811,
+        "rss_before_bytes": 50262016,
+        "rss_after_bytes": 50368512
+      },
+      {
+        "elapsed_s": 0.0006805669981986284,
+        "rss_before_bytes": 50368512,
+        "rss_after_bytes": 50380800
+      },
+      {
+        "elapsed_s": 0.000839713989989832,
+        "rss_before_bytes": 50380800,
+        "rss_after_bytes": 50380800
+      },
+      {
+        "elapsed_s": 0.0006856719846837223,
+        "rss_before_bytes": 50380800,
+        "rss_after_bytes": 50380800
+      }
+    ],
+    "median_elapsed_s": 0.000839713989989832,
+    "rows": 64,
+    "total_rows": 8193,
+    "response_sha256": "67c542613062bb415bf7cda7b9b96a2601593fc3e57428e287e416c45c3c4081",
+    "page_sha256": "7bce16acc34ee6c6416a4469bd1bdd16123ff640b0d922bb297f8d5232d7efc7",
+    "decoded_values_equal": true,
+    "peak_python_allocated_bytes": 8601455,
+    "files_opened": {
+      "result.json": 1,
+      "objects/7bce16acc34ee6c6416a4469bd1bdd16123ff640b0d922bb297f8d5232d7efc7": 1
+    },
+    "bytes_by_file": {
+      "result.json": 50471,
+      "objects/7bce16acc34ee6c6416a4469bd1bdd16123ff640b0d922bb297f8d5232d7efc7": 1770
+    },
+    "content_bytes_read": 52241
+  },
+  "outlier": {
+    "strip_id": 38,
+    "lift_n": 1.2
+  },
+  "inspection_environment": {
+    "python": "3.12.14",
+    "kernel": "6.18.33.2-microsoft-standard-WSL2",
+    "affinity": [
+      15,
+      16
+    ],
+    "math_threads": {
+      "OMP_NUM_THREADS": "1",
+      "OMP_THREAD_LIMIT": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "BLIS_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "versions": {
+      "matplotlib": "3.11.1",
+      "psutil": "7.2.2"
+    },
+    "implementation_sha256": {
+      "fw_results.py": "6d83406911aec1e31c15cbbbf104e2fb6ccdc6319e5f522f87856dd770c43f27",
+      "fw_results_adapters.py": "2f2cae2722631db8ad148060f6d5bfd8aaf8c0f7ffc23b8c650b013c655add06",
+      "fw_successor_store.py": "f40524f9f298ab743525d1cbc0dcf8ebc3e90666e2e9dd6866701d2da8aa13be"
+    },
+    "process_peak_rss_bytes": 50655232,
+    "harness_sha256": "aeb45ac4d7c674b5193e3eabcca95fa7655acfc99bc45a03ad374082affe9b70",
+    "solver_calls": 0,
+    "auxiliary_processes": []
+  }
+}

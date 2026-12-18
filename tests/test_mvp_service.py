@@ -118,6 +118,9 @@ def test_mvp_service_stdio_writes_immutable_evidence(design):
                 assert {tool.name for tool in (await client.list_tools()).tools} == {
                     "evaluate_candidate", "verify_finalist_export", "compare_candidates",
                     "screen_candidate_cg", "screen_design", "get_evaluation", "list_investigations", "investigate",
+                    "get_mission_stability", "list_results", "get_design_geometry", "get_plot",
+                    "get_spanwise_data", "get_operating_point", "get_solver_diagnostics",
+                    "compare_distributions", "get_raw_solver_output",
                 }
 
                 async def call(tool, **inputs):

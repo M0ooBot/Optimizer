@@ -399,6 +399,12 @@ def evaluation_summary(record, result_path):
     """Return the verdicts an agent acts on. Per-state evidence stays in result.json."""
     summary = {k: record[k] for k in SUMMARY_FIELDS if k in record}
     summary["result"] = str(result_path)
+    from .fw_successor_flow_view import flow5_overview
+    from .fw_successor_stability_view import cruise_stability_overview
+    if stability := cruise_stability_overview(record):
+        summary["cruise_stability"] = stability
+    if flow5 := flow5_overview(record):
+        summary["flow5"] = flow5
     if cross_check := cross_check_note(record):
         summary["pitch_cross_check"] = cross_check
     if "runtime" in record:
@@ -424,6 +430,13 @@ def evaluation_summary(record, result_path):
                 "section_piece_screen", "segments_per_half", "projected_span_m", "projected_span_basis",
             )})
     return summary
+
+
+def mission_stability_summary(design, run_id):
+    """Read saved stability and flow5 evidence under the owning design."""
+    from .fw_results import saved_mission_overview
+
+    return saved_mission_overview(design, run_id)
 
 
 def comparison_summary(record, result_path):
@@ -579,12 +592,13 @@ async def run_in_thread(work, stop=lambda: None, *, mark_cancelled=lambda: None)
     return outcome.result()
 
 
-def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | None = None):
+def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | None = None, *, routine_settings=None):
     import anyio
-    from mcp.server.fastmcp import FastMCP
+    from mcp.server.fastmcp import Context, FastMCP
+    from mcp.types import ImageContent, TextContent, ToolAnnotations
     from pydantic import BaseModel, ConfigDict, StrictBool, StrictFloat, StrictInt
     from .mvp_evaluate import evaluate
-    from .mvp_screen_service import development_record, run_screen_request, validate_selections
+    from .mvp_screen_service import investigate_request, run_screen_request, screen_design_request, screen_record
 
     if os.environ.get(PROPS_DIR_ENV):
         # The model digest in each record covers the shipped tables only.
@@ -661,9 +675,13 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
         async with evaluating:
             runtime = EvaluationRuntime(compute or settings)
             saved = await run_in_thread(work, runtime.cancel)
-        if include_detail:
-            return saved
-        return evaluation_summary(saved, design / "runs" / saved["run_id"] / "result.json")
+        response = saved if include_detail else evaluation_summary(
+            saved, design / "runs" / saved["run_id"] / "result.json")
+        if saved.get("departure") == "hand_launch":
+            from .fw_results import compact_evidence
+
+            response = dict(response, evidence=compact_evidence(design, saved["run_id"], saved=saved))
+        return response
 
     @mcp.tool()
     async def verify_finalist_export(design_folder: str, light_revision: str, full_revision: str) -> dict[str, Any]:
@@ -717,51 +735,184 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
                                         kind="cg_screen", time_limit_s=time_limit_s,
                                         started=started, check_stall=check_stall)
 
+    async def with_events(ctx, call):
+        try:
+            request = ctx.request_context
+        except ValueError:
+            # Direct FastMCP calls have no request context.
+            return await call(None)
+        meta = request.meta
+        if meta is None or meta.progressToken is None:
+            return await call(None)
+
+        from collections import deque
+
+        pending = deque()
+        done = anyio.Event()
+
+        async def deliver():
+            while pending or not done.is_set():
+                while pending:
+                    row = pending.popleft()
+                    await ctx.report_progress(row["sequence"], message=json.dumps(row, allow_nan=False))
+                with anyio.move_on_after(.02):
+                    await done.wait()
+
+        failure = None
+        async with anyio.create_task_group() as tasks:
+            tasks.start_soon(deliver)
+            try:
+                result = await call(pending.append)
+            except Exception as error:
+                failure = error
+            finally:
+                done.set()
+        if failure is not None:
+            raise failure
+        return result
+
     @mcp.tool()
-    async def screen_design(design_folder: str, candidate_revision: str, compute: ScreenCompute | None = None,
-                            time_limit_s: StrictInt | StrictFloat | None = None,
-                            compare_to: str | None = None) -> dict[str, Any]:
+    async def screen_design(design_folder: str, candidate_revision: str, ctx: Context,
+                            compute: ScreenCompute | None = None,
+                            time_limit_s: StrictInt | StrictFloat | None = None, compare_to: str | None = None,
+                            engine: Literal["legacy", "fw-successor-m1", "fw-successor-routine-v1"] = "legacy",
+                            configuration: str | None = None, preview: StrictBool = False,
+                            mission_declaration: dict[str, Any] | None = None) -> dict[str, Any]:
         """Screen the initial development cases for a finned hand-launch light export.
 
-        Optionally display a saved development run from the same design alongside this one. Use the reply's
-        investigation IDs to select additional work. time_limit_s includes the wait for the evaluation lock.
+        The default legacy engine supports its existing development roster and compare_to. Opt into
+        fw-successor-m1 on Linux or WSL for one direct finned warm forward expected power-off AVL cruise trim.
+        Use fw-successor-routine-v1 with stock-direct-v1 for the complete opt-in development routine.
+        Operators can explicitly enable the experimental recovery configurations stock-direct-v2,
+        stock-powered-v2, stock-roll-v2 and stock-reduced-v2. These are unqualified development methods.
+        Set preview=true to validate the revision and see the same plan without solver work.
+        The optional versioned mission declaration must identify the requested revision.
+        time_limit_s includes the wait for the evaluation lock.
         """
         started = perf_counter()
+        async def run(event):
+            return await screen_design_request(
+                design_path(design_folder), candidate_revision, catalog_dir, evaluating,
+                compute.to_settings() if compute is not None else settings,
+                engine=engine, time_limit_s=time_limit_s, started=started, compare_to=compare_to,
+                configuration=configuration, preview=preview, mission_declaration=mission_declaration,
+                routine_settings=routine_settings, server_compute=settings, event=event,
+            )
+
+        return await with_events(ctx, run)
+
+    async def saved_read(design_folder, run_id, action, **kwargs):
+        from .fw_results import inspect_saved
+
         design = design_path(design_folder)
-        comparison = development_record(design, compare_to) if compare_to is not None else None
-        return await run_screen_request(design, candidate_revision, catalog_dir, evaluating,
-                                        compute.to_settings() if compute is not None else settings,
-                                        kind="development_screen", time_limit_s=time_limit_s,
-                                        started=started, comparison=comparison)
+        return await run_in_thread(lambda: inspect_saved(design, run_id, action, **kwargs))
+
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
+    async def list_results(design_folder: str, run_id: str, case_id: str | None = None,
+                           quantity: str | None = None, support: str | None = None,
+                           section: str | None = None, limit: int = 64,
+                           cursor: str | None = None) -> dict[str, Any]:
+        """List cases, warnings, datasets and plots from an immutable saved run. Page each section separately."""
+        return await saved_read(design_folder, run_id, "list_results", case_id=case_id, quantity=quantity,
+                                support=support, section=section, limit=limit, cursor=cursor)
+
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
+    async def get_design_geometry(design_folder: str, run_id: str) -> dict[str, Any]:
+        """Read the saved model, installation, controls and known edit mapping for this run's revision."""
+        return await saved_read(design_folder, run_id, "get_design_geometry")
+
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False), structured_output=False)
+    async def get_plot(design_folder: str, run_id: str, plot_id: str,
+                       case_id: str | None = None, x: str | None = None,
+                       y: str | None = None) -> list[TextContent | ImageContent]:
+        """Render a saved series as a PNG with its conditions, warnings and underlying evidence IDs."""
+        result = await saved_read(design_folder, run_id, "get_plot", plot_id=plot_id, case_id=case_id, x=x, y=y)
+        data = result.pop("image_base64")
+        return [TextContent(type="text", text=json.dumps(result, ensure_ascii=False)),
+                ImageContent(type="image", mimeType=result["format"], data=data)]
+
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
+    async def get_spanwise_data(design_folder: str, run_id: str, evidence_id: str,
+                                case_id: str | None = None, fields: list[str] | None = None,
+                                limit: int = 64, cursor: str | None = None) -> dict[str, Any]:
+        """Read exact rows from a saved series, optionally selecting fields and following a continuation."""
+        return await saved_read(design_folder, run_id, "get_spanwise_data", evidence_id=evidence_id, case_id=case_id,
+                                fields=fields, limit=limit, cursor=cursor)
+
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
+    async def get_operating_point(design_folder: str, run_id: str, case_id: str,
+                                  other_run_id: str | None = None,
+                                  other_case_id: str | None = None) -> dict[str, Any]:
+        """Read one saved case, optionally with supported point deltas from its verified parent run."""
+        return await saved_read(design_folder, run_id, "get_operating_point", case_id=case_id,
+                                other_run_id=other_run_id, other_case_id=other_case_id)
+
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
+    async def get_solver_diagnostics(design_folder: str, run_id: str, case_id: str | None = None,
+                                     limit: int = 64, cursor: str | None = None) -> dict[str, Any]:
+        """Read saved attempts, coverage evidence, support gaps and numerical diagnostics."""
+        return await saved_read(design_folder, run_id, "get_solver_diagnostics", case_id=case_id, limit=limit,
+                                cursor=cursor)
+
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
+    async def compare_distributions(design_folder: str, run_id: str, case_id: str, evidence_id: str,
+                                    other_case_id: str, other_evidence_id: str, other_run_id: str | None = None,
+                                    basis: Literal["fixed_angle", "matched_lift"] = "fixed_angle",
+                                    center_half_width_m: float | None = None,
+                                    bin_edges_m: list[float] | None = None) -> dict[str, Any]:
+        """Compare saved force distributions on matched conditions, with coverage and closure."""
+        return await saved_read(design_folder, run_id, "compare_distributions", case_id=case_id,
+                                evidence_id=evidence_id, other_case_id=other_case_id,
+                                other_evidence_id=other_evidence_id, other_run_id=other_run_id, basis=basis,
+                                center_half_width_m=center_half_width_m, bin_edges_m=bin_edges_m)
+
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False))
+    async def get_raw_solver_output(design_folder: str, run_id: str, case_id: str, artifact_id: str,
+                                    offset: int = 0, length: int = 65536) -> dict[str, Any]:
+        """Read a bounded base64 excerpt of a retained, checksum-verified solver artifact."""
+        return await saved_read(design_folder, run_id, "get_raw_solver_output", case_id=case_id,
+                                artifact_id=artifact_id, offset=offset, length=length)
+
+
 
     @mcp.tool()
     async def get_evaluation(design_folder: str, run_id: str) -> dict[str, Any]:
-        """Read a saved development screen or investigation, including its evidence and parent links."""
-        return await run_in_thread(lambda: development_record(design_path(design_folder), run_id))
+        """Read a saved legacy development or experimental successor record and its parent links."""
+        return await run_in_thread(lambda: screen_record(design_path(design_folder), run_id))
+
+    @mcp.tool()
+    async def get_mission_stability(design_folder: str, run_id: str) -> dict[str, Any]:
+        """Read saved W6 and W12 mission outcomes, flow5 diagnostics, and links where available."""
+        return await run_in_thread(lambda: mission_stability_summary(design_path(design_folder), run_id))
 
     @mcp.tool()
     async def list_investigations(design_folder: str, run_id: str) -> dict[str, Any]:
         """Read the concrete follow-up IDs, case selections, dependencies and estimated work from a saved run."""
-        record = await run_in_thread(lambda: development_record(design_path(design_folder), run_id))
-        return {key: record[key] for key in ("run_id", "revision", "investigations", "result")}
+        record = await run_in_thread(lambda: screen_record(design_path(design_folder), run_id))
+        return {key: record[key] for key in ("run_id", "revision", "engine", "investigations", "result")}
 
     @mcp.tool()
-    async def investigate(design_folder: str, run_id: str, requests: list[Any],
+    async def investigate(design_folder: str, run_id: str, requests: list[Any], ctx: Context,
                           compute: ScreenCompute | None = None,
-                          time_limit_s: StrictInt | StrictFloat | None = None) -> dict[str, Any]:
-        """Run the selected follow-ups from one saved development run against its current input bindings.
+                          time_limit_s: StrictInt | StrictFloat | None = None,
+                          engine: Literal["legacy", "fw-successor-m1", "fw-successor-routine-v1"] = "legacy",
+                          configuration: str | None = None) -> dict[str, Any]:
+        """Run the selected follow-ups under the same engine as the saved parent.
 
-        Each request supplies an id and a nonempty cases list from list_investigations. The child includes the
-        results of the selected cases and cites earlier contributing records. time_limit_s covers queue time.
+        Each request supplies an id and a nonempty cases list from list_investigations. Choose fw-successor-m1
+        explicitly for its direct_cruise case. A child rebinds its prerequisites and cites its parent's evidence.
+        time_limit_s covers queue time.
         """
         started = perf_counter()
-        design = design_path(design_folder)
-        parent = development_record(design, run_id)
-        selected = validate_selections(parent["investigations"], requests)
-        return await run_screen_request(design, parent["revision"], catalog_dir, evaluating,
-                                        compute.to_settings() if compute is not None else settings,
-                                        kind="development_investigation", time_limit_s=time_limit_s,
-                                        started=started, parent=parent, requests=selected, requested=requests)
+        async def run(event):
+            return await investigate_request(
+                design_path(design_folder), run_id, requests, catalog_dir, evaluating,
+                compute.to_settings() if compute is not None else settings,
+                engine=engine, time_limit_s=time_limit_s, started=started, configuration=configuration,
+                routine_settings=routine_settings, server_compute=settings, event=event,
+            )
+
+        return await with_events(ctx, run)
 
     return mcp
 
@@ -769,6 +920,9 @@ def server(designs_root: Path, catalog_dir: Path, compute: ComputeSettings | Non
 def main():
     import anyio
     from mcp.server.stdio import stdio_server
+    from .fw_successor_routine_bindings import (
+        ROUTINE_SCHEDULERS, STATIC_SCHEDULER, STOCK_AVL_SHA256, RoutineServerSettings,
+    )
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--designs-root", type=Path, default=Path("designs"))
@@ -776,9 +930,22 @@ def main():
     parser.add_argument("--compute-mode", choices=("all", "custom"), default="all")
     parser.add_argument("--cpu-limit", type=int)
     parser.add_argument("--no-accelerators", action="store_true")
+    parser.add_argument("--routine-avl", type=Path, help="Operator-reviewed stock AVL executable")
+    parser.add_argument("--routine-avl-sha256", help="Expected SHA-256 for an operator-reviewed stock AVL")
+    parser.add_argument("--routine-flow5", type=Path, help="Qualified flow5 worker")
+    parser.add_argument("--routine-flow5-lib", type=Path, action="append", default=[],
+                        help="One exact qualified flow5 library path (repeat for each library)")
+    parser.add_argument("--routine-experiment", action="append", default=[], metavar="ID",
+                        help="Enable an approved named experimental routine configuration (repeatable)")
+    parser.add_argument("--routine-scheduler", choices=ROUTINE_SCHEDULERS, default=STATIC_SCHEDULER,
+                        help="Operator-selected priority for the stock direct routine")
     args = parser.parse_args()
     try:
         compute = ComputeSettings(args.compute_mode, args.cpu_limit, not args.no_accelerators)
+        routine_settings = RoutineServerSettings(args.routine_avl, args.routine_avl_sha256 or STOCK_AVL_SHA256,
+                                                 args.routine_flow5, tuple(args.routine_flow5_lib),
+                                                 experiments=tuple(args.routine_experiment),
+                                                 scheduler=args.routine_scheduler)
     except ValueError as error:
         parser.error(str(error))
 
@@ -797,7 +964,7 @@ def main():
             os.close(null)
         os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
         try:
-            mcp = server(args.designs_root, args.catalog, compute)
+            mcp = server(args.designs_root, args.catalog, compute, routine_settings=routine_settings)
         except (OSError, ValueError) as error:
             parser.error(str(error))
 

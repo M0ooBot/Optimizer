@@ -1,0 +1,324 @@
+{
+  "schema": "m6-cfd-rehearsal-v1",
+  "synthetic": true,
+  "source_sha256": {
+    "release.json": "10118ad8d41cf15c643c35c034decde0771c54136d2fa4e8763492d5341dc6f8",
+    "installation-w9.json": "43879386fe94f9e02b13d0981c0f50d81dcf705540665a66733ac4ff510526c5",
+    "evidence.json": "e3a6f16accfb94668d79a6e5cd90169051fb4e3573826592d7f54565a36a139d"
+  },
+  "initial_release": {
+    "synthetic": true,
+    "release_id": "synthetic-m6-release-01",
+    "released_on": "2026-12-16",
+    "comparison": {
+      "finding_id": "FW-CFD-02",
+      "comparison_id": "synthetic-finned-cruise-steady-beta",
+      "recorded_on": "2026-12-16",
+      "status": "pending",
+      "expected_beta_deg": [
+        -2.0,
+        2.0
+      ]
+    },
+    "fixed_condition": {
+      "revision": "rehearsal-finned-r1",
+      "geometry_sha256": "de46333088e1057708f6de01ab25e7676a915ebb6509be04153fa5bd0c94a127",
+      "configuration": "uncut wing and two fins, power off",
+      "mass_kg": 0.92,
+      "center_of_gravity_m": [
+        0.31,
+        0.0,
+        0.01
+      ],
+      "reference_area_m2": 0.256,
+      "reference_span_m": 1.294,
+      "moment_reference_m": [
+        0.31,
+        0.0,
+        0.01
+      ],
+      "axes": {
+        "frame": "body",
+        "x": "forward",
+        "y": "starboard",
+        "z": "down",
+        "yaw": "right-hand positive about +z",
+        "beta": "positive lateral velocity in +y"
+      },
+      "atmosphere": {
+        "density_kg_m3": 1.183,
+        "dynamic_viscosity_pa_s": 1.81e-05,
+        "temperature_k": 293.15
+      },
+      "controls_deg": {
+        "elevon_left": 4.87,
+        "elevon_right": 4.87
+      },
+      "trim_basis": "fixed five-point-eight degree power-off trim, controls held through the sweep",
+      "operating_point": {
+        "case_id": "synthetic.warm.cruise.aft.off",
+        "speed_ms": 12.0,
+        "alpha_deg": 5.8,
+        "thrust_n": 0.0,
+        "p_rad_s": 0.0,
+        "q_rad_s": 0.0,
+        "r_rad_s": 0.0
+      }
+    },
+    "modeled_W6": {
+      "evidence_id": "synthetic-az1-yaw",
+      "cn_beta_per_rad": 0.03,
+      "minimum_per_rad": 0.04,
+      "margin_per_rad": -0.01,
+      "saved_verdict": "fail",
+      "interpretation": "open"
+    },
+    "fin_recommendation": {
+      "recommendation_id": "synthetic-fin-area-experiment",
+      "status": "provisional",
+      "direction": "increase",
+      "experiment": "Test a 10% fin area increase at the same trim and controls."
+    },
+    "installation_reference": {
+      "key": "W9",
+      "file": "installation-w9.json",
+      "sha256": "43879386fe94f9e02b13d0981c0f50d81dcf705540665a66733ac4ff510526c5"
+    }
+  },
+  "initial_installation_W9": {
+    "synthetic": true,
+    "key": "W9",
+    "status": "open",
+    "advice": "Inspect the motor and propeller cutout in installed CAD, including 15 mm disc clearance after cutting.",
+    "authority": "installation and CAD"
+  },
+  "checkpoints": [
+    {
+      "reviewed_on": "2026-12-16",
+      "evidence_id": "pending",
+      "evidence_sha256": "857f7529af9f3b877f23f31713b58715e0d4b45f32204a906cd4dcffcb46c850",
+      "model_result": {
+        "evidence_id": "synthetic-az1-yaw",
+        "cn_beta_per_rad": 0.03,
+        "minimum_per_rad": 0.04,
+        "margin_per_rad": -0.01,
+        "saved_verdict": "fail",
+        "interpretation": "open"
+      },
+      "review": "pending",
+      "usable_comparison": false,
+      "reason": "Signed samples are awaiting publication.",
+      "fin_recommendation": {
+        "recommendation_id": "synthetic-fin-area-experiment",
+        "status": "provisional",
+        "direction": "increase",
+        "experiment": "Test a 10% fin area increase at the same trim and controls."
+      },
+      "installation_w9_sha256": "43879386fe94f9e02b13d0981c0f50d81dcf705540665a66733ac4ff510526c5"
+    },
+    {
+      "reviewed_on": "2027-01-07",
+      "evidence_id": "different-geometry",
+      "evidence_sha256": "2bceaf7aede20a886d228c6ace1f7e90ce572ec38349d72760b329981a5a90cf",
+      "model_result": {
+        "evidence_id": "synthetic-az1-yaw",
+        "cn_beta_per_rad": 0.03,
+        "minimum_per_rad": 0.04,
+        "margin_per_rad": -0.01,
+        "saved_verdict": "fail",
+        "interpretation": "open"
+      },
+      "review": "incompatible",
+      "usable_comparison": false,
+      "mismatched_conditions": [
+        "geometry_sha256"
+      ],
+      "fin_recommendation": {
+        "recommendation_id": "synthetic-fin-area-experiment",
+        "status": "provisional",
+        "direction": "increase",
+        "experiment": "Test a 10% fin area increase at the same trim and controls."
+      },
+      "installation_w9_sha256": "43879386fe94f9e02b13d0981c0f50d81dcf705540665a66733ac4ff510526c5"
+    },
+    {
+      "reviewed_on": "2027-01-09",
+      "evidence_id": "matched",
+      "evidence_sha256": "dc7a2d3e1a43c777ff71ee31522620f04f7bc94791b58e9fc2713e4785e3bd6e",
+      "model_result": {
+        "evidence_id": "synthetic-az1-yaw",
+        "cn_beta_per_rad": 0.03,
+        "minimum_per_rad": 0.04,
+        "margin_per_rad": -0.01,
+        "saved_verdict": "fail",
+        "interpretation": "open"
+      },
+      "review": "matched",
+      "usable_comparison": true,
+      "comparison_sha256": "b9c1830440045a41f17ad2356dc0397858f3d5cfb512dd9bafb16accc6aa51e8",
+      "fin_recommendation": {
+        "recommendation_id": "synthetic-fin-area-experiment",
+        "status": "reopened",
+        "direction": "withheld",
+        "next_check": "Investigate the matched yaw discrepancy at both signs and check \u00b11\u00b0 and another mesh before proposing a fin-area direction."
+      },
+      "installation_w9_sha256": "43879386fe94f9e02b13d0981c0f50d81dcf705540665a66733ac4ff510526c5"
+    },
+    {
+      "reviewed_on": "2027-01-10",
+      "evidence_id": "matched",
+      "evidence_sha256": "dc7a2d3e1a43c777ff71ee31522620f04f7bc94791b58e9fc2713e4785e3bd6e",
+      "model_result": {
+        "evidence_id": "synthetic-az1-yaw",
+        "cn_beta_per_rad": 0.03,
+        "minimum_per_rad": 0.04,
+        "margin_per_rad": -0.01,
+        "saved_verdict": "fail",
+        "interpretation": "open"
+      },
+      "review": "already_assessed",
+      "usable_comparison": true,
+      "comparison_sha256": "b9c1830440045a41f17ad2356dc0397858f3d5cfb512dd9bafb16accc6aa51e8",
+      "fin_recommendation": {
+        "recommendation_id": "synthetic-fin-area-experiment",
+        "status": "reopened",
+        "direction": "withheld",
+        "next_check": "Investigate the matched yaw discrepancy at both signs and check \u00b11\u00b0 and another mesh before proposing a fin-area direction."
+      },
+      "installation_w9_sha256": "43879386fe94f9e02b13d0981c0f50d81dcf705540665a66733ac4ff510526c5"
+    },
+    {
+      "reviewed_on": "2027-01-11",
+      "evidence_id": "failed-replacement",
+      "evidence_sha256": "1ccf1cdafd71f0591512d9b16740565f3c3dd97c24eb6978d0cf3690a954dee6",
+      "model_result": {
+        "evidence_id": "synthetic-az1-yaw",
+        "cn_beta_per_rad": 0.03,
+        "minimum_per_rad": 0.04,
+        "margin_per_rad": -0.01,
+        "saved_verdict": "fail",
+        "interpretation": "open"
+      },
+      "review": "failed",
+      "usable_comparison": false,
+      "reason": "The replacement stopped before usable signed samples.",
+      "fin_recommendation": {
+        "recommendation_id": "synthetic-fin-area-experiment",
+        "status": "reopened",
+        "direction": "withheld",
+        "next_check": "Investigate the matched yaw discrepancy at both signs and check \u00b11\u00b0 and another mesh before proposing a fin-area direction."
+      },
+      "installation_w9_sha256": "43879386fe94f9e02b13d0981c0f50d81dcf705540665a66733ac4ff510526c5"
+    },
+    {
+      "reviewed_on": "2027-01-12",
+      "evidence_id": "pending-replacement",
+      "evidence_sha256": "7090d175ca44a7c05e0c310613faf26e52d6733d37252201ad7e25edf813c635",
+      "model_result": {
+        "evidence_id": "synthetic-az1-yaw",
+        "cn_beta_per_rad": 0.03,
+        "minimum_per_rad": 0.04,
+        "margin_per_rad": -0.01,
+        "saved_verdict": "fail",
+        "interpretation": "open"
+      },
+      "review": "pending",
+      "usable_comparison": false,
+      "reason": "The second replacement awaits a bound mesh and signed samples.",
+      "fin_recommendation": {
+        "recommendation_id": "synthetic-fin-area-experiment",
+        "status": "reopened",
+        "direction": "withheld",
+        "next_check": "Investigate the matched yaw discrepancy at both signs and check \u00b11\u00b0 and another mesh before proposing a fin-area direction."
+      },
+      "installation_w9_sha256": "43879386fe94f9e02b13d0981c0f50d81dcf705540665a66733ac4ff510526c5"
+    }
+  ],
+  "dated_assessments": [
+    {
+      "assessed_on": "2027-01-09",
+      "finding_id": "FW-CFD-02",
+      "release_id": "synthetic-m6-release-01",
+      "comparison_id": "synthetic-finned-cruise-steady-beta",
+      "comparison_sha256": "b9c1830440045a41f17ad2356dc0397858f3d5cfb512dd9bafb16accc6aa51e8",
+      "evidence_sha256": "dc7a2d3e1a43c777ff71ee31522620f04f7bc94791b58e9fc2713e4785e3bd6e",
+      "decision": {
+        "optimizer_cn_beta_per_rad": 0.03,
+        "cfd_cn_beta_per_rad": 0.05,
+        "minimum_per_rad": 0.04,
+        "discrepancy_per_rad": 0.020000000000000004,
+        "disagreement_band_per_rad": 0.005,
+        "optimizer_margin_per_rad": -0.010000000000000002,
+        "cfd_margin_per_rad": 0.010000000000000002,
+        "margin_crossed": true,
+        "above_disagreement_band": true,
+        "review_required": true
+      },
+      "comparison": {
+        "condition_sha256": "70af39db378d1e52de1d2d828de23a7d5d2cef92cba47bcad39a1e6dc4c018d4",
+        "beta_deg": [
+          -2.0,
+          2.0
+        ],
+        "solver": {
+          "build": "synthetic-steady-cfd-build-1",
+          "turbulence": "synthetic fixed model"
+        },
+        "mesh_sha256": "19c1084ec99fb8649e98fa27286bc6edce2a401cbb8c8dc5844714c848c1ad52",
+        "moment_scale_nm": 28.215742464,
+        "samples": [
+          {
+            "run_id": "synthetic-matched-minus-2",
+            "beta_deg": -2.0,
+            "status": "usable",
+            "condition_sha256": "70af39db378d1e52de1d2d828de23a7d5d2cef92cba47bcad39a1e6dc4c018d4",
+            "yaw_moment_nm": -0.04360261219635776,
+            "yaw_coefficient": -0.0015453292519943295
+          },
+          {
+            "run_id": "synthetic-matched-plus-2",
+            "beta_deg": 2.0,
+            "status": "usable",
+            "condition_sha256": "70af39db378d1e52de1d2d828de23a7d5d2cef92cba47bcad39a1e6dc4c018d4",
+            "yaw_moment_nm": 0.05488890918195777,
+            "yaw_coefficient": 0.0019453292519943297
+          }
+        ],
+        "cn_beta_per_rad": 0.05
+      },
+      "dynamic_stability": "unassessed",
+      "affected_recommendation_id": "synthetic-fin-area-experiment",
+      "fin_recommendation": {
+        "recommendation_id": "synthetic-fin-area-experiment",
+        "status": "reopened",
+        "direction": "withheld",
+        "next_check": "Investigate the matched yaw discrepancy at both signs and check \u00b11\u00b0 and another mesh before proposing a fin-area direction."
+      },
+      "saved_modeled_W6": {
+        "evidence_id": "synthetic-az1-yaw",
+        "cn_beta_per_rad": 0.03,
+        "minimum_per_rad": 0.04,
+        "margin_per_rad": -0.01,
+        "saved_verdict": "fail",
+        "interpretation": "open"
+      }
+    }
+  ],
+  "final_fin_recommendation": {
+    "recommendation_id": "synthetic-fin-area-experiment",
+    "status": "reopened",
+    "direction": "withheld",
+    "next_check": "Investigate the matched yaw discrepancy at both signs and check \u00b11\u00b0 and another mesh before proposing a fin-area direction."
+  },
+  "saved_modeled_W6": {
+    "evidence_id": "synthetic-az1-yaw",
+    "cn_beta_per_rad": 0.03,
+    "minimum_per_rad": 0.04,
+    "margin_per_rad": -0.01,
+    "saved_verdict": "fail",
+    "interpretation": "open"
+  },
+  "dynamic_stability": "unassessed",
+  "installation_w9_sha256": "43879386fe94f9e02b13d0981c0f50d81dcf705540665a66733ac4ff510526c5",
+  "release_sha256": "10118ad8d41cf15c643c35c034decde0771c54136d2fa4e8763492d5341dc6f8"
+}

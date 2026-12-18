@@ -1,0 +1,493 @@
+{
+  "schema": "fw-m0-plan-measurement-v1",
+  "protocol_id": "fw-m0-b19-dry-run-v2",
+  "environment": {
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "cpu_model": "Intel(R) Core(TM) Ultra 9 285",
+    "available_memory_kib": 14931716,
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "load_average": [
+      3.75146484375,
+      2.38720703125,
+      1.62353515625
+    ],
+    "memory_pressure": [
+      "some avg10=0.00 avg60=0.00 avg300=0.00 total=27091668",
+      "full avg10=0.00 avg60=0.00 avg300=0.00 total=27014053"
+    ]
+  },
+  "final_environment": {
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "cpu_model": "Intel(R) Core(TM) Ultra 9 285",
+    "available_memory_kib": 14649252,
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "load_average": [
+      3.75146484375,
+      2.38720703125,
+      1.62353515625
+    ],
+    "memory_pressure": [
+      "some avg10=0.00 avg60=0.00 avg300=0.00 total=27091668",
+      "full avg10=0.00 avg60=0.00 avg300=0.00 total=27014053"
+    ]
+  },
+  "client_process_high_water_kib": 51376,
+  "provenance": {
+    "source_revision": "2ba34f8e1324ad088db94770e549bdcb850fa2d1",
+    "source_sha256": {
+      "src/planeopt/fw_successor_plan.py": "29f4f50762afdc7c19b3f685e6ea64e78280bb97a621a344ae2a047a885bd61a",
+      "tools/fw_successor_plan.py": "959bbae4acf94482ea4da9db3322c35502700dc6b4d6668459cfeda70bbf0022",
+      "tools/fw_successor_plan_benchmark.py": "a4d970102fa344e900a8528ab7f1e75ec47d4ab53d6d14006dd798ca0133443d",
+      "docs/studies/fw-integration/m0/plan-protocol.json": "49c60b032af259e7568862e5d1e2c7c21cdc01aa3145d8ae7a83a1977b7b73ef",
+      "docs/studies/fw-integration/m0/plan-b19.json": "6b30eb251df49c324a8d347178616dcf743378c135107160d801a93b55e68eea"
+    },
+    "python_version": "3.12.14 (main, Sep  1 2026, 14:16:52) [Clang 22.1.3 ]",
+    "python_sha256": "f7c6210eb40fadcd3c2889dddd24a15fc2c9f926aec5a03bf9da66e12d581526",
+    "math_thread_environment": {
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    }
+  },
+  "samples": {
+    "cold": [
+      {
+        "arm": "baseline",
+        "startup_ns": 80687454,
+        "ledger_sha256": "6bdb34f8b22de492295fba0221d089ebd8dbac2ff6e8408317f466ff83c52ba0",
+        "required_cases": 188,
+        "nominal_work": {
+          "task_dispatches": 182,
+          "native_invocations": 40,
+          "native_operating_points": 48,
+          "retries": 0,
+          "profile_passes": 139,
+          "propulsion_calculations": 140,
+          "local_trim_iterations": 9,
+          "direct_cg_checks": 2,
+          "roll_commands": 12,
+          "roll_corrections": 0,
+          "powered_corrections": 0,
+          "vsm_samples": 9,
+          "flow5_points_selected": 2
+        },
+        "request_maximum": {
+          "task_dispatches": 201,
+          "native_invocations": 163,
+          "native_operating_points": 171,
+          "retries": 8,
+          "profile_passes": 157,
+          "propulsion_calculations": 158,
+          "local_trim_iterations": 486,
+          "direct_cg_checks": 9,
+          "roll_commands": 24,
+          "roll_corrections": 48,
+          "powered_corrections": 18,
+          "vsm_samples": 13,
+          "flow5_points_selected": 2
+        },
+        "server_wall_ns": 6974475,
+        "server_cpu_ns": 6975099,
+        "client_wall_ns": 7100371,
+        "worker_rss_before_kib": {
+          "VmHWM": 18208,
+          "VmRSS": 18208
+        },
+        "worker_rss_after_kib": {
+          "VmHWM": 20084,
+          "VmRSS": 19492
+        }
+      },
+      {
+        "arm": "instrumented",
+        "startup_ns": 91127405,
+        "ledger_sha256": "6bdb34f8b22de492295fba0221d089ebd8dbac2ff6e8408317f466ff83c52ba0",
+        "required_cases": 188,
+        "nominal_work": {
+          "task_dispatches": 182,
+          "native_invocations": 40,
+          "native_operating_points": 48,
+          "retries": 0,
+          "profile_passes": 139,
+          "propulsion_calculations": 140,
+          "local_trim_iterations": 9,
+          "direct_cg_checks": 2,
+          "roll_commands": 12,
+          "roll_corrections": 0,
+          "powered_corrections": 0,
+          "vsm_samples": 9,
+          "flow5_points_selected": 2
+        },
+        "request_maximum": {
+          "task_dispatches": 201,
+          "native_invocations": 163,
+          "native_operating_points": 171,
+          "retries": 8,
+          "profile_passes": 157,
+          "propulsion_calculations": 158,
+          "local_trim_iterations": 486,
+          "direct_cg_checks": 9,
+          "roll_commands": 24,
+          "roll_corrections": 48,
+          "powered_corrections": 18,
+          "vsm_samples": 13,
+          "flow5_points_selected": 2
+        },
+        "allocations_peak_bytes": 1634780,
+        "stages_ns": {
+          "parse": 545031,
+          "build": 33719545,
+          "serialize_and_hash": 17555126
+        },
+        "server_wall_ns": 52380808,
+        "server_cpu_ns": 52352504,
+        "client_wall_ns": 52556411,
+        "worker_rss_before_kib": {
+          "VmHWM": 18184,
+          "VmRSS": 18184
+        },
+        "worker_rss_after_kib": {
+          "VmHWM": 21792,
+          "VmRSS": 21216
+        }
+      }
+    ],
+    "warm_pairs": [
+      [
+        {
+          "arm": "baseline",
+          "ledger_sha256": "6bdb34f8b22de492295fba0221d089ebd8dbac2ff6e8408317f466ff83c52ba0",
+          "required_cases": 188,
+          "nominal_work": {
+            "task_dispatches": 182,
+            "native_invocations": 40,
+            "native_operating_points": 48,
+            "retries": 0,
+            "profile_passes": 139,
+            "propulsion_calculations": 140,
+            "local_trim_iterations": 9,
+            "direct_cg_checks": 2,
+            "roll_commands": 12,
+            "roll_corrections": 0,
+            "powered_corrections": 0,
+            "vsm_samples": 9,
+            "flow5_points_selected": 2
+          },
+          "request_maximum": {
+            "task_dispatches": 201,
+            "native_invocations": 163,
+            "native_operating_points": 171,
+            "retries": 8,
+            "profile_passes": 157,
+            "propulsion_calculations": 158,
+            "local_trim_iterations": 486,
+            "direct_cg_checks": 9,
+            "roll_commands": 24,
+            "roll_corrections": 48,
+            "powered_corrections": 18,
+            "vsm_samples": 13,
+            "flow5_points_selected": 2
+          },
+          "server_wall_ns": 5786618,
+          "server_cpu_ns": 5786986,
+          "client_wall_ns": 6105043,
+          "worker_rss_before_kib": {
+            "VmHWM": 20084,
+            "VmRSS": 19492
+          },
+          "worker_rss_after_kib": {
+            "VmHWM": 20580,
+            "VmRSS": 20004
+          }
+        },
+        {
+          "arm": "instrumented",
+          "ledger_sha256": "6bdb34f8b22de492295fba0221d089ebd8dbac2ff6e8408317f466ff83c52ba0",
+          "required_cases": 188,
+          "nominal_work": {
+            "task_dispatches": 182,
+            "native_invocations": 40,
+            "native_operating_points": 48,
+            "retries": 0,
+            "profile_passes": 139,
+            "propulsion_calculations": 140,
+            "local_trim_iterations": 9,
+            "direct_cg_checks": 2,
+            "roll_commands": 12,
+            "roll_corrections": 0,
+            "powered_corrections": 0,
+            "vsm_samples": 9,
+            "flow5_points_selected": 2
+          },
+          "request_maximum": {
+            "task_dispatches": 201,
+            "native_invocations": 163,
+            "native_operating_points": 171,
+            "retries": 8,
+            "profile_passes": 157,
+            "propulsion_calculations": 158,
+            "local_trim_iterations": 486,
+            "direct_cg_checks": 9,
+            "roll_commands": 24,
+            "roll_corrections": 48,
+            "powered_corrections": 18,
+            "vsm_samples": 13,
+            "flow5_points_selected": 2
+          },
+          "allocations_peak_bytes": 1365404,
+          "stages_ns": {
+            "parse": 457050,
+            "build": 28566752,
+            "serialize_and_hash": 16082126
+          },
+          "server_wall_ns": 45363044,
+          "server_cpu_ns": 45363697,
+          "client_wall_ns": 45664430,
+          "worker_rss_before_kib": {
+            "VmHWM": 21792,
+            "VmRSS": 21216
+          },
+          "worker_rss_after_kib": {
+            "VmHWM": 22240,
+            "VmRSS": 21728
+          }
+        }
+      ],
+      [
+        {
+          "arm": "instrumented",
+          "ledger_sha256": "6bdb34f8b22de492295fba0221d089ebd8dbac2ff6e8408317f466ff83c52ba0",
+          "required_cases": 188,
+          "nominal_work": {
+            "task_dispatches": 182,
+            "native_invocations": 40,
+            "native_operating_points": 48,
+            "retries": 0,
+            "profile_passes": 139,
+            "propulsion_calculations": 140,
+            "local_trim_iterations": 9,
+            "direct_cg_checks": 2,
+            "roll_commands": 12,
+            "roll_corrections": 0,
+            "powered_corrections": 0,
+            "vsm_samples": 9,
+            "flow5_points_selected": 2
+          },
+          "request_maximum": {
+            "task_dispatches": 201,
+            "native_invocations": 163,
+            "native_operating_points": 171,
+            "retries": 8,
+            "profile_passes": 157,
+            "propulsion_calculations": 158,
+            "local_trim_iterations": 486,
+            "direct_cg_checks": 9,
+            "roll_commands": 24,
+            "roll_corrections": 48,
+            "powered_corrections": 18,
+            "vsm_samples": 13,
+            "flow5_points_selected": 2
+          },
+          "allocations_peak_bytes": 1293460,
+          "stages_ns": {
+            "parse": 419275,
+            "build": 33807879,
+            "serialize_and_hash": 17656717
+          },
+          "server_wall_ns": 52145894,
+          "server_cpu_ns": 52147020,
+          "client_wall_ns": 52486376,
+          "worker_rss_before_kib": {
+            "VmHWM": 22240,
+            "VmRSS": 21728
+          },
+          "worker_rss_after_kib": {
+            "VmHWM": 22240,
+            "VmRSS": 21764
+          }
+        },
+        {
+          "arm": "baseline",
+          "ledger_sha256": "6bdb34f8b22de492295fba0221d089ebd8dbac2ff6e8408317f466ff83c52ba0",
+          "required_cases": 188,
+          "nominal_work": {
+            "task_dispatches": 182,
+            "native_invocations": 40,
+            "native_operating_points": 48,
+            "retries": 0,
+            "profile_passes": 139,
+            "propulsion_calculations": 140,
+            "local_trim_iterations": 9,
+            "direct_cg_checks": 2,
+            "roll_commands": 12,
+            "roll_corrections": 0,
+            "powered_corrections": 0,
+            "vsm_samples": 9,
+            "flow5_points_selected": 2
+          },
+          "request_maximum": {
+            "task_dispatches": 201,
+            "native_invocations": 163,
+            "native_operating_points": 171,
+            "retries": 8,
+            "profile_passes": 157,
+            "propulsion_calculations": 158,
+            "local_trim_iterations": 486,
+            "direct_cg_checks": 9,
+            "roll_commands": 24,
+            "roll_corrections": 48,
+            "powered_corrections": 18,
+            "vsm_samples": 13,
+            "flow5_points_selected": 2
+          },
+          "server_wall_ns": 6586258,
+          "server_cpu_ns": 6588081,
+          "client_wall_ns": 6871855,
+          "worker_rss_before_kib": {
+            "VmHWM": 20580,
+            "VmRSS": 20004
+          },
+          "worker_rss_after_kib": {
+            "VmHWM": 20580,
+            "VmRSS": 20344
+          }
+        }
+      ],
+      [
+        {
+          "arm": "baseline",
+          "ledger_sha256": "6bdb34f8b22de492295fba0221d089ebd8dbac2ff6e8408317f466ff83c52ba0",
+          "required_cases": 188,
+          "nominal_work": {
+            "task_dispatches": 182,
+            "native_invocations": 40,
+            "native_operating_points": 48,
+            "retries": 0,
+            "profile_passes": 139,
+            "propulsion_calculations": 140,
+            "local_trim_iterations": 9,
+            "direct_cg_checks": 2,
+            "roll_commands": 12,
+            "roll_corrections": 0,
+            "powered_corrections": 0,
+            "vsm_samples": 9,
+            "flow5_points_selected": 2
+          },
+          "request_maximum": {
+            "task_dispatches": 201,
+            "native_invocations": 163,
+            "native_operating_points": 171,
+            "retries": 8,
+            "profile_passes": 157,
+            "propulsion_calculations": 158,
+            "local_trim_iterations": 486,
+            "direct_cg_checks": 9,
+            "roll_commands": 24,
+            "roll_corrections": 48,
+            "powered_corrections": 18,
+            "vsm_samples": 13,
+            "flow5_points_selected": 2
+          },
+          "server_wall_ns": 5681175,
+          "server_cpu_ns": 5682653,
+          "client_wall_ns": 5913337,
+          "worker_rss_before_kib": {
+            "VmHWM": 20580,
+            "VmRSS": 20344
+          },
+          "worker_rss_after_kib": {
+            "VmHWM": 20664,
+            "VmRSS": 20160
+          }
+        },
+        {
+          "arm": "instrumented",
+          "ledger_sha256": "6bdb34f8b22de492295fba0221d089ebd8dbac2ff6e8408317f466ff83c52ba0",
+          "required_cases": 188,
+          "nominal_work": {
+            "task_dispatches": 182,
+            "native_invocations": 40,
+            "native_operating_points": 48,
+            "retries": 0,
+            "profile_passes": 139,
+            "propulsion_calculations": 140,
+            "local_trim_iterations": 9,
+            "direct_cg_checks": 2,
+            "roll_commands": 12,
+            "roll_corrections": 0,
+            "powered_corrections": 0,
+            "vsm_samples": 9,
+            "flow5_points_selected": 2
+          },
+          "request_maximum": {
+            "task_dispatches": 201,
+            "native_invocations": 163,
+            "native_operating_points": 171,
+            "retries": 8,
+            "profile_passes": 157,
+            "propulsion_calculations": 158,
+            "local_trim_iterations": 486,
+            "direct_cg_checks": 9,
+            "roll_commands": 24,
+            "roll_corrections": 48,
+            "powered_corrections": 18,
+            "vsm_samples": 13,
+            "flow5_points_selected": 2
+          },
+          "allocations_peak_bytes": 1293460,
+          "stages_ns": {
+            "parse": 460644,
+            "build": 30715355,
+            "serialize_and_hash": 15954009
+          },
+          "server_wall_ns": 47390476,
+          "server_cpu_ns": 47389986,
+          "client_wall_ns": 47746086,
+          "worker_rss_before_kib": {
+            "VmHWM": 22240,
+            "VmRSS": 21764
+          },
+          "worker_rss_after_kib": {
+            "VmHWM": 22240,
+            "VmRSS": 21768
+          }
+        }
+      ]
+    ]
+  },
+  "warm_client_summary": {
+    "baseline": {
+      "median_ns": 6105043,
+      "range_ns": [
+        5913337,
+        6871855
+      ]
+    },
+    "instrumented": {
+      "median_ns": 47746086,
+      "range_ns": [
+        45664430,
+        52486376
+      ]
+    }
+  },
+  "numerical_dispatches": 0
+}

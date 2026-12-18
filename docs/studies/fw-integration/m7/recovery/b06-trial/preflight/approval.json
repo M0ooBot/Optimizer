@@ -1,0 +1,436 @@
+{
+  "control": {
+    "acknowledgement_sha256": "0e81340b17d663f91b66a099ac02a574a4a291ece8bfcbb0b5299d6304bc2eb7",
+    "closure_sha256": "fc4c9bab3bda150048cfe29b149eb61aa1bbf3d17700efa9f2b4a7ee5e84bcb2",
+    "delivery_sha256": "ab5d9668bf2e028ecd58a165b421e1d9f562036e472956b0b906c9071fb19087",
+    "events_sha256": "8b78da08829e44844a87a9b01e5779b610d2d975f09a61d25f5d7f6a61c83226",
+    "geometry_accounting_only": true,
+    "independent_result": "Same original server generation acknowledged the cancellation; geometry was the only accounting and no native work or publication occurred.",
+    "native_starts": 0,
+    "ordinary_request_cancelled": 2,
+    "original_validator_exit": 1,
+    "original_validator_failure": "counted the geometry bookkeeping event as worker dispatch",
+    "preview_closure": {
+      "closure_sha256": "fd271bddf6145e31550509f75c1a078ea1ffecc3efe9d887ee64bf427d01d5d1",
+      "terminal_sha256": "7f88e9604b09b571e49c911fbca29686a2fcf9fbcb39ddb3d01bb689712dc5f0",
+      "wait": 0
+    },
+    "publication_count": 0,
+    "ready_sha256": "27ff46593a19e13611938aecdda5b799eae1f24049ad2a1f43f408600fecf08c",
+    "receipt_sha256": "0d7f2bd3389af6115caa3e678eea9b8fa4126038bc1e0d791ea915cd69117ef8",
+    "server_wait": 0,
+    "signal_sha256": "a1031e18d75577d6a17c06b6c1afa9354d0cb66c7e989904a60a429aed4fe6e3",
+    "terminal_sha256": "9a0dde071fbea86fe94e0d31ee15e4fd0f597db879c30df48f027e67000ef421",
+    "wait": 1
+  },
+  "input_manifest_sha256": "e0a5cc2540c22a9435ab9b803f9f467879fd454fa45f4c10742861cca1c403b4",
+  "installation": {
+    "dependencies": {
+      "aerosandbox": "4.2.10",
+      "neuralfoil": "0.3.3",
+      "numpy": "2.4.6",
+      "scipy": "1.18.0"
+    },
+    "installed_model_sha256": "55ac4b422e816c5f0c37c467cea94e899af10d7b1461428e1eeb8cb7ca5c6cf3",
+    "known_vsm_distribution_gaps": [
+      "scikit-learn",
+      "screeninfo",
+      "odfpy",
+      "surfplanadapter"
+    ],
+    "native": {
+      "avl_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+      "flow5_libraries": {
+        "libXFoil.so.1": "42904e5b307dfffc5c5f7f3204bf3f5825a91f9995d47ce144eabb08fb5660dc",
+        "libflow5-io-lib.so.1": "662e3509f0fd28200a15bf4c09b2316e2b045d63270c9cca72d4d8c23bca3b58",
+        "libflow5-lib.so.1": "3d65efa4be4b4830cb6bd8df85d22e4d69a73ef2b7bf1e8d6bba64b5e0e8c5e0"
+      },
+      "flow5_worker_sha256": "81baaa552947b28ef28917190967eff3c4000c7bddc31f5939ef8ff15765af75"
+    },
+    "package_sha256": "fa606a0c4589dcb30b5211d4a509af54f6473f60972f639e987a49698c3d3068",
+    "package_source": "2225e31cf6c71c497fc65ce70e922ad631501335",
+    "python_sha256": "f7c6210eb40fadcd3c2889dddd24a15fc2c9f926aec5a03bf9da66e12d581526",
+    "python_version": "3.12.14",
+    "stock_model_binding_sha256": "12851acb60715828259a9e9b99255f26e982ba5e421d56bb307887c1f54b5edd",
+    "vsm_source_sha256": "4f5203a6d8474d185fffd950db5a25fcb2e95caf696318142b2b8e937e6b441a"
+  },
+  "loader": {
+    "closure_sha256": "248282d09fc6d7a4e8243267a32b9ceaa7e3e6b656f1cd4c314f9f88b460c221",
+    "counts": {
+      "avl": 10,
+      "flow5": 122
+    },
+    "loader_sha256": "fcba03dd787cec18b392b59ca1c9bde9e0dcb92af7f7cb93083f10c7a006d89f",
+    "receipt_sha256": "07e91f43bbb9b94e082bc16a355afedc73e2730f2d09489efab2f2e6358151d5",
+    "terminal_sha256": "33ef8a69d354444a9b30ebd5f0873c9cd8b6208c1a6d2500256fb30ae6cddbe5",
+    "wait": 0
+  },
+  "parent_changed_operation_labels": 38,
+  "parent_shared_physical_roster": true,
+  "phase_limits": {
+    "cpu_quota": 8,
+    "guard_affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "math_threads_per_library": 1,
+    "memory_cap_mib": 12288,
+    "memory_claim_mib": 4096,
+    "phase_window_s": 180,
+    "scope_swap_bytes": 0
+  },
+  "previews": {
+    "b06-stock-direct-v1": {
+      "bounds": {
+        "direct_evaluations_per_roll": 9,
+        "flow5_selections": 0,
+        "logical_cases": 159,
+        "max_native_operating_points": 1452,
+        "native_processes_started": 1452,
+        "native_retries_started": 0,
+        "task_dispatches": 141,
+        "trim_states_per_case": 12,
+        "vsm_method_retries": 13,
+        "vsm_native_invocations": 104,
+        "vsm_operating_points": 13
+      },
+      "case_categories": {
+        "cruise": 24,
+        "fast": 12,
+        "flow5": 2,
+        "geometry": 1,
+        "grid": 17,
+        "launch": 48,
+        "roll": 48,
+        "static": 6,
+        "vsm": 1
+      },
+      "closure_sha256": "f83ecc45682f0e9e16b9f15153c24e810af9c9c58efae0bc663bdc48bb17d12a",
+      "compute": {
+        "cpu_limit": 8,
+        "mode": "custom",
+        "use_accelerators": false
+      },
+      "configuration": {
+        "fingerprint": "e62d6d94ef330a172f78012d244aecdca7413bc2ee2dbf6f29798711d1e3206c",
+        "id": "stock-direct-v1"
+      },
+      "delivery_sha256": "4d74130f8ddfc1020c6d6a9ae8bdfb0bb6efc515bd404d01d04ad704793b9df6",
+      "elapsed_to_receipt_s": 0.983409782,
+      "engine": "fw-successor-routine-v1",
+      "flow5_dispositions": {
+        "flow5.climb": "No qualified flow5 contour translation matches the bound geometry",
+        "flow5.cruise": "No qualified flow5 contour translation matches the bound geometry"
+      },
+      "installation_stations": {
+        "W9": "open",
+        "clearance_after_cut_mm": 15,
+        "disc_xyz_m": [
+          0.401,
+          0.0,
+          0.016
+        ],
+        "model": "uncut",
+        "motor_xyz_m": [
+          0.3687,
+          0.0,
+          0.016
+        ],
+        "thrust_xyz_m": [
+          0.401,
+          0.0,
+          0.016
+        ]
+      },
+      "mission_sha256": "ec05201e9ce440b1cd2f4525fd6eabb0383b3660c717fb61240beb74dc41bf99",
+      "native_starts": 0,
+      "open_W9": true,
+      "plan_fingerprint": "31b685aafd41e9a68ad3752a9b8b6a26cae7defdfc1a6179cc7cfd0009f83da4",
+      "progress_sha256": "a81b3819dbf9594b4b9528ddb9cc817a95f7c34e3eed905e2785982b17d3ff8b",
+      "receipt_sha256": "c25022f145c6f0d600061872271c5c69263aba340157c70e0fcf0449066d66f4",
+      "request_sha256": "57b9061610a5c5ab340ac7fd6ee088c3152ef953975c03a956c4efb8ffad14ce",
+      "resources": {
+        "coordinator_memory_mib": 384,
+        "cpu_slots": 8,
+        "math_threads_per_worker": 1,
+        "max_concurrent_reserved_mib": 8960,
+        "memory_mib": 12288,
+        "worker_memory_mib": 11904,
+        "workers": 5
+      },
+      "response_sha256": "f7c5a1595085a4626b4500f6644ea3fc1e11f90d6797b7d815c095215076a79e",
+      "service_time_limit_s": 5100,
+      "terminal_sha256": "6e77b9234b95c222907017076332927ead74e22b1ca524a50b58c9101b817e33",
+      "wait": 0
+    },
+    "b06-stock-direct-v2": {
+      "bounds": {
+        "direct_evaluations_per_roll": 9,
+        "flow5_selections": 0,
+        "logical_cases": 159,
+        "max_native_operating_points": 1452,
+        "native_processes_started": 1452,
+        "native_retries_started": 0,
+        "possible_roll_estimates": 0,
+        "powered_prediction": null,
+        "task_dispatches": 141,
+        "trim_states_per_case": 12,
+        "vsm_method_retries": 13,
+        "vsm_native_invocations": 104,
+        "vsm_operating_points": 13
+      },
+      "case_categories": {
+        "cruise": 24,
+        "fast": 12,
+        "flow5": 2,
+        "geometry": 1,
+        "grid": 17,
+        "launch": 48,
+        "roll": 48,
+        "static": 6,
+        "vsm": 1
+      },
+      "closure_sha256": "0eadcc53aa39ab8810d09c14ccc2786f30f1e77464678a20a8c0bcc0ec808916",
+      "compute": {
+        "cpu_limit": 8,
+        "mode": "custom",
+        "use_accelerators": false
+      },
+      "configuration": {
+        "fingerprint": "bdfbb1fcc48a9110496c9a691e1ec54d722d5383b70cfeb9a8be73e0cab82a78",
+        "id": "stock-direct-v2"
+      },
+      "delivery_sha256": "49377a59c3c8d5bb75c041f8092d9cd28cfd5ac26c6f1b51de59e83cee72a782",
+      "elapsed_to_receipt_s": 0.945825445,
+      "engine": "fw-successor-routine-v1",
+      "flow5_dispositions": {
+        "flow5.climb": "No qualified flow5 contour translation matches the bound geometry",
+        "flow5.cruise": "No qualified flow5 contour translation matches the bound geometry"
+      },
+      "installation_stations": {
+        "W9": "open",
+        "clearance_after_cut_mm": 15,
+        "disc_xyz_m": [
+          0.401,
+          0.0,
+          0.016
+        ],
+        "model": "uncut",
+        "motor_xyz_m": [
+          0.3687,
+          0.0,
+          0.016
+        ],
+        "thrust_xyz_m": [
+          0.401,
+          0.0,
+          0.016
+        ]
+      },
+      "mission_sha256": "ec05201e9ce440b1cd2f4525fd6eabb0383b3660c717fb61240beb74dc41bf99",
+      "native_starts": 0,
+      "open_W9": true,
+      "plan_fingerprint": "047098a174481703c33267e93babb88af43b7c8ad95d67be8ccb460106c4c1eb",
+      "progress_sha256": "2403df717eaddc42ba48f92987e6f53d65043f657a7422e7bcf224381bb2d90e",
+      "receipt_sha256": "4a560811733140875011e6c0cb368b2c3f6d7a6e17d5ec77df14615a216f5cef",
+      "request_sha256": "34f43c18e75288b1cd7b318f66a35068f235eb1abd5eb832fba10a6deb4a113f",
+      "resources": {
+        "coordinator_memory_mib": 384,
+        "cpu_slots": 8,
+        "math_threads_per_worker": 1,
+        "max_concurrent_reserved_mib": 8960,
+        "memory_mib": 12288,
+        "worker_memory_mib": 11904,
+        "workers": 5
+      },
+      "response_sha256": "711988697f25939993d89bdec6a5cf40f6e98028257e4669f057fe2b9d5202a2",
+      "service_time_limit_s": 5100,
+      "terminal_sha256": "30ac1adc15bb21a22be5b2426d3fd06fcd35d5c35d7309d711957f0f1b753547",
+      "wait": 0
+    },
+    "b06m7-stock-direct-v2": {
+      "bounds": {
+        "direct_evaluations_per_roll": 9,
+        "flow5_selections": 0,
+        "logical_cases": 159,
+        "max_native_operating_points": 1452,
+        "native_processes_started": 1452,
+        "native_retries_started": 0,
+        "possible_roll_estimates": 0,
+        "powered_prediction": null,
+        "task_dispatches": 141,
+        "trim_states_per_case": 12,
+        "vsm_method_retries": 13,
+        "vsm_native_invocations": 104,
+        "vsm_operating_points": 13
+      },
+      "case_categories": {
+        "cruise": 24,
+        "fast": 12,
+        "flow5": 2,
+        "geometry": 1,
+        "grid": 17,
+        "launch": 48,
+        "roll": 48,
+        "static": 6,
+        "vsm": 1
+      },
+      "closure_sha256": "5c9d2fb2d02a1597b3f36bf45fffa609062250d596eb1db45ef8667775f054f3",
+      "compute": {
+        "cpu_limit": 8,
+        "mode": "custom",
+        "use_accelerators": false
+      },
+      "configuration": {
+        "fingerprint": "bdfbb1fcc48a9110496c9a691e1ec54d722d5383b70cfeb9a8be73e0cab82a78",
+        "id": "stock-direct-v2"
+      },
+      "delivery_sha256": "82bb3dab50ca1ef4fe924e02a27c5a00daa9c1ec4818bbc3dda26b239d6dc87e",
+      "elapsed_to_receipt_s": 0.935895234,
+      "engine": "fw-successor-routine-v1",
+      "flow5_dispositions": {
+        "flow5.climb": "No qualified flow5 contour translation matches the bound geometry",
+        "flow5.cruise": "No qualified flow5 contour translation matches the bound geometry"
+      },
+      "installation_stations": {
+        "W9": "open",
+        "clearance_after_cut_mm": 15,
+        "disc_xyz_m": [
+          0.401,
+          0.0,
+          0.016
+        ],
+        "model": "uncut",
+        "motor_xyz_m": [
+          0.3687,
+          0.0,
+          0.016
+        ],
+        "thrust_xyz_m": [
+          0.401,
+          0.0,
+          0.016
+        ]
+      },
+      "mission_sha256": "cb79958130eab1b6f304b2106a6d0200c4d17f6ada146ec7624a60b7dee4993b",
+      "native_starts": 0,
+      "open_W9": true,
+      "plan_fingerprint": "02b3ba9a97ad2b3bde190032899c206f238a45de1d1ba891d4d6954d055fd8b9",
+      "progress_sha256": "ec610dde7b94622f1e34debf2027a50608d60d2ac36375ce039e1e275090de2d",
+      "receipt_sha256": "8e47e68e0bcff0da6335d8920dc3ce7ae32ab5a82d99d8f5c1b07adb17399af9",
+      "request_sha256": "3a5a6e8fe74246857ae32560a881372c3c0b5c497307312a16f748fcc461d4e1",
+      "resources": {
+        "coordinator_memory_mib": 384,
+        "cpu_slots": 8,
+        "math_threads_per_worker": 1,
+        "max_concurrent_reserved_mib": 8960,
+        "memory_mib": 12288,
+        "worker_memory_mib": 11904,
+        "workers": 5
+      },
+      "response_sha256": "1e8835cb1bb89dbac394cbfd32b7f10d1d405847b7a6462bf0fe60bd92f50da8",
+      "service_time_limit_s": 5100,
+      "terminal_sha256": "001201fc4b79a045fc27da5a2c4b7fbfd67af16d9e68ccd453c5193f058ebe54",
+      "wait": 0
+    }
+  },
+  "schema": "fw-b06-k7-installed-preflight-v1",
+  "source": {
+    "airfoil_converter": "d77bbdf45a8c0aa92efbc2a3d3007cfe4f904105",
+    "catalog_sha256": "3252acebc563197adb109905ea525fe79d7193e844fbd093ec0099d16ec48264",
+    "intent_sha256": "68b6d88d2a02881855e626bd41e98c430791bf553d0c0ab2217af9a18602374b",
+    "revisions": {
+      "b06": {
+        "candidate_sha256": "a27f20f31ffdd8af9959c35631270acd795d107455a33374903351dfe0a6773d",
+        "mission_declaration": {
+          "cruise": {
+            "rationale": "Cruise comparison condition",
+            "source": "m7/workflow/B06-PROPOSAL.md",
+            "speed_m_s": 12
+          },
+          "fast": {
+            "rationale": "Fast-flight comparison condition",
+            "source": "m7/workflow/B06-PROPOSAL.md",
+            "speed_m_s": 16
+          },
+          "launch": [
+            {
+              "id": "initial",
+              "rationale": "Initial climb test condition",
+              "source": "m7/workflow/B06-PROPOSAL.md",
+              "speed_m_s": 8
+            },
+            {
+              "id": "established",
+              "rationale": "Established climb test condition",
+              "source": "m7/workflow/B06-PROPOSAL.md",
+              "speed_m_s": 10
+            }
+          ],
+          "low_speed": {
+            "rationale": "Independent bare neutral VSM diagnostic",
+            "source": "m7/workflow/B06-PROPOSAL.md",
+            "speed_m_s": 8
+          },
+          "revision": "b06",
+          "schema": "fw-routine-declaration-v1"
+        },
+        "mission_declaration_sha256": "5ea0de848b43cfed644aa94ebdc27e76525d005935bd33741074bf6b164ff153",
+        "parameters_sha256": "00d20a864418c5bbc3f2ded1b32b6196de42a83e86a2269a02906e34be54f901",
+        "sections_sha256": "45ef14e6c6e95ce69d73efe625db3be992137ffaf33f89b7a28e950312aad0db",
+        "washout_deg": 2.5
+      },
+      "b06m7": {
+        "candidate_sha256": "21d8beed746cb1a0e9c0ffd08dba0422a607bb23b3bed1c50e696d578c846d45",
+        "mission_declaration": {
+          "cruise": {
+            "rationale": "Cruise comparison condition",
+            "source": "m7/workflow/B06-PROPOSAL.md",
+            "speed_m_s": 12
+          },
+          "fast": {
+            "rationale": "Fast-flight comparison condition",
+            "source": "m7/workflow/B06-PROPOSAL.md",
+            "speed_m_s": 16
+          },
+          "launch": [
+            {
+              "id": "initial",
+              "rationale": "Initial climb test condition",
+              "source": "m7/workflow/B06-PROPOSAL.md",
+              "speed_m_s": 8
+            },
+            {
+              "id": "established",
+              "rationale": "Established climb test condition",
+              "source": "m7/workflow/B06-PROPOSAL.md",
+              "speed_m_s": 10
+            }
+          ],
+          "low_speed": {
+            "rationale": "Independent bare neutral VSM diagnostic",
+            "source": "m7/workflow/B06-PROPOSAL.md",
+            "speed_m_s": 8
+          },
+          "revision": "b06m7",
+          "schema": "fw-routine-declaration-v1"
+        },
+        "mission_declaration_sha256": "ac1e004bbdee7ab31e5df0e24cd83e86b84c4d201faad614be272e562fe6ea58",
+        "parameters_sha256": "83e76d0303c9750c781a8038938adb42c0b3106d77411f3aa5b822dde9be79f1",
+        "sections_sha256": "5b3cefc0da11f00e489565889de73a5035abcbea307631e50f06a6bc5627d384",
+        "washout_deg": 3.5
+      }
+    },
+    "sealed_example_members": 171,
+    "wing_builder": "06946dcab3d137175d2a87506b2701c41cf45dd1",
+    "workbook_sha256": "937e65bfa54eb0bcdd8c8ce2026ab02ba48097291d56019d429c2674b6421812"
+  },
+  "source_public_compact_sha256": "7fb69e240edb9ac792d1868b8419005f8e64f7d2ff4b4c1c22bec7ee919a0a06",
+  "trial": "FW1B-TRY-1218-K7"
+}

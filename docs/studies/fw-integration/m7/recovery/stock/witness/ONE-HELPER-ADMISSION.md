@@ -1,0 +1,40 @@
+# Integrated admission package for one backing query
+
+This is the proposed exact implementation for the [one-helper plan](ONE-HELPER.md). B's `eff4a0557a0eabb727aff22c89c67d39f2576e35` decision authorizes planning. One execution requires B's separate acceptance and A's exact live decisions. The earlier [paired observation](PAIR-02.md) and [early-exit hold](PAIR-03.md) remain fixture evidence.
+
+Independent syntax-only extraction reproduced 2,856 ASCII bytes with SHA-256 `4489e3e345acff2825307aa378fd15dc59f5654b541e1351f0354af6c79170e4`, matching the one actually observed stock command. The retained stock PowerShell PE, flags, original WSL 2 backing identity, clean module environment and current inherited socket are separate joins. The scope carries one synthetic operation, `6be6be4164db7d0cdd5f82f524b876ca2b9b7898e110471c2927775af99789d9`. The synthetic identity stays distinct from any optimizer registration. The exact static map verifies fifteen source roles, including separate verification and ownership roles. Fresh protected Windows subject and outside directories and a disjoint owner-only guest directory have been provisioned and verified empty of runtime evidence. No request, live authority, watch claim or stock call has occurred.
+
+## Exact role seals
+
+| Role | SHA-256 |
+| --- | --- |
+| A integrated activation card | `caa82d5f0eada52274962fc0f58912f5a57e2bf503ee297e17173812e0ea3c0b` |
+| Combined static staging inputs | `c65a08a55ec6872514ff73e8282ca70800000bb3f66030b3b22b0723ddc82c38` |
+| Exact decision section and authority builder | `9b04ab1b3962c98ee7b7cef4398964e732371b76976987ee8159792a769b5a95` |
+| Scope validator | `d07c1171c984104987735b610d23553007fb297cfcc95cd4a918e11a6c729d38` |
+| Candidate and write-once approval builder | `e59b5e63a0c27d4d941a7ee0e066102542a546bc0df10419d92bed7448968eb7` |
+| Independent detached auditor | `b278c06d1a86791f1ed9d6019d72772bd73c9bc1ff0a8d591f962307dd39157c` |
+| Preparation and evidence controls | `00553fa6cba60d3ac01ee0b351793cdb3b5cadc27e92c42712d498ee382aa7ff` |
+| Protected Windows evidence root receipt | `975e910f5047ba2445510e01e29fea59e2df4754bf94047c9f7badc021fbad71` |
+| Windows original owner and targeted scan operator | `83e80ea50b2bc2dc20937658734414d0824c79c69a437687428d9f8f408f231c` |
+| Windows independent attached-operator wait and native capacity observer | `b40ee3c388a803dcb91884ae4d31342d10403ab2800cb5b129f8aa55809b375d` |
+| Windows operator card | `13307d189a919c050e44aa6a70e6a7535f2ea789e1f38190a051d02d60cf59d9` |
+| Guest ticket builder | `8ccdecd5ce444f060609d36e073a8065624a1e43e421f0028dec2e2a81e1b59b` |
+| Attached WSL owner and independent original owner wait operator | `be6bc25b78f15f19f84c7a1be0bb90f7dd34aa739a7eaf6a8ef009a10bab6eab` |
+| Waiting guest and sole stock bridge | `62d64505fd30b79fcc0b0f9f6e14124710c02cde50ae0456875fb749c64143fd` |
+| Independent original guest and Linux scope closure verifier | `7b62e0cb386b5baec0133def9785b5164e5a9a1ddaaaebf713f38ea658b11872` |
+| Guest activation card | `7fc5350715802f77cd03e4f54fde20044676e5b6640fb562f070586976b527dc` |
+
+The [fixed command and protocol roles](ONE-HELPER.md#fixed-command-and-protocol-references) also bind the unchanged original parent, numbered producer and consumer, held-handle verifier, original bounded capture and shared stream parser. Twelve inert preparation and audit tests and seven inert guest tests passed. They covered exact source and command roles, protected inputs, ordered Windows clock and ownership joins, runtime result parsing, both dispatch clock edges, admission anchor age and held handoffs. The Windows wrappers and commands parsed and their helper declarations were compiled without a Windows capacity query or witness launch.
+
+## Live decisions and time accounting
+
+1. Before the reservation, A independently selects and hashes both exact final decision sections from the approved source revisions. A stages the raw separate decisions, source pins and capacity and custody checks. After the holder starts, the builder rechecks the live PID, ticks, boot, raw marker and approved cutoff. It produces canonical live staging, the Windows watch request and the scope from the reviewed source map without starting a child.
+2. A authorizes the exact Windows start receipt. Flow owns the single original Windows parent and watcher. Its independent outer monitor opens only the authenticated attached operator and seals an actual native Windows memory and NTFS allocation sample and readiness. Windows operator approval requires 300 s remaining at the real seal and start. The raw Windows ready, liveness and capacity receipts bind the same original generations, operation and requested watch. The separate liveness aggregate draws from these precise retained records.
+3. A authorizes Interface's one waiting guest ticket using the exact Windows receipts. Interface retains the original attached WSL client and independently opens the original client and its owner through the separate passive monitor. The guest binds its original process, cgroup and inherited WSL socket. It reads the complete bounded numbered roster to form the admission anchor. The ticket supplies no authority for the backing query.
+4. A confirms the original Windows witness is still live, exact guest and Windows monitor proofs, current capacity, holder, boot and original socket, then separately authorizes the one immutable bridge approval. The input assembler copies the exact typed raw receipts in place. The actual release is the exclusive approval seal. The caller rereads the complete roster to bind the dispatch anchor, rechecks after the sole claim, and records paired UTC and monotonic observations before and immediately after original process creation. The conservative return edge must still leave at least 300 s in the holder and 25 s before watcher expiry. The exact same finalized anchor must be 0–6,000 ms old through that edge. A crossing or changed identity holds the control and prevents an ordinary finish. The audit independently replays both edges and joins the actual Windows target FILETIME to the original bridge and the settled archive.
+5. The original bridge and bounded drain have 15 s. At the minimum watcher runway this leaves only 10 s for verification and authenticated finish. The fixed watcher timeout is 200 s. The original parent has 15 s outside allowance, with independent absolute bounds and original handle retention on failure. Record actual exhaustion and available cleanup time. Ordinary finish requires exact verified raw streams, the original bridge wait and one matching backing measurement. The outside auditor independently requires exactly one Windows held-handle target and actual zero exit. A keeps original operators, monitors and the holder through their verified original exits and absence without repeating the query.
+
+The guest cgroup allows 1 GiB, four tasks, one active CPU with a single math thread, and zero swap. Separate Windows headroom is at least 1 GiB, including the two passive monitors. Each fixture volume reserves 16 MiB and 512 file or inode allocations. The 201 finals, one pending record and two original bounded streams account for at most 337,920 payload B. Directory indexes, metadata and typed receipts also use the reservation. Record actual allocation units, NTFS native capacity and available guest ext4 file capacity. The projected 9p file count stays a guest observation. The exact stock result must report at least 29,749,993,472 B on the original volume.
+
+The final detached result requires the original client, watcher, parent and attached operator waits, original physical WSL scope clearance and two ordered Windows absence observations after the relevant original exits. It verifies the complete numbered archive and exact two anchors after writers settle. Evidence of a first fault or an unresolved original object remains a hold regardless of later cleanup. A's actual holder release is a separate joined record. This admission package covers one isolated backing query and supplies no authority to integrate the watcher into any native or saved-reader mission.

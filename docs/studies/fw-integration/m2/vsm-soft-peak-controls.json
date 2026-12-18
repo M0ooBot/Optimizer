@@ -1,0 +1,10 @@
+{
+  "schema": "fw-m2-vsm-independent-soft-peak-v1",
+  "purpose": "Find one independent native wing-peak qualification without changing Decision 1B support thresholds.",
+  "fixed_candidates": ["naca0009", "naca0015", "naca0018", "naca2412", "naca6409", "naca23012", "mh45", "s8036", "sd7062", "e387", "s1223", "ag35", "rg15", "e423"],
+  "section_screen": {"Re": 280000, "step_deg": 0.25, "angles_deg": [0, 32], "minimum_confidence": 0.5, "post_peak_margin_deg": 3},
+  "selection": "Rank foils by minimum NeuralFoil confidence from one degree below the section maximum to three degrees above it. Run only the top three with a strict interior maximum and minimum confidence at least 0.5.",
+  "geometry": {"chord_m": 0.54, "span_m": 4.8, "speed_ms": 8},
+  "native_angles": "Run 13 equally spaced 0.5 degree angles from the section maximum rounded to the nearest 0.5 degree; this introduces no additional primary angles.",
+  "maximum_native_states": 39
+}

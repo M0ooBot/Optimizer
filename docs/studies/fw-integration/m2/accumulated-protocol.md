@@ -1,0 +1,7 @@
+# M2 accumulated benchmark protocol
+
+Freeze before submission. Use the full B19 direct-reference request at revision b19 and mission `../m0/plan-b19.json`, with capture enabled in both arms. The cost-control arm disables only VSM. Use stock AVL 3.52, SHA-256 `fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a`, and the source and VSM identities recorded with the run.
+
+Use the M1 host design, distinct persistent hosts and private input copies per arm and fresh numerical workers per request. Start each host immediately before its cold run and time startup separately. Take cold on/off then warm pairs on/off, off/on, on/off sequentially. Use CPUs 0–7 in WSL with math threads limited to one, including Numba. Record every attempt, live event receipt, cleanup and publication, native and diagnostic durations, independent 100 ms process-tree samples and host load. Time through committed reply and report evidence storage separately. The export is outside the timed window.
+
+Verify native trim, closure and identical profile coverage in both arms, and validate the enabled arm's lift curve, closure and supported interval. Retain physical gaps and native counts. Report each warm pair and median/range, including timing stages and overhead, provisional targets and measured critical path. Compare the finned B19 cruise slice to refreshed M1 and isolate the diagnostic addition through the VSM-off arm. Scope is the M2 reference roster, with no lifting-line invocation or routine adoption verdict.

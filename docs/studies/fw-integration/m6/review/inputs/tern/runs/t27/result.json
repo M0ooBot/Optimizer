@@ -1,0 +1,255 @@
+{
+  "schema": "fw-saved-results-v1",
+  "kind": "evaluation",
+  "run_id": "t27",
+  "design_folder": "tern",
+  "revision": "T-4",
+  "engine": "controlled-fin-screen-v1",
+  "geometry": {
+    "axes": "x aft, y starboard, z up, metres, origin at root leading edge",
+    "planform": [
+      {
+        "surface": "wing",
+        "x_m": [
+          0.12,
+          0,
+          0.12,
+          0.32,
+          0.2,
+          0.32,
+          0.12
+        ],
+        "y_m": [
+          -0.5,
+          0,
+          0.5,
+          0.5,
+          0,
+          -0.5,
+          -0.5
+        ]
+      }
+    ],
+    "wing": {
+      "span_m": 1.0,
+      "area_m2": 0.2,
+      "section": "constant reflex",
+      "twist_deg": 0,
+      "chord_m": 0.2
+    },
+    "fins": {
+      "count": 2,
+      "chord_m": 0.1,
+      "height_m": 0.125,
+      "shape": "vertical rectangle",
+      "root_le_x_m": 0.22,
+      "root_abs_y_m": 0.5,
+      "root_z_m": 0,
+      "quarter_chord_x_m": 0.245,
+      "pair_area_m2": 0.025,
+      "areal_density_kg_m2": 0.6,
+      "root_te_x_m": 0.32,
+      "pair_mass_kg": 0.015,
+      "pair_cg_xyz_m": [
+        0.27,
+        0,
+        0.0625
+      ],
+      "yaw_arm_m": 0.146731008717
+    },
+    "fixed_airframe": {
+      "mass_kg": 0.788,
+      "cg_x_m": 0.095,
+      "cg_y_m": 0,
+      "cg_z_m": 0
+    },
+    "installed": {
+      "mass_kg": 0.803,
+      "cg_xyz_m": [
+        0.098268991283,
+        0.0,
+        0.001167496887
+      ]
+    },
+    "edit_parameters": [
+      {
+        "id": "fins.height_mm",
+        "value": 125,
+        "min": 90,
+        "max": 150,
+        "step": 5,
+        "units": "mm",
+        "scope": "both fins, grow vertically from a fixed root, constant chord"
+      },
+      {
+        "id": "fins.chord_mm",
+        "value": 100,
+        "min": 80,
+        "max": 100,
+        "step": 5,
+        "units": "mm",
+        "scope": "both fins, keep the leading edge fixed, constant height"
+      }
+    ],
+    "constraints": [
+      "bilateral symmetry",
+      "fin chord must stay on the wing tip",
+      "installed mass at most 0.807 kg",
+      "no moving ballast",
+      "wing geometry, fin leading edge and controls fixed"
+    ],
+    "controls": "elevons span 0.20 to 0.46 m on each side, 25% chord, symmetric positive down, travel +/-15 deg",
+    "parameter_inputs": [
+      {
+        "id": "fins.height_mm",
+        "parent_value": 100,
+        "value": 125,
+        "units": "mm"
+      },
+      {
+        "id": "fins.chord_mm",
+        "parent_value": 100,
+        "value": 100,
+        "units": "mm"
+      }
+    ]
+  },
+  "summary": {
+    "objective": "Meet both directional stability limits at minimum added cruise drag. Preserve all hard limits including mass and trim travel.",
+    "limits": {
+      "cn_beta_per_rad_min": 0.04,
+      "installed_mass_kg_max": 0.807,
+      "margin_after_trim_deg_min": 8,
+      "section_cl_max": 1.0
+    },
+    "scope": "Analytical development fixture. No tolerance waiver. Check conservative stability against the reported uncertainty."
+  },
+  "cases": [
+    {
+      "case_id": "cruise",
+      "condition": {
+        "speed_ms": 12,
+        "density_kg_m3": 1.2,
+        "mass_kg": 0.803,
+        "cg_x_m": 0.098268991283,
+        "beta_deg": 0,
+        "basis": "level, trim proxy"
+      },
+      "support": "available",
+      "point": {
+        "cn_beta_per_rad": 0.042507860523,
+        "cn_beta_error_per_rad": 0.001,
+        "cd_fin": 0.0015,
+        "symmetric_trim_deg": 2.0643991283,
+        "reserve_deg": 12.9356008717,
+        "lift_n": 7.87473995,
+        "drag_fin_n": 0.02592,
+        "up_reserve_deg": 17.0643991283,
+        "down_reserve_deg": 12.9356008717,
+        "up_limit_deg": -15,
+        "down_limit_deg": 15
+      }
+    },
+    {
+      "case_id": "slow",
+      "condition": {
+        "speed_ms": 9,
+        "density_kg_m3": 1.2,
+        "mass_kg": 0.803,
+        "cg_x_m": 0.098268991283,
+        "beta_deg": 0,
+        "basis": "level, trim proxy"
+      },
+      "support": "unavailable",
+      "reason": "Slow flight was outside the scope of this comparison run."
+    }
+  ],
+  "series": [
+    {
+      "case_id": "cruise",
+      "evidence_id": "cruise.span",
+      "quantity": "wing loading",
+      "units": {
+        "y_m": "m",
+        "lift_n": "N",
+        "cl": "1",
+        "limit": "1"
+      },
+      "support": "available",
+      "plot": {
+        "x": "y_m",
+        "y": "lift_n",
+        "title": "Wing strip lift"
+      },
+      "rows": [
+        {
+          "y_m": -0.375,
+          "lift_n": 1.57494799,
+          "cl": 0.364571293981,
+          "limit": 1.0
+        },
+        {
+          "y_m": -0.125,
+          "lift_n": 2.362421985,
+          "cl": 0.546856940972,
+          "limit": 1.0
+        },
+        {
+          "y_m": 0.125,
+          "lift_n": 2.362421985,
+          "cl": 0.546856940972,
+          "limit": 1.0
+        },
+        {
+          "y_m": 0.375,
+          "lift_n": 1.57494799,
+          "cl": 0.364571293981,
+          "limit": 1.0
+        }
+      ]
+    }
+  ],
+  "diagnostics": {
+    "scope": "Synthetic sizing equations for testing recommendations. No validated flight or dynamic model.",
+    "stability": "Cn_beta per rad = -0.004 + K * (pair area / wing area) * (fin quarter chord x - installed CG x) / span. K is 2.53568 at cruise and 2.38568 at slow. Absolute uncertainty 0.001 per rad.",
+    "mass": "Mass centroid of each rectangular fin is at half chord, half height. All other mass is fixed. Gravity 9.80665 m/s^2.",
+    "drag": "CD_fin = 0.012 * pair area / wing area. D_fin = 0.5 * density * speed^2 * wing area * CD_fin.",
+    "trim": "Base trim plus 100 deg/m times aft CG change from T-1. Reserve is travel less absolute trim. Uncertainties other than Cn_beta are unspecified.",
+    "loads": "Four equal 0.25 m strips. Level lift split 20%, 30%, 30%, 20% from port to starboard. cl uses local strip planform area and freestream dynamic pressure."
+  },
+  "warnings": [],
+  "gaps": [
+    {
+      "quantity": "rate derivatives, structural loads, propulsion and signed roll effectiveness",
+      "status": "unrequested",
+      "reason": "Outside the sizing model."
+    },
+    {
+      "quantity": "installed inertia",
+      "status": "unavailable",
+      "reason": "Outside the sizing equations."
+    },
+    {
+      "quantity": "signed roll effectiveness",
+      "status": "unavailable",
+      "reason": "Outside the sizing equations."
+    },
+    {
+      "quantity": "total drag",
+      "status": "unavailable",
+      "reason": "Outside the sizing equations."
+    },
+    {
+      "case_id": "slow",
+      "quantity": "operating point and strip loads",
+      "status": "unavailable",
+      "reason": "Slow flight was outside the scope of this comparison run."
+    }
+  ],
+  "status": "evaluated",
+  "parent_run_id": "t24",
+  "coverage_complete": false,
+  "input_hashes": {
+    "parent_result_sha256": "7d30bb3cdaa2017a35ed6ee0fa6796acebfcb970c31f82f1366533be80470627"
+  }
+}

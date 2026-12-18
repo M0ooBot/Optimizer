@@ -1,0 +1,84 @@
+{
+  "proposal_commit": "eb60101e60a0ce74956dbdd58384872d18658292",
+  "proposal_path": "docs/studies/fw-integration/m7/workflow/B06-PROPOSAL.md",
+  "proposal_sha256": "f24b66f8abd32719eb0f826bf423efbf53d120f34f6dc15832c2e6cf8630a283",
+  "parameter": "wing.washout_deg",
+  "parent_value": 2.5,
+  "revised_value": 3.5,
+  "wingbuilder_commit": "06946dcab3d137175d2a87506b2701c41cf45dd1",
+  "converter_commit": "d77bbdf45a8c0aa92efbc2a3d3007cfe4f904105",
+  "parent_export_s": 34.17477588201291,
+  "variant_export_s": 35.32973147102166,
+  "historical_parent_frame_max_delta": {
+    "millimetres": 0.0,
+    "unitless": 0.0
+  },
+  "section_sha256": {
+    "historical": "45ef14e6c6e95ce69d73efe625db3be992137ffaf33f89b7a28e950312aad0db",
+    "replay": "45ef14e6c6e95ce69d73efe625db3be992137ffaf33f89b7a28e950312aad0db",
+    "variant": "5b3cefc0da11f00e489565889de73a5035abcbea307631e50f06a6bc5627d384"
+  },
+  "root_and_nominal_tip": {
+    "parent_incidence_deg": [
+      -0.0,
+      -2.5
+    ],
+    "variant_incidence_deg": [
+      -0.0,
+      -3.5000000000000004
+    ],
+    "mirrored_incidence_change_deg": {
+      "left": [
+        0.0,
+        -1.0000000000000004
+      ],
+      "right": [
+        0.0,
+        -1.0000000000000004
+      ]
+    },
+    "panel_span_mm": 452.0
+  },
+  "coupled_fin": {
+    "parent_joint": {
+      "cap": {
+        "id": "fin_cap",
+        "projected_semispan_mm": 602.0000003402378
+      },
+      "joint_plane_right": {
+        "point_mm": [
+          -466.0915558812185,
+          0.0,
+          -258.8635203014241
+        ],
+        "unit_normal": [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "sections_key": "fin_right"
+    },
+    "variant_joint": {
+      "cap": {
+        "id": "fin_cap",
+        "projected_semispan_mm": 602.0000002305668
+      },
+      "joint_plane_right": {
+        "point_mm": [
+          -465.18920680640434,
+          0.0,
+          -258.46425079929395
+        ],
+        "unit_normal": [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "sections_key": "fin_right"
+    },
+    "parent_fin_sections": 37,
+    "variant_fin_sections": 37
+  }
+}

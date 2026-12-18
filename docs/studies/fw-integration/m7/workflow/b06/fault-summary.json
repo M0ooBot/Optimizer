@@ -1,0 +1,142 @@
+{
+  "schema": "fw-m7-public-faults-v1",
+  "calls": {
+    "preview": {
+      "error": false,
+      "received_s": 0.6737875289982185,
+      "native_starts": 0
+    },
+    "reserved-config": {
+      "error": true,
+      "received_s": 0.002616432000650093,
+      "native_starts": 0
+    },
+    "missing-config": {
+      "error": true,
+      "received_s": 0.001653523009736091,
+      "native_starts": 0
+    },
+    "legacy-routine-option": {
+      "error": true,
+      "received_s": 0.0016234180075116456,
+      "native_starts": 0
+    },
+    "investigation-list": {
+      "error": false,
+      "received_s": 0.07435686100507155,
+      "native_starts": 0
+    },
+    "mixed-invalid": {
+      "error": true,
+      "received_s": 0.13132604100974277,
+      "native_starts": 0
+    },
+    "rollback-legacy-cannot-run-routine-child": {
+      "error": true,
+      "received_s": 0.0754751619824674,
+      "native_starts": 0
+    },
+    "simultaneous-evaluation": {
+      "error": false,
+      "received_s": 3.555395828996552,
+      "native_starts": 0
+    },
+    "simultaneous-inventory": {
+      "error": false,
+      "received_s": 3.5727892279974185,
+      "native_starts": 0
+    },
+    "rollback-legacy-read": {
+      "error": false,
+      "received_s": 0.06107417301973328,
+      "native_starts": 0
+    },
+    "rollback-routine-cannot-run-legacy-child": {
+      "error": true,
+      "received_s": 0.009253597003407776,
+      "native_starts": 0
+    },
+    "rollback-m1-read": {
+      "error": false,
+      "received_s": 0.010586112999590114,
+      "native_starts": 0
+    },
+    "rollback-routine-cannot-run-m1-child": {
+      "error": true,
+      "received_s": 0.003452044998994097,
+      "native_starts": 0
+    },
+    "rollback-m1-cannot-run-routine-child": {
+      "error": true,
+      "received_s": 0.05534832802368328,
+      "native_starts": 0
+    },
+    "resource-exhaustion": {
+      "error": false,
+      "received_s": 0.016361821006285027,
+      "native_starts": 0
+    },
+    "stale-after-plan": {
+      "error": true,
+      "received_s": 0.6622161549748853,
+      "native_starts": 0
+    },
+    "duplicate-valid": {
+      "error": false,
+      "received_s": 64.93434908700874,
+      "native_starts": 4
+    },
+    "stop-save": {
+      "error": false,
+      "received_s": 2.824812339997152,
+      "native_starts": 4
+    },
+    "hard-cancel": {
+      "error": true,
+      "received_s": 2.070245012990199,
+      "native_starts": 1
+    },
+    "queue-after-cancel": {
+      "error": false,
+      "received_s": 0.7907980350137223,
+      "native_starts": 0
+    },
+    "restart-read-development_screen-6cc6ecc2693b4c1cae47ca077dc42c43": {
+      "error": false,
+      "received_s": 0.07593847200041637,
+      "native_starts": 0
+    },
+    "restart-read-fw_routine-c41178d87a274ccea07f7061393c1ff7": {
+      "error": false,
+      "received_s": 2.0153649380081333,
+      "native_starts": 0
+    },
+    "restart-read-fw_routine-d6b177fec7bf4d29ae81308391a91271": {
+      "error": false,
+      "received_s": 1.983074529998703,
+      "native_starts": 0
+    },
+    "restart-read-fw_routine-f57d124cd4da4b3d9ded819e3a07e4ee": {
+      "error": false,
+      "received_s": 0.11027459698379971,
+      "native_starts": 0
+    },
+    "restart-read-fw_successor-94bb2849cf4c4ed3b35e4312560b8b53": {
+      "error": false,
+      "received_s": 0.014429344999371096,
+      "native_starts": 0
+    }
+  },
+  "native_arm": true,
+  "skipped": {},
+  "failure": null,
+  "run_integrity_error": null,
+  "published_runs": [
+    "development_screen-6cc6ecc2693b4c1cae47ca077dc42c43",
+    "fw_routine-c41178d87a274ccea07f7061393c1ff7",
+    "fw_routine-d6b177fec7bf4d29ae81308391a91271",
+    "fw_routine-f57d124cd4da4b3d9ded819e3a07e4ee",
+    "fw_successor-94bb2849cf4c4ed3b35e4312560b8b53"
+  ],
+  "original_runs_unchanged": true
+}

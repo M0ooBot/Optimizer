@@ -1,0 +1,75 @@
+{
+  "id": "fw-m0-b19-dry-run-v2",
+  "schema": "fw-plan-protocol-v1",
+  "limits": {
+    "avl_off_points": 3,
+    "powered_direct_checks": 3,
+    "powered_local_iterations_per_check": 18,
+    "roll_direct_corrections": 2,
+    "roll_reselection_per_speed": 1,
+    "max_cg_stations": 32,
+    "vsm_refinements": 4,
+    "flow5_bracket_samples": 5,
+    "recoveries_per_native_invocation": 1,
+    "request_recoveries": 8
+  },
+  "vsm_angles_deg": [0, 2, 4, 6, 8, 10, 12, 14, 16],
+  "pitch_settings_deg": [-2, 0, 2],
+  "helix_target": 0.07,
+  "memory_mib_per_task": {
+    "geometry": 128,
+    "mass": 64,
+    "static": 64,
+    "off": 768,
+    "powered": 896,
+    "cg-estimate": 64,
+    "roll-estimate": 64,
+    "roll-direct": 768,
+    "control-travel": 64,
+    "vsm": 1536,
+    "flow5": 384,
+    "variations": 128,
+    "assessment": 128
+  },
+  "tolerances": {
+    "aircraft_requirements": {
+      "W2_static_margin_mac": [0.04, 0.15],
+      "W2_band_mac": 0.03,
+      "W3_pitch_fraction_of_signed_installed_travel": 0.3333333333333333,
+      "W3_pitch_band_deg": 2,
+      "W5_wingtip_helix": 0.07,
+      "W6_Cn_beta_per_rad_floor": 0.04,
+      "W6_model_band_fraction": 0.25,
+      "W9_final_cad_disc_clearance_m": 0.015,
+      "W10_static_thrust_to_weight_min": 0.5
+    },
+    "experimental": {
+      "steady_equilibrium_normal_n": 0.003,
+      "steady_equilibrium_pitch_nm": 0.0003,
+      "steady_equilibrium_axial_n": 0.01,
+      "flow5_sensitivity_normal_n": 0.015,
+      "flow5_sensitivity_pitch_nm": 0.002,
+      "flow5_sensitivity_axial_n": 0.015,
+      "flow5_matched_lift_error_n": 0.004,
+      "flow5_strip_closure_n": 0.00002,
+      "profile_confidence_min": 0.5,
+      "profile_coverage_fraction": 1.0,
+      "profile_angle_window_deg": [-7, 8]
+    }
+  },
+  "measurement": {
+    "fixture": "plan-b19.json",
+    "reference": "Same solver-free B19 planner, same required and conditional case roster, no trace or allocation capture",
+    "comparison": "Capture stage monotonic timestamps and tracemalloc peak (Python allocations), same ledger and CLI result",
+    "units": {"wall": "ns", "cpu": "ns", "rss": "KiB", "allocation": "bytes"},
+    "excluded": ["native solver execution", "aerodynamic correctness or latency claims", "full verification", "investigations"],
+    "cold_order": ["baseline", "instrumented"],
+    "warm_order": [["baseline", "instrumented"], ["instrumented", "baseline"], ["baseline", "instrumented"]],
+    "workers": 8,
+    "linux_logical_cpus": [0, 1, 2, 3, 4, 5, 6, 7],
+    "memory_budget_mib": 8192,
+    "math_threads": 1,
+    "process_mode": "fresh persistent local subprocess per arm, fresh mission JSON per request, no solver",
+    "criteria": "Identical ledger hash and counters across both arms; numerical and resource limits validated; report all samples, median and spread without aerodynamic-performance threshold"
+  }
+}

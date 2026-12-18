@@ -1,0 +1,4549 @@
+{
+  "campaigns": {
+    "01": {
+      "comparison_sha256": "046d799f58fc1793b634f27fac9776adc15a821206fc3d258ea9f292afec39b8",
+      "report_sha256": "fcf00598beceee314f4f9485b1150afb7efd0c6de6dd72c9a2c55a351467c583",
+      "scheduled_samples": {
+        "cold-phase-powered-roll": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 12,
+            "estimate-only": 36
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.004974162115952696,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202857809406816,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "d147a2dad9c955e5119488cbc82fff9de1bbf7c84502c9ad6a0691ddeff58472",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": 0.005892119683505309,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19671620340636972,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "085081f2dd028005fe55680ab995018b4b781c843c5fb3f3077fcf875c110a42",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076552631074441,
+              "max_root_delta_per_s": 3.552713678800501e-15,
+              "observation_sha256": "c7e26d2fa3f56d8ad0421058d49894969e3ec416368df2ca8b80cfbb90d4cc2f",
+              "roots_per_s": [
+                [
+                  -18.225206890934977,
+                  0.0
+                ],
+                [
+                  -0.27082608304559375,
+                  3.8174960332012438
+                ],
+                [
+                  -0.27082608304559375,
+                  -3.8174960332012438
+                ],
+                [
+                  0.016461416430766367,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "2155debc71dd1c9be124dc6111ac52cbffadf5cd2855943dee7ac233321dc74d",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 106,
+          "result_sha256": "9b86f61cc85bf5f7f5e80f6fb2c4330697e312575d5ddcb233384a6a7b40c1a2",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8c3c5a06bd97cba9174868c8375c95cbfd46ccd4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "cold-queue-direct": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 48
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.005327416672038232,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202859332733066,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "5a73bd42ccdae636e8919fc72eed119590e4f7e4ec776b94a151f138c2b841db",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": -0.0011089669235515298,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19669663827692463,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "d0993b20a4b725f62a085d98d344f661b95b9bed4e9b75fdc311cfad276db4c9",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076468321324715,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "9cf7ac56403b2f3d2c20f808771a60f07fec36c16db9ba5c545bf5d02f04bf34",
+              "roots_per_s": [
+                [
+                  -18.225213412430403,
+                  0.0
+                ],
+                [
+                  -0.27082440146828113,
+                  3.8175180407652336
+                ],
+                [
+                  -0.27082440146828113,
+                  -3.8175180407652336
+                ],
+                [
+                  0.01646363940605998,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "c3166d20649e2bb3ac39c08f51811434509170918b401ac5598773766474b2f7",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 273,
+          "result_sha256": "c52e00d6415544b303697c888f8c525b11176d2f0b55973c2cbe2b5a9322628a",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8c3c5a06bd97cba9174868c8375c95cbfd46ccd4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "cold-queue-powered-roll": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 12,
+            "estimate-only": 36
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.004974162115952696,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202857809406816,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "09292790b246ce418201e6e1a5d468455c4815889e28c6d93dabf8054abec8de",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": 0.005892119683505309,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19671620340636972,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "8266979e6cb0c1e426f9178f156b3cabcb0c3f8ba321d52aaf55e3456ed9378a",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076552631074441,
+              "max_root_delta_per_s": 3.552713678800501e-15,
+              "observation_sha256": "c375ba5e17abc2e99174b9327226bb06d1b1ec9ba8900637451206acafd2406e",
+              "roots_per_s": [
+                [
+                  -18.225206890934977,
+                  0.0
+                ],
+                [
+                  -0.27082608304559375,
+                  3.8174960332012438
+                ],
+                [
+                  -0.27082608304559375,
+                  -3.8174960332012438
+                ],
+                [
+                  0.016461416430766367,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "828ab77639436e4e757cc546a37ae33c8ca899cb87d25a04fea2d871ea31dfe9",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 106,
+          "result_sha256": "5597e2f2e636daafe8446b0d6723c63f69e8e883929487c32667b46119c54d5c",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8c3c5a06bd97cba9174868c8375c95cbfd46ccd4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "warm-1-phase-powered-roll": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 12,
+            "estimate-only": 36
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.004974162115952696,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202857809406816,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "d49f1e9063f008f60efaf1a29ed3f9456b565877a9eb1392f0ceb12e521aea82",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": 0.005892119683505309,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19671620340636972,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "b372bbde95d7eee4a7412009286214ad8f275fb872ccf4d8e723274e943106d6",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076552631074441,
+              "max_root_delta_per_s": 3.552713678800501e-15,
+              "observation_sha256": "abf4d6b367db48fc543fd2e369cb3ed75352bf8fd194dc62f31378970910103f",
+              "roots_per_s": [
+                [
+                  -18.225206890934977,
+                  0.0
+                ],
+                [
+                  -0.27082608304559375,
+                  3.8174960332012438
+                ],
+                [
+                  -0.27082608304559375,
+                  -3.8174960332012438
+                ],
+                [
+                  0.016461416430766367,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "36bcba8d79fba9673f4a7eccbafebd94ad4c25ae4b1df398dcd737708347a783",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 106,
+          "result_sha256": "9935b8b204547746368c57adab04ad47d822ffbbdb97ac0f4d7384cfc691a281",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8c3c5a06bd97cba9174868c8375c95cbfd46ccd4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "warm-1-queue-direct": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 48
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.005327416672038232,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202859332733066,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "b9efc244265a6c40000819ed1a0bfc8b671e5899e78bd28032271908bd396088",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": -0.0011089669235515298,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19669663827692463,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "dd87aed41e607538bef7356770efd392a2d9758c16e1fbc9e3b1326a45d77f1c",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076468321324715,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "48c691e105bd19f20edaf1ce4043eaf0748cbdde204283c670f8176ff7c51254",
+              "roots_per_s": [
+                [
+                  -18.225213412430403,
+                  0.0
+                ],
+                [
+                  -0.27082440146828113,
+                  3.8175180407652336
+                ],
+                [
+                  -0.27082440146828113,
+                  -3.8175180407652336
+                ],
+                [
+                  0.01646363940605998,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "e7db052885f8a6d9b3d3162274dbf7a8868cb86246e50fd610db850cd3a50e4a",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 273,
+          "result_sha256": "c205cc7a5320a92ce60b45fc168238bfac625c494ae5374bb5ccde702963a174",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8c3c5a06bd97cba9174868c8375c95cbfd46ccd4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "warm-1-queue-powered-roll": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 12,
+            "estimate-only": 36
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.004974162115952696,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202857809406816,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "a58c7228cc5a5a9c222a637615aa8dd574f79ee2d63b59fa90555f828280f432",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": 0.005892119683505309,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19671620340636972,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "d805dd3a5dbf2236a37d70c2fff8e67a111c47e8351f3c4bb64d4d7506fa1246",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076552631074441,
+              "max_root_delta_per_s": 3.552713678800501e-15,
+              "observation_sha256": "b283a7ddeda43ada8a6ded8f91c1d8c0db127df78ea326f63b330cd225816910",
+              "roots_per_s": [
+                [
+                  -18.225206890934977,
+                  0.0
+                ],
+                [
+                  -0.27082608304559375,
+                  3.8174960332012438
+                ],
+                [
+                  -0.27082608304559375,
+                  -3.8174960332012438
+                ],
+                [
+                  0.016461416430766367,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "388d3a46b0013304253725759b56fbe2c69e765488c0136adac5b92842c101dc",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 106,
+          "result_sha256": "13581f259e5df3d63fdf7da4d60d1e4e339045535011c5425e9b0c94b083c815",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8c3c5a06bd97cba9174868c8375c95cbfd46ccd4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "warm-2-phase-powered-roll": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 12,
+            "estimate-only": 36
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.004974162115952696,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202857809406816,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "2d9e7da35d9ad87f3f5bef7190f5d334f499bbe72e8623e7c9893fad484ad9aa",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": 0.005892119683505309,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19671620340636972,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "4a6351060bbd5d4685b347c795ed8d850d0414410e1497b07a0af607a2de6458",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076552631074441,
+              "max_root_delta_per_s": 3.552713678800501e-15,
+              "observation_sha256": "68115a4a9befc6dce2d6041feb3b3beef1ef97477b847748c5adbd0f3ddd5222",
+              "roots_per_s": [
+                [
+                  -18.225206890934977,
+                  0.0
+                ],
+                [
+                  -0.27082608304559375,
+                  3.8174960332012438
+                ],
+                [
+                  -0.27082608304559375,
+                  -3.8174960332012438
+                ],
+                [
+                  0.016461416430766367,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "c205e07fccf54badfbf037abaafa4b87aefd27979aeedf4b59f20d2cdae28d23",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 106,
+          "result_sha256": "5ae4b2969a036a9f5687b1a5a374723f76e15e57702e8f82e3f09afb1ace849f",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8c3c5a06bd97cba9174868c8375c95cbfd46ccd4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "warm-2-queue-direct": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 48
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.005327416672038232,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202859332733066,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "87a2ac48862beeba155278a504a998f3c196ec2ad8b22ef86797813c5430b208",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": -0.0011089669235515298,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19669663827692463,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "d8e1d220f0748a6e2cf735908a6b5df5ea675dac075da31087c2913462c656c8",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076468321324715,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "611f2eadab8fdc234fed5cab6f831bb1017955f1f833126d3dde90b6fa476091",
+              "roots_per_s": [
+                [
+                  -18.225213412430403,
+                  0.0
+                ],
+                [
+                  -0.27082440146828113,
+                  3.8175180407652336
+                ],
+                [
+                  -0.27082440146828113,
+                  -3.8175180407652336
+                ],
+                [
+                  0.01646363940605998,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "b7b7b7266b52e4c8f0a2553fa7a74c49f409b2f16736ca3b6b1d736d9f9e259f",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 273,
+          "result_sha256": "fd9d4f827614b7a41615fb8e69a335b65dc286c13f1376ce977d375daa45eeff",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8c3c5a06bd97cba9174868c8375c95cbfd46ccd4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "warm-2-queue-powered-roll": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 12,
+            "estimate-only": 36
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.004974162115952696,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202857809406816,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "844642acb8f36c92cb89cb0c540d6c6c6af49713598f7312c5d923fa0c79931f",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": 0.005892119683505309,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19671620340636972,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "183a207a853d09a69ee3a2ca591839463bfbb9717350dd3fc740419efb368884",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076552631074441,
+              "max_root_delta_per_s": 3.552713678800501e-15,
+              "observation_sha256": "a01bdd771198500b32daf65172f14e28089634a34b025444b1859e7835dac84e",
+              "roots_per_s": [
+                [
+                  -18.225206890934977,
+                  0.0
+                ],
+                [
+                  -0.27082608304559375,
+                  3.8174960332012438
+                ],
+                [
+                  -0.27082608304559375,
+                  -3.8174960332012438
+                ],
+                [
+                  0.016461416430766367,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "9b2e9c3c814d82e6f98bda86322fc4522b216f37d42a90ba1a00196d7866b756",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 106,
+          "result_sha256": "a5a39b42c299fe0855227aa3dc6dfef008c5979fd2522b6f96061dace92858cb",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8c3c5a06bd97cba9174868c8375c95cbfd46ccd4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "warm-3-phase-powered-roll": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 12,
+            "estimate-only": 36
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.004974162115952696,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202857809406816,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "4ce65074b3ea00f0e06a03b68c8f586dbb5867baadac091d419f61097211b0d9",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": 0.005892119683505309,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19671620340636972,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "8a5dfd40107254886bf25d6125de2bc091d8adf1a584f9bfce89d91a69430897",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076552631074441,
+              "max_root_delta_per_s": 3.552713678800501e-15,
+              "observation_sha256": "6996207ca22061b61a7ae51658f8c4e4b4466a95617c7867aaa0787628f2b41c",
+              "roots_per_s": [
+                [
+                  -18.225206890934977,
+                  0.0
+                ],
+                [
+                  -0.27082608304559375,
+                  3.8174960332012438
+                ],
+                [
+                  -0.27082608304559375,
+                  -3.8174960332012438
+                ],
+                [
+                  0.016461416430766367,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "bcea5b4494bd5b55e48cfff0880010c53f46f5017ac66cfaf4b4b58654b7c25b",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 106,
+          "result_sha256": "6a1294ee21e7e3e545e137f40e6bc03f440711e6e91f676cd3142a2e10d140fb",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8c3c5a06bd97cba9174868c8375c95cbfd46ccd4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "warm-3-queue-direct": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 48
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.005327416672038232,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202859332733066,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "7424edc4d357343b94290c98d4a8019f7776c02f855eb441b408d2dc9d39b7e7",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": -0.0011089669235515298,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19669663827692463,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "6a077dc67d4c844f5ca81d5fb7aa73a995176bfb2984560e08669bd8155f8bf2",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076468321324715,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "fac4b93307f9795f0f9f0494ccbd4cb7ac57caf25aaf06067095b5c97b71dc28",
+              "roots_per_s": [
+                [
+                  -18.225213412430403,
+                  0.0
+                ],
+                [
+                  -0.27082440146828113,
+                  3.8175180407652336
+                ],
+                [
+                  -0.27082440146828113,
+                  -3.8175180407652336
+                ],
+                [
+                  0.01646363940605998,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "018fa3231c5d224e07cc531b30ba0311c5c34f90ed369a34784e59dc31773f3a",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 273,
+          "result_sha256": "c7975c1622a58df2b65b48e2f7779a075e8a37cb9b636cb9f154a1e053a56e61",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8c3c5a06bd97cba9174868c8375c95cbfd46ccd4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "warm-3-queue-powered-roll": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 12,
+            "estimate-only": 36
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.004974162115952696,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202857809406816,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "aa954fa19e5d3499715c37f7341b304154a8d44b6e4df2fedb8458c0834d32cd",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": 0.005892119683505309,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19671620340636972,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "37a60980277fe3ae28eaf81cae967813229d2e90340cc69e669a841059f631ab",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076552631074441,
+              "max_root_delta_per_s": 3.552713678800501e-15,
+              "observation_sha256": "c794e4e323a31febfb80a408168cb550fc61a1d3f1f98123f8ad01750fd89b38",
+              "roots_per_s": [
+                [
+                  -18.225206890934977,
+                  0.0
+                ],
+                [
+                  -0.27082608304559375,
+                  3.8174960332012438
+                ],
+                [
+                  -0.27082608304559375,
+                  -3.8174960332012438
+                ],
+                [
+                  0.016461416430766367,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "3112a09243b47f6c988f53c85a27e69526ed31e8362a92dd003811177a77f46c",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 106,
+          "result_sha256": "0c58a3fd71c6a42887d116d29ff53ca508ccf63bb62bcd140f0cf63a6ada2c31",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8c3c5a06bd97cba9174868c8375c95cbfd46ccd4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        }
+      },
+      "scheduling_pairs": {
+        "cold-scheduling": {
+          "native_work_changes": {
+            "electrical_solves": [
+              65,
+              61
+            ]
+          },
+          "physical_flow5_issues": [],
+          "qualified": false,
+          "raw_flow5_equality": false
+        },
+        "warm-1-scheduling": {
+          "native_work_changes": {
+            "electrical_solves": [
+              66,
+              62
+            ]
+          },
+          "physical_flow5_issues": [],
+          "qualified": false,
+          "raw_flow5_equality": false
+        },
+        "warm-2-scheduling": {
+          "native_work_changes": {
+            "electrical_solves": [
+              60,
+              63
+            ]
+          },
+          "physical_flow5_issues": [],
+          "qualified": false,
+          "raw_flow5_equality": false
+        },
+        "warm-3-scheduling": {
+          "native_work_changes": {},
+          "physical_flow5_issues": [],
+          "qualified": true,
+          "raw_flow5_equality": false
+        }
+      }
+    },
+    "02": {
+      "comparison_sha256": "fa02a788d88319495efa943538faa7280ba9b23f9f5229403b6b04e619e1b34e",
+      "report_sha256": "5dc935d8f9ead4d164e5201101632e06e2e057909b7a209984c58a276d0a640d",
+      "scheduled_samples": {
+        "cold-immediate-alias": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 12,
+            "estimate-only": 36
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.004974162115952696,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202857809406816,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "f2e95c13c2284f6ecf5ca5c6af8f29ed8a1caefca3560836e783aafdc5cf3893",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": 0.005892119683505309,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19671620340636972,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "8875cb3c487fda1d923571a0202d153793084efde9738e45b361edf4be785d49",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076552631074441,
+              "max_root_delta_per_s": 3.552713678800501e-15,
+              "observation_sha256": "91f8a6917f308e75bb0f3b7b8b06fa92da7d76ddd2ffb29da9fc5cb73505ce15",
+              "roots_per_s": [
+                [
+                  -18.225206890934977,
+                  0.0
+                ],
+                [
+                  -0.27082608304559375,
+                  3.8174960332012438
+                ],
+                [
+                  -0.27082608304559375,
+                  -3.8174960332012438
+                ],
+                [
+                  0.016461416430766367,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "69e8315748cbfb8a35723c62bf13e18e6ad57361d51a8c354c74b75eb4099077",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 106,
+          "result_sha256": "937fe5744b070b1eb2e4d2cdbc4bef4ac4b64e433431b7725f87f66e131f5359",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8205c98985991719ced151c1ec7f6c2b8fa8a5c4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "cold-immediate-alias-promoted-cg": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 12,
+            "estimate-only": 36
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.004974162115952696,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202857809406816,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "b765df6e7d0643194e69665b229e16f385ec420a20b4dfb8997aff1cd207d2d8",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": 0.005892119683505309,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19671620340636972,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "27d282656460b78f73e93dacfa7d98e7eb38e95c0c52fd21d758afd124e80098",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076552631074441,
+              "max_root_delta_per_s": 3.552713678800501e-15,
+              "observation_sha256": "85aaf1fb038ca2ca1039a8da7011e03c5fad924424bc48e11bf0f0a75923f69d",
+              "roots_per_s": [
+                [
+                  -18.225206890934977,
+                  0.0
+                ],
+                [
+                  -0.27082608304559375,
+                  3.8174960332012438
+                ],
+                [
+                  -0.27082608304559375,
+                  -3.8174960332012438
+                ],
+                [
+                  0.016461416430766367,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "b519dc6ddba401b2586a1c9e43207c08975f877fd23a0cecb711dcfbdbc9cede",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 106,
+          "result_sha256": "a2602d6783e37ec187f476a67cb16bc5d3bd4d38819562d8a4c0dbc4c1fcfaba",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8205c98985991719ced151c1ec7f6c2b8fa8a5c4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "cold-phase-powered-roll": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 12,
+            "estimate-only": 36
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.004974162115952696,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202857809406816,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "b8d61427eb43e47c37f3dd8fad1751a5a4b26206103721b8af7888ef1ca00f83",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": 0.005892119683505309,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19671620340636972,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "af0dc5a5a9b2336248d7ecaeafa17842bfbdd20143eba42a325a88802723dba9",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076552631074441,
+              "max_root_delta_per_s": 3.552713678800501e-15,
+              "observation_sha256": "ad6ed998f88f341628c9f7a1df3090aa04d1196a657115659dc5a177e74b40cc",
+              "roots_per_s": [
+                [
+                  -18.225206890934977,
+                  0.0
+                ],
+                [
+                  -0.27082608304559375,
+                  3.8174960332012438
+                ],
+                [
+                  -0.27082608304559375,
+                  -3.8174960332012438
+                ],
+                [
+                  0.016461416430766367,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "287f4f97d65835747a61eeab711153b5624e028256c785cf3fe4378ac167c5e7",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 106,
+          "result_sha256": "82f3b9d5f06e352af99808f1fd8736140b5bfe265d3fa9f0715c05d0466495c3",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8205c98985991719ced151c1ec7f6c2b8fa8a5c4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "cold-worker-alias": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 12,
+            "estimate-only": 36
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.004974162115952696,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202857809406816,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "b63d19535d3bb1a765977c76e6c48e340d60b62b6eea2f5f57b3ff4075373ed4",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": 0.005892119683505309,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19671620340636972,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "5708c2258d1f31bcaddf38fc5970428aab8fd84e3e16eeaaecc68bbc0ff2a2c1",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076552631074441,
+              "max_root_delta_per_s": 3.552713678800501e-15,
+              "observation_sha256": "b614eddeae7335495c2882a143b6382bd40d2976cf1ae9b0da34bbbb6914b195",
+              "roots_per_s": [
+                [
+                  -18.225206890934977,
+                  0.0
+                ],
+                [
+                  -0.27082608304559375,
+                  3.8174960332012438
+                ],
+                [
+                  -0.27082608304559375,
+                  -3.8174960332012438
+                ],
+                [
+                  0.016461416430766367,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "fdba8d4490f6a2170572078ae926092cb096e10c16865e894d6a7c6eb57d7d30",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 106,
+          "result_sha256": "16f07dff84ba862588519ee28bcdc3d08cff57fdbe44728dd4f32e10b3e36232",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8205c98985991719ced151c1ec7f6c2b8fa8a5c4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "warm-1-immediate-alias": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 12,
+            "estimate-only": 36
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.004974162115952696,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202857809406816,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "6a4714a2d3884e555e046c41d39a6af2282c8377947bd637bb0839a389b6c77e",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": 0.005892119683505309,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19671620340636972,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "d218fb491415eca2c556a2b5069fab030bdf277b0876d4770d3628f48b1589c1",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076552631074441,
+              "max_root_delta_per_s": 3.552713678800501e-15,
+              "observation_sha256": "8e3486472d5a5e8d45ff919d86895449a6ddda46d25eb83ab595c8ba6fad23d9",
+              "roots_per_s": [
+                [
+                  -18.225206890934977,
+                  0.0
+                ],
+                [
+                  -0.27082608304559375,
+                  3.8174960332012438
+                ],
+                [
+                  -0.27082608304559375,
+                  -3.8174960332012438
+                ],
+                [
+                  0.016461416430766367,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "6e65c88e1e9b284ff7cbfe7be96edc4efea70580cf1011bff11ba59b25284b9d",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 106,
+          "result_sha256": "4d7761fda65c47f40a15509b9cd86c326ce29c589ae2a45d46b15ca38fa7f383",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8205c98985991719ced151c1ec7f6c2b8fa8a5c4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "warm-1-immediate-alias-promoted-cg": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 12,
+            "estimate-only": 36
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.004974162115952696,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202857809406816,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "896d19cf9d8b3c4668316327be6cec94c2328f5219e30b850b881a6d8d95c292",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": 0.005892119683505309,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19671620340636972,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "8b3f1c93247003f53fe684d8297dbb1e2199acabf4254eff75b39a179f644d51",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076552631074441,
+              "max_root_delta_per_s": 3.552713678800501e-15,
+              "observation_sha256": "d7c9dfd9372504ed3d3c02c752779281a5857886732477b13f92e8e1024b7c64",
+              "roots_per_s": [
+                [
+                  -18.225206890934977,
+                  0.0
+                ],
+                [
+                  -0.27082608304559375,
+                  3.8174960332012438
+                ],
+                [
+                  -0.27082608304559375,
+                  -3.8174960332012438
+                ],
+                [
+                  0.016461416430766367,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "ea7293457db7676113c44dbec03f898b57fbf486ca4b9eb541d9a32797cc8eb0",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 106,
+          "result_sha256": "c2d3689e194c73602f6924b4a9ee19a4dd63ddc3b7f1d9499ea32a0329acd51d",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8205c98985991719ced151c1ec7f6c2b8fa8a5c4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "warm-1-phase-powered-roll": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 12,
+            "estimate-only": 36
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.004974162115952696,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202857809406816,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "32ca3740b11faa419d2667654343956e41a1087fb9e2512ad73613ee2febdab0",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": 0.005892119683505309,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19671620340636972,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "bb49d05f32b8afb9452aae05f3f4f25f11bc5b77228f856532479793de871e38",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076552631074441,
+              "max_root_delta_per_s": 3.552713678800501e-15,
+              "observation_sha256": "bc6fc4e8bc3248a7c22bd0fdeababc05dd46ad0e8b3999a81174590379b121ff",
+              "roots_per_s": [
+                [
+                  -18.225206890934977,
+                  0.0
+                ],
+                [
+                  -0.27082608304559375,
+                  3.8174960332012438
+                ],
+                [
+                  -0.27082608304559375,
+                  -3.8174960332012438
+                ],
+                [
+                  0.016461416430766367,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "205917022f9aa4da26650d6130fe564047584adc3d2bba77fdcfe2ce37f1fd1c",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 106,
+          "result_sha256": "6e1101ef469f0e3f7a4ab4f3607ac65211358e03cd11ecd19ce1229212004dd6",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8205c98985991719ced151c1ec7f6c2b8fa8a5c4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "warm-1-worker-alias": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 12,
+            "estimate-only": 36
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.004974162115952696,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202857809406816,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "45cf148949711c245bfd9394e3efd540a2fb9cea78220474ba03e6d2b8429322",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": 0.005892119683505309,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19671620340636972,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "84de38ee9f440526808e952867c23465011e51a4557b86d268e1b325734b7bc8",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076552631074441,
+              "max_root_delta_per_s": 3.552713678800501e-15,
+              "observation_sha256": "8433a5c9609865e4ad81f6e6f2d08ce8affeaa719bbf77af3eef088bfb727d40",
+              "roots_per_s": [
+                [
+                  -18.225206890934977,
+                  0.0
+                ],
+                [
+                  -0.27082608304559375,
+                  3.8174960332012438
+                ],
+                [
+                  -0.27082608304559375,
+                  -3.8174960332012438
+                ],
+                [
+                  0.016461416430766367,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "fb1e6fc46aaaf1d289af88ad8fc63a6109b12b481f6911887021453b610fe9c0",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 106,
+          "result_sha256": "210ea6e550bae50dc1dcd169eb30ffb1c00fa0ffa5c055d094397f86744d070c",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8205c98985991719ced151c1ec7f6c2b8fa8a5c4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "warm-2-immediate-alias": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 12,
+            "estimate-only": 36
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.004974162115952696,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202857809406816,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "9c59762455f19006fe2f12139f413a7e6ac94830a2d2e421c614008298be5197",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": 0.005892119683505309,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19671620340636972,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "cb285b916c3bdbf4116cc5f7bb29615254746b84556f0fdd597bf84eb75c83b0",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076552631074441,
+              "max_root_delta_per_s": 3.552713678800501e-15,
+              "observation_sha256": "938168ae6cc78b5fd4cfa7258378d37886e395652085273003f02771762ed57b",
+              "roots_per_s": [
+                [
+                  -18.225206890934977,
+                  0.0
+                ],
+                [
+                  -0.27082608304559375,
+                  3.8174960332012438
+                ],
+                [
+                  -0.27082608304559375,
+                  -3.8174960332012438
+                ],
+                [
+                  0.016461416430766367,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "dc056e5933c803cbd3a884f6d1cd028151fbacfd698094711053812287d0478d",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 106,
+          "result_sha256": "a5338e5122b877ef5650c89233077b0052c9d4a690ab07d3b930271e2b7bb082",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8205c98985991719ced151c1ec7f6c2b8fa8a5c4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "warm-2-immediate-alias-promoted-cg": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 12,
+            "estimate-only": 36
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.004974162115952696,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202857809406816,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "e31b7ec4b49d730e223f8b5d176f41440edfa184f5bfdded9333de797bed8e36",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": 0.005892119683505309,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19671620340636972,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "bd43a65c0db9c3cc1465a25856a9c7e2f2636417c3aba3c8823d70b643bff0ca",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076552631074441,
+              "max_root_delta_per_s": 3.552713678800501e-15,
+              "observation_sha256": "f4a1bb9900a4a0b55dd9e5a4cb978d9878a3c084f9e8b45f84b5e5d92cfa5df9",
+              "roots_per_s": [
+                [
+                  -18.225206890934977,
+                  0.0
+                ],
+                [
+                  -0.27082608304559375,
+                  3.8174960332012438
+                ],
+                [
+                  -0.27082608304559375,
+                  -3.8174960332012438
+                ],
+                [
+                  0.016461416430766367,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "f6784d31921ac53cb91ad325a1d2d069511bb265eb3dc7a54248dad568e77b4b",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 106,
+          "result_sha256": "08bf05fbc18f2ced5b0035d44ebc24880105438e2acdef8a394e23b76729fd4e",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8205c98985991719ced151c1ec7f6c2b8fa8a5c4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "warm-2-phase-powered-roll": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 12,
+            "estimate-only": 36
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.004974162115952696,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202857809406816,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "e1ea52f5bf017289f72fe2aead470f245688cf4bffe327b1c131be388dcfbe16",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": 0.005892119683505309,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19671620340636972,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "dc86d3ec959ff9b2e5a9dd9241ce364d872dac28b85ff1a6b4c77e828f2611fd",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076552631074441,
+              "max_root_delta_per_s": 3.552713678800501e-15,
+              "observation_sha256": "dc3c28fbabd1dd817a4cd8c1596c8e01abde66ade9f1c60cb57c76cbbf696bb5",
+              "roots_per_s": [
+                [
+                  -18.225206890934977,
+                  0.0
+                ],
+                [
+                  -0.27082608304559375,
+                  3.8174960332012438
+                ],
+                [
+                  -0.27082608304559375,
+                  -3.8174960332012438
+                ],
+                [
+                  0.016461416430766367,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "cf827c17120d0ee189c365a52be754630bfbecf595c105beb8089e423708051c",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 106,
+          "result_sha256": "7085bc02172ce3310a47d1e1f7a727adab94c3021dfe8320cee5d4054a92fbd0",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8205c98985991719ced151c1ec7f6c2b8fa8a5c4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "warm-2-worker-alias": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 12,
+            "estimate-only": 36
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.004974162115952696,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202857809406816,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "dc87c81f7bdcfe948959ebf04d46931144c0a17205cb5ac92dc72c089ad4521f",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": 0.005892119683505309,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19671620340636972,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "2d6168247a776f2c0894b4f1cd9e5839ba8ac70ea451aa5d77db48eb88a03c36",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076552631074441,
+              "max_root_delta_per_s": 3.552713678800501e-15,
+              "observation_sha256": "0c457cfdb73d4bd666c2f8a17e91e6a6a39f7443a19847e93aee5a15dac2d06a",
+              "roots_per_s": [
+                [
+                  -18.225206890934977,
+                  0.0
+                ],
+                [
+                  -0.27082608304559375,
+                  3.8174960332012438
+                ],
+                [
+                  -0.27082608304559375,
+                  -3.8174960332012438
+                ],
+                [
+                  0.016461416430766367,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "93ffb6779a74824efee1bda955bad7cf2097ac387c3058638680d874d27b1344",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 106,
+          "result_sha256": "193d6843a84c6b2bdd3f90a5e5490e8bac89e093894407571c10d7d2f3c17590",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8205c98985991719ced151c1ec7f6c2b8fa8a5c4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "warm-3-immediate-alias": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 12,
+            "estimate-only": 36
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.004974162115952696,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202857809406816,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "cc2aa27f6df6280814054d0675b4b0d9642f0007d8f3a09b8cc8ee66ffccc365",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": 0.005892119683505309,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19671620340636972,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "0068daff3fd4ee72c44229392923ccb41850da73d39b17724b351969d5d89bcd",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076552631074441,
+              "max_root_delta_per_s": 3.552713678800501e-15,
+              "observation_sha256": "cae0d24c2c4d3b8d4f509f4e146ee53bb853af8820aa38ac4bb5fd2391ad7458",
+              "roots_per_s": [
+                [
+                  -18.225206890934977,
+                  0.0
+                ],
+                [
+                  -0.27082608304559375,
+                  3.8174960332012438
+                ],
+                [
+                  -0.27082608304559375,
+                  -3.8174960332012438
+                ],
+                [
+                  0.016461416430766367,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "45566d121dfbee135aba7e4a397712fc69a3c93049b05c7831313966ad0c5feb",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 106,
+          "result_sha256": "ef3fe3163bf77f53caeaeefd341daa222da7e0bec415383282613a9992ef6ad3",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8205c98985991719ced151c1ec7f6c2b8fa8a5c4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "warm-3-immediate-alias-promoted-cg": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 12,
+            "estimate-only": 36
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.004974162115952696,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202857809406816,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "bcc4ac1b1058f2d53877f3a277b6dd16ea25bf553dfc0fe9a9f80d3329fce1c4",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": 0.005892119683505309,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19671620340636972,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "2c3309972ec4f93324541c63ef6fdb7954b464c0cafc0a423ec474a98e45e57d",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076552631074441,
+              "max_root_delta_per_s": 3.552713678800501e-15,
+              "observation_sha256": "9cec7f8c2b1b093d7807c61ecef069f91207b8b3e30e6f265a5ca374a313308f",
+              "roots_per_s": [
+                [
+                  -18.225206890934977,
+                  0.0
+                ],
+                [
+                  -0.27082608304559375,
+                  3.8174960332012438
+                ],
+                [
+                  -0.27082608304559375,
+                  -3.8174960332012438
+                ],
+                [
+                  0.016461416430766367,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "d0e75131788ae154074711b9299e006abb9ecc57c5651c025e23d1a6b3e8e03c",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 106,
+          "result_sha256": "155b94907a729d6c23246b39b0b5671469f788cf9f892861654737b3de9da941",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8205c98985991719ced151c1ec7f6c2b8fa8a5c4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "warm-3-phase-powered-roll": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 12,
+            "estimate-only": 36
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.004974162115952696,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202857809406816,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "6ca8b750665b442c5341a46105f02f1b9ca7eb964ab9ad972050140968283860",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": 0.005892119683505309,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19671620340636972,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "5d858ecfbada622783d808ecf353482de023918f6432d3c8bab3c9b1d5b1a555",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076552631074441,
+              "max_root_delta_per_s": 3.552713678800501e-15,
+              "observation_sha256": "35ecb2cfff37e7a2eb76e78e9b8d882f3d520b0c0aa3de23794d865cd9f30962",
+              "roots_per_s": [
+                [
+                  -18.225206890934977,
+                  0.0
+                ],
+                [
+                  -0.27082608304559375,
+                  3.8174960332012438
+                ],
+                [
+                  -0.27082608304559375,
+                  -3.8174960332012438
+                ],
+                [
+                  0.016461416430766367,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "b6623c624ab9a04f3110132bb6baf01ac1d175cf1fb0ad76eedab48f03380f24",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 106,
+          "result_sha256": "d57cf5cd9277208d54b18dcc23914e054f17ca21cb1563d209e0ecbc65725ca1",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8205c98985991719ced151c1ec7f6c2b8fa8a5c4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        },
+        "warm-3-worker-alias": {
+          "cruise": {
+            "W12": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            },
+            "W6": {
+              "counts": {
+                "applicable": 24,
+                "conditional": 0,
+                "fail": 24,
+                "marginal": 0,
+                "pass": 0,
+                "unresolved": 0
+              },
+              "governing_case": "warm-high.cruise.pack_aft.off"
+            }
+          },
+          "direct_and_estimated_roll": {
+            "dispatched": 12,
+            "estimate-only": 36
+          },
+          "flow5": {
+            "climb": {
+              "axial_residual_with_flow5_n": -0.004974162115952696,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.launch.initial.steady",
+              "hypothetical_pitch_residual_nm": -0.10202857809406816,
+              "lift_error_n": 0.0033399808888923133,
+              "pitch_discrepancy": true,
+              "state_sha256": "a987ff07b132dc3b83dde31b486f9a76e3a6897976724bc4c83e80b436863554",
+              "status": "compared"
+            },
+            "cruise": {
+              "axial_residual_with_flow5_n": 0.005892119683505309,
+              "axial_tolerance_crossed": false,
+              "case_id": "warm-expected.cruise.pack_aft.level",
+              "hypothetical_pitch_residual_nm": -0.19671620340636972,
+              "lift_error_n": 0.0036376748376856227,
+              "pitch_discrepancy": true,
+              "state_sha256": "99511771e7a0a47d1905897fd8b1de082e81246499bb06d5a63ef3563b71e775",
+              "status": "compared"
+            }
+          },
+          "grid": {
+            "marginal": 9
+          },
+          "held_out": [
+            "cold-expected.cruise.pack_aft.level",
+            "cold-expected.cruise.pack_aft.off",
+            "cold-low.cruise.pack_forward.level",
+            "cold-low.cruise.pack_forward.off",
+            "warm-expected.grid.grid-4.off",
+            "warm-high.cruise.pack_aft.level",
+            "warm-high.cruise.pack_aft.off"
+          ],
+          "independent_W12": {
+            "cold-low.cruise.pack_forward.level": {
+              "W12": "fail",
+              "damping": 0.07076552631074441,
+              "max_root_delta_per_s": 3.552713678800501e-15,
+              "observation_sha256": "c9b5a0b46751c0cf4fa406c999ee1aac198237f6dbbb51e78d0e52cd04cbcd17",
+              "roots_per_s": [
+                [
+                  -18.225206890934977,
+                  0.0
+                ],
+                [
+                  -0.27082608304559375,
+                  3.8174960332012438
+                ],
+                [
+                  -0.27082608304559375,
+                  -3.8174960332012438
+                ],
+                [
+                  0.016461416430766367,
+                  0.0
+                ]
+              ]
+            },
+            "warm-high.cruise.pack_aft.off": {
+              "W12": "fail",
+              "damping": 0.018119387771288287,
+              "max_root_delta_per_s": 1.4210854715202004e-14,
+              "observation_sha256": "d1d4a1eb321cc4ab04eb949abda658dcce18e4c793ab162cbbe2f3489de9d4a6",
+              "roots_per_s": [
+                [
+                  -11.961246952266027,
+                  0.0
+                ],
+                [
+                  -0.06506061857606865,
+                  3.590073705722089
+                ],
+                [
+                  -0.06506061857606865,
+                  -3.590073705722089
+                ],
+                [
+                  0.011163002623938757,
+                  0.0
+                ]
+              ]
+            }
+          },
+          "native_avl_starts": 106,
+          "result_sha256": "b73543ded89f7887cceca857ddc6d3cce4edcec675c2a325339e6c498ececb60",
+          "signed_roll": {
+            "warm-expected.launch.established.off.roll.minus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.minus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.established.off.roll.plus.nominal": {
+              "governing": [
+                2.7878662576666526,
+                "warm-expected.launch.established.off.roll.plus.nominal"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.minus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.minus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            },
+            "warm-expected.launch.initial.off.roll.plus.low": {
+              "governing": [
+                2.6396175102522115,
+                "warm-expected.launch.initial.off.roll.plus.low"
+              ],
+              "observed": true,
+              "rank": 1
+            }
+          },
+          "source_revision": "8205c98985991719ced151c1ec7f6c2b8fa8a5c4",
+          "unresolved_dispatched": [
+            "cold-high.launch.initial.level",
+            "warm-expected.launch.initial.full",
+            "warm-expected.launch.initial.level",
+            "warm-high.launch.initial.level"
+          ]
+        }
+      },
+      "scheduling_pairs": {
+        "cold-alias-delivery": {
+          "native_work_changes": {},
+          "physical_flow5_issues": [],
+          "qualified": true,
+          "raw_flow5_equality": true
+        },
+        "cold-cg-priority": {
+          "native_work_changes": {},
+          "physical_flow5_issues": [],
+          "qualified": true,
+          "raw_flow5_equality": true
+        },
+        "cold-combined-follow-up": {
+          "native_work_changes": {},
+          "physical_flow5_issues": [],
+          "qualified": true,
+          "raw_flow5_equality": true
+        },
+        "cold-scheduler-recheck": {
+          "native_work_changes": {},
+          "physical_flow5_issues": [],
+          "qualified": true,
+          "raw_flow5_equality": false
+        },
+        "warm-1-alias-delivery": {
+          "native_work_changes": {},
+          "physical_flow5_issues": [],
+          "qualified": true,
+          "raw_flow5_equality": false
+        },
+        "warm-1-cg-priority": {
+          "native_work_changes": {},
+          "physical_flow5_issues": [],
+          "qualified": true,
+          "raw_flow5_equality": false
+        },
+        "warm-1-combined-follow-up": {
+          "native_work_changes": {},
+          "physical_flow5_issues": [],
+          "qualified": true,
+          "raw_flow5_equality": true
+        },
+        "warm-1-scheduler-recheck": {
+          "native_work_changes": {},
+          "physical_flow5_issues": [],
+          "qualified": true,
+          "raw_flow5_equality": false
+        },
+        "warm-2-alias-delivery": {
+          "native_work_changes": {},
+          "physical_flow5_issues": [],
+          "qualified": true,
+          "raw_flow5_equality": true
+        },
+        "warm-2-cg-priority": {
+          "native_work_changes": {},
+          "physical_flow5_issues": [],
+          "qualified": true,
+          "raw_flow5_equality": true
+        },
+        "warm-2-combined-follow-up": {
+          "native_work_changes": {},
+          "physical_flow5_issues": [],
+          "qualified": true,
+          "raw_flow5_equality": true
+        },
+        "warm-2-scheduler-recheck": {
+          "native_work_changes": {},
+          "physical_flow5_issues": [],
+          "qualified": true,
+          "raw_flow5_equality": false
+        },
+        "warm-3-alias-delivery": {
+          "native_work_changes": {},
+          "physical_flow5_issues": [],
+          "qualified": true,
+          "raw_flow5_equality": true
+        },
+        "warm-3-cg-priority": {
+          "native_work_changes": {},
+          "physical_flow5_issues": [],
+          "qualified": true,
+          "raw_flow5_equality": true
+        },
+        "warm-3-combined-follow-up": {
+          "native_work_changes": {},
+          "physical_flow5_issues": [],
+          "qualified": true,
+          "raw_flow5_equality": true
+        },
+        "warm-3-scheduler-recheck": {
+          "native_work_changes": {},
+          "physical_flow5_issues": [],
+          "qualified": true,
+          "raw_flow5_equality": false
+        }
+      }
+    }
+  },
+  "new_solver_calls": 0,
+  "schema": "fw-m5-cfd-checkpoint-v1"
+}

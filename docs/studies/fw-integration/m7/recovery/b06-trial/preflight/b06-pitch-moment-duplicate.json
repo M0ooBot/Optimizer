@@ -1,0 +1,172 @@
+{
+  "moment_definition": "Y component of aerodynamic plus thrust body-axis moment about the installed CG",
+  "moment_field": "moment_body_nm[1]",
+  "parent_v1_to_v2_moment_y": {
+    "final": {
+      "left_only": 0,
+      "maximum_absolute_difference_nm": 1.0182826803983858e-15,
+      "paired": 83,
+      "right_only": 0,
+      "sign_transitions": {
+        "negative to negative": 19,
+        "positive to positive": 19,
+        "zero to zero": 45
+      }
+    },
+    "roll_probe": {
+      "left_only": 0,
+      "maximum_absolute_difference_nm": 0.0,
+      "paired": 46,
+      "right_only": 0,
+      "sign_transitions": {
+        "negative to negative": 12,
+        "positive to positive": 34
+      }
+    }
+  },
+  "pitch_field": "pitch_residual_nm",
+  "rows": {
+    "count": 613,
+    "file": "b06-pitch-moment-duplicate.jsonl",
+    "sha256": "cfbd356d8d642c2f6ee2b030243a876e182a612e989ba7ca812698ca8c5ad993"
+  },
+  "runs": {
+    "edit-v2": {
+      "coverage": {
+        "final": {
+          "both": 83,
+          "neither": 76
+        },
+        "roll_probe": {
+          "both": 44
+        }
+      },
+      "discrepancies": [],
+      "identity": {
+        "configuration": "stock-direct-v2",
+        "configuration_fingerprint": "bdfbb1fcc48a9110496c9a691e1ec54d722d5383b70cfeb9a8be73e0cab82a78",
+        "model_sha256": "bdb875c46cb0b6e30246952d03929a9303495b90430d7d837f586ef11120667a",
+        "plan_fingerprint": "02b3ba9a97ad2b3bde190032899c206f238a45de1d1ba891d4d6954d055fd8b9",
+        "result_sha256": "77f5af01c67027ebe3a5b194f226c954328cb9717988cbe7e55adaf8eebcf643",
+        "revision": "b06m7",
+        "run_id": "fw_routine-59b8a7d333dd4d1a96ae6467e84097c9"
+      },
+      "maximum_duplicate_difference_nm": {
+        "final": 0.0,
+        "roll_probe": 0.0
+      },
+      "paired_moment_y_sign_counts": {
+        "final": {
+          "negative": 22,
+          "positive": 16,
+          "zero": 45
+        },
+        "roll_probe": {
+          "negative": 10,
+          "positive": 34
+        }
+      },
+      "paired_support_status": {
+        "final": {
+          "supported": 81,
+          "unresolved": 2
+        },
+        "roll_probe": {
+          "supported": 44
+        }
+      }
+    },
+    "parent-v1": {
+      "coverage": {
+        "final": {
+          "both": 83,
+          "neither": 76
+        },
+        "roll_probe": {
+          "both": 46
+        }
+      },
+      "discrepancies": [],
+      "identity": {
+        "configuration": "stock-direct-v1",
+        "configuration_fingerprint": "e62d6d94ef330a172f78012d244aecdca7413bc2ee2dbf6f29798711d1e3206c",
+        "model_sha256": "bdb875c46cb0b6e30246952d03929a9303495b90430d7d837f586ef11120667a",
+        "plan_fingerprint": "31b685aafd41e9a68ad3752a9b8b6a26cae7defdfc1a6179cc7cfd0009f83da4",
+        "result_sha256": "563e1833873287ba01b04310950b16a4d20c583465690ed547f551309a219725",
+        "revision": "b06",
+        "run_id": "fw_routine-b6e976220c714c869c9f0fc9f7501288"
+      },
+      "maximum_duplicate_difference_nm": {
+        "final": 0.0,
+        "roll_probe": 0.0
+      },
+      "paired_moment_y_sign_counts": {
+        "final": {
+          "negative": 19,
+          "positive": 19,
+          "zero": 45
+        },
+        "roll_probe": {
+          "negative": 12,
+          "positive": 34
+        }
+      },
+      "paired_support_status": {
+        "final": {
+          "supported": 81,
+          "unresolved": 2
+        },
+        "roll_probe": {
+          "supported": 46
+        }
+      }
+    },
+    "parent-v2": {
+      "coverage": {
+        "final": {
+          "both": 83,
+          "neither": 76
+        },
+        "roll_probe": {
+          "both": 46
+        }
+      },
+      "discrepancies": [],
+      "identity": {
+        "configuration": "stock-direct-v2",
+        "configuration_fingerprint": "bdfbb1fcc48a9110496c9a691e1ec54d722d5383b70cfeb9a8be73e0cab82a78",
+        "model_sha256": "bdb875c46cb0b6e30246952d03929a9303495b90430d7d837f586ef11120667a",
+        "plan_fingerprint": "047098a174481703c33267e93babb88af43b7c8ad95d67be8ccb460106c4c1eb",
+        "result_sha256": "c4bfe27a13d32cd04c2b048c609b8287e44393e77e1a6c2119bf70e2a0634ae4",
+        "revision": "b06",
+        "run_id": "fw_routine-20da0add3f314b86850fdcdc79140686"
+      },
+      "maximum_duplicate_difference_nm": {
+        "final": 0.0,
+        "roll_probe": 0.0
+      },
+      "paired_moment_y_sign_counts": {
+        "final": {
+          "negative": 19,
+          "positive": 19,
+          "zero": 45
+        },
+        "roll_probe": {
+          "negative": 12,
+          "positive": 34
+        }
+      },
+      "paired_support_status": {
+        "final": {
+          "supported": 81,
+          "unresolved": 2
+        },
+        "roll_probe": {
+          "supported": 46
+        }
+      }
+    }
+  },
+  "schema": "fw-k7-b06-pitch-moment-duplicate-public-v1",
+  "units": "N m"
+}

@@ -1,0 +1,806 @@
+{
+  "rows": {
+    "count": 636,
+    "file": "b06-signed-forces.jsonl",
+    "sha256": "366497d0364c9074334b68158bb89e10f7054d2c85d6ba0ff00dcaccaf8bf2d7"
+  },
+  "runs": {
+    "edit-v2": {
+      "case_field_counts": {
+        "aerodynamic_body_y_n": 83,
+        "aileron_deg": 83,
+        "alpha_deg": 83,
+        "applied_thrust_n": 89,
+        "attempted_power_thrust_n": 2,
+        "available_power_thrust_n": 32,
+        "axial_excess_n": 81,
+        "body_y_n": 83,
+        "electrical_power_w": 42,
+        "elevator_deg": 83,
+        "modeled_body_y_n": 81,
+        "modeled_delivered_thrust_n": 42,
+        "normal_residual_n": 83,
+        "pitch_residual_nm": 83,
+        "requested_thrust_n": 34
+      },
+      "configuration": "stock-direct-v2",
+      "configuration_fingerprint": "bdfbb1fcc48a9110496c9a691e1ec54d722d5383b70cfeb9a8be73e0cab82a78",
+      "governing_off_case": {
+        "arm": "edit-v2",
+        "authority_gap": null,
+        "case_id": "warm-expected.launch.initial.off",
+        "category": "launch",
+        "condition": {
+          "day": "warm",
+          "mass_case": "expected",
+          "phase": "launch",
+          "placement": "pack_forward",
+          "power_mode": "off",
+          "role": "initial",
+          "speed_m_s": 8
+        },
+        "dense_object": "objects/afa0abec0a677adea6977dfb16e2dd6156bffa2a0c4575c50ec62aced7abb6a3",
+        "electrical_equilibrium_supported": false,
+        "execution": "dispatched",
+        "fields": {
+          "aerodynamic_body_y_n": {
+            "field": "/loads/totals/force_body_n/1",
+            "value": -0.0
+          },
+          "aileron_deg": {
+            "field": "/aileron_deg",
+            "value": 0.0
+          },
+          "alpha_deg": {
+            "field": "/alpha_deg",
+            "value": 6.29365
+          },
+          "applied_thrust_n": {
+            "field": "/thrust_n",
+            "value": 0.0
+          },
+          "axial_excess_n": {
+            "field": "/axial_excess_n",
+            "value": -0.6611123813314727
+          },
+          "body_y_n": {
+            "field": "/force_body_n/1",
+            "value": 0.0
+          },
+          "elevator_deg": {
+            "field": "/elevator_deg",
+            "value": 18.84085
+          },
+          "modeled_body_y_n": {
+            "field": "/modeled_force_body_n/1",
+            "value": 0.0
+          },
+          "normal_residual_n": {
+            "field": "/normal_residual_n",
+            "value": 2.5568416674559558e-05
+          },
+          "pitch_residual_nm": {
+            "field": "/pitch_residual_nm",
+            "value": 0.0
+          }
+        },
+        "gap": null,
+        "installed_propulsion_status": "observed",
+        "mode": "off",
+        "observation_sha256": "d131b96c2548675eb11ef071fc3c99342527c1966f1bcb29ea15a22b2f27dbf6",
+        "observation_summary_verified": true,
+        "plan_support": "direct",
+        "record_pointer": "/mission_result/records/warm-expected.launch.initial.off",
+        "role_reason": null,
+        "role_reason_code": null,
+        "saved_status": "supported",
+        "scope": "saved role"
+      },
+      "indexed_cases": 159,
+      "model_sha256": "bdb875c46cb0b6e30246952d03929a9303495b90430d7d837f586ef11120667a",
+      "observation_records": 155,
+      "parent_run_id": null,
+      "plan_fingerprint": "02b3ba9a97ad2b3bde190032899c206f238a45de1d1ba891d4d6954d055fd8b9",
+      "powered_recheck_case": {
+        "arm": "edit-v2",
+        "authority_gap": null,
+        "case_id": "warm-expected.launch.initial.level",
+        "category": "launch",
+        "condition": {
+          "day": "warm",
+          "mass_case": "expected",
+          "phase": "launch",
+          "placement": "pack_forward",
+          "power_mode": "level",
+          "role": "initial",
+          "speed_m_s": 8
+        },
+        "dense_object": "objects/a63f1bded081a20013d8433a636d7117e0bf3e62f6bc1f2b95fe21e06fe817fe",
+        "electrical_equilibrium_supported": true,
+        "execution": "dispatched",
+        "fields": {
+          "aerodynamic_body_y_n": {
+            "field": "/loads/totals/force_body_n/1",
+            "value": -0.0
+          },
+          "aileron_deg": {
+            "field": "/aileron_deg",
+            "value": 0.0
+          },
+          "alpha_deg": {
+            "field": "/alpha_deg",
+            "value": 6.40462
+          },
+          "applied_thrust_n": {
+            "field": "/thrust_n",
+            "value": 0.6404482302386421
+          },
+          "available_power_thrust_n": {
+            "field": "/available_power/thrust_n",
+            "value": 7.135968345178363
+          },
+          "axial_excess_n": {
+            "field": "/axial_excess_n",
+            "value": -0.004857724534782615
+          },
+          "body_y_n": {
+            "field": "/force_body_n/1",
+            "value": 0.0
+          },
+          "electrical_power_w": {
+            "field": "/electrical_power_w",
+            "value": 13.383185361500217
+          },
+          "elevator_deg": {
+            "field": "/elevator_deg",
+            "value": 18.06979
+          },
+          "modeled_body_y_n": {
+            "field": "/modeled_force_body_n/1",
+            "value": 0.0
+          },
+          "modeled_delivered_thrust_n": {
+            "field": "/power/thrust_n",
+            "value": 0.6404482302386421
+          },
+          "normal_residual_n": {
+            "field": "/normal_residual_n",
+            "value": 1.0490927848216813e-05
+          },
+          "pitch_residual_nm": {
+            "field": "/pitch_residual_nm",
+            "value": -7.775460242548729e-06
+          },
+          "requested_thrust_n": {
+            "field": "/requested_thrust_n",
+            "value": 0.6404482302386427
+          }
+        },
+        "gap": null,
+        "installed_propulsion_status": "observed",
+        "mode": "level",
+        "observation_sha256": "7ba0bf65605c0a5b903f2606704c734334f975066f3d522ee1888da72e918059",
+        "observation_summary_verified": true,
+        "plan_support": "direct",
+        "record_pointer": "/mission_result/records/warm-expected.launch.initial.level",
+        "role_reason": null,
+        "role_reason_code": null,
+        "saved_status": "supported",
+        "scope": "saved role"
+      },
+      "result_sha256": "77f5af01c67027ebe3a5b194f226c954328cb9717988cbe7e55adaf8eebcf643",
+      "revision": "b06m7",
+      "run_id": "fw_routine-59b8a7d333dd4d1a96ae6467e84097c9"
+    },
+    "parent-v1": {
+      "case_field_counts": {
+        "aerodynamic_body_y_n": 83,
+        "aileron_deg": 83,
+        "alpha_deg": 83,
+        "applied_thrust_n": 89,
+        "attempted_power_thrust_n": 2,
+        "available_power_thrust_n": 32,
+        "axial_excess_n": 81,
+        "body_y_n": 83,
+        "electrical_power_w": 42,
+        "elevator_deg": 83,
+        "modeled_body_y_n": 81,
+        "modeled_delivered_thrust_n": 42,
+        "normal_residual_n": 83,
+        "pitch_residual_nm": 83
+      },
+      "configuration": "stock-direct-v1",
+      "configuration_fingerprint": "e62d6d94ef330a172f78012d244aecdca7413bc2ee2dbf6f29798711d1e3206c",
+      "governing_off_case": {
+        "arm": "parent-v1",
+        "authority_gap": null,
+        "case_id": "warm-expected.launch.initial.off",
+        "category": "launch",
+        "condition": {
+          "day": "warm",
+          "mass_case": "expected",
+          "phase": "launch",
+          "placement": "pack_forward",
+          "power_mode": "off",
+          "role": "initial",
+          "speed_m_s": 8
+        },
+        "dense_object": "objects/bb89f2675c8efd9241dc56cc90e338e6d6255fd31ef615b5f0a003b565672358",
+        "electrical_equilibrium_supported": false,
+        "execution": "dispatched",
+        "fields": {
+          "aerodynamic_body_y_n": {
+            "field": "/loads/totals/force_body_n/1",
+            "value": -0.0
+          },
+          "aileron_deg": {
+            "field": "/aileron_deg",
+            "value": 0.0
+          },
+          "alpha_deg": {
+            "field": "/alpha_deg",
+            "value": 6.20029
+          },
+          "applied_thrust_n": {
+            "field": "/thrust_n",
+            "value": 0.0
+          },
+          "axial_excess_n": {
+            "field": "/axial_excess_n",
+            "value": -0.6526910993903154
+          },
+          "body_y_n": {
+            "field": "/force_body_n/1",
+            "value": 0.0
+          },
+          "elevator_deg": {
+            "field": "/elevator_deg",
+            "value": 18.2851
+          },
+          "modeled_body_y_n": {
+            "field": "/modeled_force_body_n/1",
+            "value": 0.0
+          },
+          "normal_residual_n": {
+            "field": "/normal_residual_n",
+            "value": -7.959853745909129e-06
+          },
+          "pitch_residual_nm": {
+            "field": "/pitch_residual_nm",
+            "value": 0.0
+          }
+        },
+        "gap": null,
+        "installed_propulsion_status": "observed",
+        "mode": "off",
+        "observation_sha256": "83f55729ed99dbafbd5209c805237d6e1d372acebc3da1ac8c8fae284dda7eb6",
+        "observation_summary_verified": true,
+        "plan_support": "direct",
+        "record_pointer": "/mission_result/records/warm-expected.launch.initial.off",
+        "role_reason": null,
+        "role_reason_code": null,
+        "saved_status": "supported",
+        "scope": "saved role"
+      },
+      "indexed_cases": 159,
+      "model_sha256": "bdb875c46cb0b6e30246952d03929a9303495b90430d7d837f586ef11120667a",
+      "observation_records": 155,
+      "parent_run_id": null,
+      "plan_fingerprint": "31b685aafd41e9a68ad3752a9b8b6a26cae7defdfc1a6179cc7cfd0009f83da4",
+      "powered_recheck_case": {
+        "arm": "parent-v1",
+        "authority_gap": null,
+        "case_id": "warm-expected.launch.initial.level",
+        "category": "launch",
+        "condition": {
+          "day": "warm",
+          "mass_case": "expected",
+          "phase": "launch",
+          "placement": "pack_forward",
+          "power_mode": "level",
+          "role": "initial",
+          "speed_m_s": 8
+        },
+        "dense_object": "objects/52561a6c2792b5f6c2dbde62c56cc3c6ad264234bef67ed92b2df08e36b004c6",
+        "electrical_equilibrium_supported": true,
+        "execution": "dispatched",
+        "fields": {
+          "aerodynamic_body_y_n": {
+            "field": "/loads/totals/force_body_n/1",
+            "value": -0.0
+          },
+          "aileron_deg": {
+            "field": "/aileron_deg",
+            "value": 0.0
+          },
+          "alpha_deg": {
+            "field": "/alpha_deg",
+            "value": 6.31358
+          },
+          "applied_thrust_n": {
+            "field": "/thrust_n",
+            "value": 0.6320637471383129
+          },
+          "available_power_thrust_n": {
+            "field": "/available_power/thrust_n",
+            "value": 7.135968345178363
+          },
+          "axial_excess_n": {
+            "field": "/axial_excess_n",
+            "value": -0.005067200887342693
+          },
+          "body_y_n": {
+            "field": "/force_body_n/1",
+            "value": 0.0
+          },
+          "electrical_power_w": {
+            "field": "/electrical_power_w",
+            "value": 13.268647417794131
+          },
+          "elevator_deg": {
+            "field": "/elevator_deg",
+            "value": 17.51503
+          },
+          "modeled_body_y_n": {
+            "field": "/modeled_force_body_n/1",
+            "value": 0.0
+          },
+          "modeled_delivered_thrust_n": {
+            "field": "/power/thrust_n",
+            "value": 0.6320637471383128
+          },
+          "normal_residual_n": {
+            "field": "/normal_residual_n",
+            "value": 3.1359633586802715e-05
+          },
+          "pitch_residual_nm": {
+            "field": "/pitch_residual_nm",
+            "value": -3.775185093479738e-06
+          }
+        },
+        "gap": null,
+        "installed_propulsion_status": "observed",
+        "mode": "level",
+        "observation_sha256": "e9d13c5ef775997d093684b5cdb9486ae09a024d07bc39d38ed6275eeaefadfa",
+        "observation_summary_verified": true,
+        "plan_support": "direct",
+        "record_pointer": "/mission_result/records/warm-expected.launch.initial.level",
+        "role_reason": null,
+        "role_reason_code": null,
+        "saved_status": "supported",
+        "scope": "saved role"
+      },
+      "result_sha256": "563e1833873287ba01b04310950b16a4d20c583465690ed547f551309a219725",
+      "revision": "b06",
+      "run_id": "fw_routine-b6e976220c714c869c9f0fc9f7501288"
+    },
+    "parent-v2": {
+      "case_field_counts": {
+        "aerodynamic_body_y_n": 83,
+        "aileron_deg": 83,
+        "alpha_deg": 83,
+        "applied_thrust_n": 89,
+        "attempted_power_thrust_n": 2,
+        "available_power_thrust_n": 32,
+        "axial_excess_n": 81,
+        "body_y_n": 83,
+        "electrical_power_w": 42,
+        "elevator_deg": 83,
+        "modeled_body_y_n": 81,
+        "modeled_delivered_thrust_n": 42,
+        "normal_residual_n": 83,
+        "pitch_residual_nm": 83,
+        "requested_thrust_n": 34
+      },
+      "configuration": "stock-direct-v2",
+      "configuration_fingerprint": "bdfbb1fcc48a9110496c9a691e1ec54d722d5383b70cfeb9a8be73e0cab82a78",
+      "governing_off_case": {
+        "arm": "parent-v2",
+        "authority_gap": null,
+        "case_id": "warm-expected.launch.initial.off",
+        "category": "launch",
+        "condition": {
+          "day": "warm",
+          "mass_case": "expected",
+          "phase": "launch",
+          "placement": "pack_forward",
+          "power_mode": "off",
+          "role": "initial",
+          "speed_m_s": 8
+        },
+        "dense_object": "objects/01107a9a7cc492c661c94dae3c691d1fbdb8e31b0049e8170f850e4d490e3ba8",
+        "electrical_equilibrium_supported": false,
+        "execution": "dispatched",
+        "fields": {
+          "aerodynamic_body_y_n": {
+            "field": "/loads/totals/force_body_n/1",
+            "value": -0.0
+          },
+          "aileron_deg": {
+            "field": "/aileron_deg",
+            "value": 0.0
+          },
+          "alpha_deg": {
+            "field": "/alpha_deg",
+            "value": 6.20029
+          },
+          "applied_thrust_n": {
+            "field": "/thrust_n",
+            "value": 0.0
+          },
+          "axial_excess_n": {
+            "field": "/axial_excess_n",
+            "value": -0.6526910993903154
+          },
+          "body_y_n": {
+            "field": "/force_body_n/1",
+            "value": 0.0
+          },
+          "elevator_deg": {
+            "field": "/elevator_deg",
+            "value": 18.2851
+          },
+          "modeled_body_y_n": {
+            "field": "/modeled_force_body_n/1",
+            "value": 0.0
+          },
+          "normal_residual_n": {
+            "field": "/normal_residual_n",
+            "value": -7.959853745909129e-06
+          },
+          "pitch_residual_nm": {
+            "field": "/pitch_residual_nm",
+            "value": 0.0
+          }
+        },
+        "gap": null,
+        "installed_propulsion_status": "observed",
+        "mode": "off",
+        "observation_sha256": "ee40787cf3c7292118bebcd2aa0893ebde1de84b02d8cf4c5199e39bf5bbd6b0",
+        "observation_summary_verified": true,
+        "plan_support": "direct",
+        "record_pointer": "/mission_result/records/warm-expected.launch.initial.off",
+        "role_reason": null,
+        "role_reason_code": null,
+        "saved_status": "supported",
+        "scope": "saved role"
+      },
+      "indexed_cases": 159,
+      "model_sha256": "bdb875c46cb0b6e30246952d03929a9303495b90430d7d837f586ef11120667a",
+      "observation_records": 155,
+      "parent_run_id": null,
+      "plan_fingerprint": "047098a174481703c33267e93babb88af43b7c8ad95d67be8ccb460106c4c1eb",
+      "powered_recheck_case": {
+        "arm": "parent-v2",
+        "authority_gap": null,
+        "case_id": "warm-expected.launch.initial.level",
+        "category": "launch",
+        "condition": {
+          "day": "warm",
+          "mass_case": "expected",
+          "phase": "launch",
+          "placement": "pack_forward",
+          "power_mode": "level",
+          "role": "initial",
+          "speed_m_s": 8
+        },
+        "dense_object": "objects/fba295eef0e12960e469885302384a03ffb013acd9599eb58afa95d8584feb92",
+        "electrical_equilibrium_supported": true,
+        "execution": "dispatched",
+        "fields": {
+          "aerodynamic_body_y_n": {
+            "field": "/loads/totals/force_body_n/1",
+            "value": -0.0
+          },
+          "aileron_deg": {
+            "field": "/aileron_deg",
+            "value": 0.0
+          },
+          "alpha_deg": {
+            "field": "/alpha_deg",
+            "value": 6.31358
+          },
+          "applied_thrust_n": {
+            "field": "/thrust_n",
+            "value": 0.6320637471383133
+          },
+          "available_power_thrust_n": {
+            "field": "/available_power/thrust_n",
+            "value": 7.135968345178363
+          },
+          "axial_excess_n": {
+            "field": "/axial_excess_n",
+            "value": -0.005067200887342249
+          },
+          "body_y_n": {
+            "field": "/force_body_n/1",
+            "value": 0.0
+          },
+          "electrical_power_w": {
+            "field": "/electrical_power_w",
+            "value": 13.26864741779414
+          },
+          "elevator_deg": {
+            "field": "/elevator_deg",
+            "value": 17.51503
+          },
+          "modeled_body_y_n": {
+            "field": "/modeled_force_body_n/1",
+            "value": 0.0
+          },
+          "modeled_delivered_thrust_n": {
+            "field": "/power/thrust_n",
+            "value": 0.6320637471383133
+          },
+          "normal_residual_n": {
+            "field": "/normal_residual_n",
+            "value": 3.1359633586802715e-05
+          },
+          "pitch_residual_nm": {
+            "field": "/pitch_residual_nm",
+            "value": -3.7751850934849424e-06
+          },
+          "requested_thrust_n": {
+            "field": "/requested_thrust_n",
+            "value": 0.6320637471383134
+          }
+        },
+        "gap": null,
+        "installed_propulsion_status": "observed",
+        "mode": "level",
+        "observation_sha256": "255f85116f3138031e5b768ecf3036bdb0bfa90decddcd6e96afdb897783a30d",
+        "observation_summary_verified": true,
+        "plan_support": "direct",
+        "record_pointer": "/mission_result/records/warm-expected.launch.initial.level",
+        "role_reason": null,
+        "role_reason_code": null,
+        "saved_status": "supported",
+        "scope": "saved role"
+      },
+      "result_sha256": "c4bfe27a13d32cd04c2b048c609b8287e44393e77e1a6c2119bf70e2a0634ae4",
+      "revision": "b06",
+      "run_id": "fw_routine-20da0add3f314b86850fdcdc79140686"
+    },
+    "targeted-child": {
+      "case_field_counts": {
+        "aerodynamic_body_y_n": 83,
+        "aileron_deg": 83,
+        "alpha_deg": 83,
+        "applied_thrust_n": 89,
+        "attempted_power_thrust_n": 2,
+        "available_power_thrust_n": 32,
+        "axial_excess_n": 81,
+        "body_y_n": 83,
+        "electrical_power_w": 42,
+        "elevator_deg": 83,
+        "modeled_body_y_n": 81,
+        "modeled_delivered_thrust_n": 42,
+        "normal_residual_n": 83,
+        "pitch_residual_nm": 83,
+        "requested_thrust_n": 34
+      },
+      "configuration": "stock-direct-v2",
+      "configuration_fingerprint": "bdfbb1fcc48a9110496c9a691e1ec54d722d5383b70cfeb9a8be73e0cab82a78",
+      "governing_off_case": {
+        "arm": "targeted-child",
+        "authority_gap": null,
+        "case_id": "warm-expected.launch.initial.off",
+        "category": "launch",
+        "condition": {
+          "day": "warm",
+          "mass_case": "expected",
+          "phase": "launch",
+          "placement": "pack_forward",
+          "power_mode": "off",
+          "role": "initial",
+          "speed_m_s": 8
+        },
+        "dense_object": "objects/01107a9a7cc492c661c94dae3c691d1fbdb8e31b0049e8170f850e4d490e3ba8",
+        "electrical_equilibrium_supported": false,
+        "execution": "dispatched",
+        "fields": {
+          "aerodynamic_body_y_n": {
+            "field": "/loads/totals/force_body_n/1",
+            "value": -0.0
+          },
+          "aileron_deg": {
+            "field": "/aileron_deg",
+            "value": 0.0
+          },
+          "alpha_deg": {
+            "field": "/alpha_deg",
+            "value": 6.20029
+          },
+          "applied_thrust_n": {
+            "field": "/thrust_n",
+            "value": 0.0
+          },
+          "axial_excess_n": {
+            "field": "/axial_excess_n",
+            "value": -0.6526910993903154
+          },
+          "body_y_n": {
+            "field": "/force_body_n/1",
+            "value": 0.0
+          },
+          "elevator_deg": {
+            "field": "/elevator_deg",
+            "value": 18.2851
+          },
+          "modeled_body_y_n": {
+            "field": "/modeled_force_body_n/1",
+            "value": 0.0
+          },
+          "normal_residual_n": {
+            "field": "/normal_residual_n",
+            "value": -7.959853745909129e-06
+          },
+          "pitch_residual_nm": {
+            "field": "/pitch_residual_nm",
+            "value": 0.0
+          }
+        },
+        "gap": null,
+        "installed_propulsion_status": "observed",
+        "mode": "off",
+        "observation_sha256": "ee40787cf3c7292118bebcd2aa0893ebde1de84b02d8cf4c5199e39bf5bbd6b0",
+        "observation_summary_verified": true,
+        "plan_support": "direct",
+        "record_pointer": "/mission_result/records/warm-expected.launch.initial.off",
+        "role_reason": null,
+        "role_reason_code": null,
+        "saved_status": "supported",
+        "scope": "inherited"
+      },
+      "indexed_cases": 159,
+      "investigation": {
+        "dependencies": [],
+        "inherited_observation_count": 148,
+        "inherited_off_governor": {
+          "case_id": "warm-expected.launch.initial.off",
+          "child_dense": "01107a9a7cc492c661c94dae3c691d1fbdb8e31b0049e8170f850e4d490e3ba8",
+          "parent_dense": "01107a9a7cc492c661c94dae3c691d1fbdb8e31b0049e8170f850e4d490e3ba8",
+          "parent_observation_hashes": {
+            "full": "ee40787cf3c7292118bebcd2aa0893ebde1de84b02d8cf4c5199e39bf5bbd6b0",
+            "summary": "5879ee07028fd08024b874901cac1142f894c4c2495728f564a13b3767c2431e"
+          },
+          "parent_result_sha256": "c4bfe27a13d32cd04c2b048c609b8287e44393e77e1a6c2119bf70e2a0634ae4",
+          "parent_run_id": "fw_routine-20da0add3f314b86850fdcdc79140686"
+        },
+        "invalidated": {
+          "warm-expected.launch.initial.level.roll.minus.high": "Dependent evidence invalidated by direct recheck",
+          "warm-expected.launch.initial.level.roll.minus.low": "Dependent evidence invalidated by direct recheck",
+          "warm-expected.launch.initial.level.roll.minus.nominal": "Dependent evidence invalidated by direct recheck",
+          "warm-expected.launch.initial.level.roll.plus.high": "Dependent evidence invalidated by direct recheck",
+          "warm-expected.launch.initial.level.roll.plus.low": "Dependent evidence invalidated by direct recheck",
+          "warm-expected.launch.initial.level.roll.plus.nominal": "Dependent evidence invalidated by direct recheck"
+        },
+        "parent_result_sha256": "c4bfe27a13d32cd04c2b048c609b8287e44393e77e1a6c2119bf70e2a0634ae4",
+        "requested": [
+          {
+            "cases": [
+              "warm-expected.launch.initial.level"
+            ],
+            "id": "direct_powered"
+          }
+        ],
+        "selected": [
+          "warm-expected.launch.initial.level"
+        ]
+      },
+      "model_sha256": "bdb875c46cb0b6e30246952d03929a9303495b90430d7d837f586ef11120667a",
+      "observation_records": 149,
+      "parent_run_id": "fw_routine-20da0add3f314b86850fdcdc79140686",
+      "plan_fingerprint": "047098a174481703c33267e93babb88af43b7c8ad95d67be8ccb460106c4c1eb",
+      "powered_recheck_case": {
+        "arm": "targeted-child",
+        "authority_gap": null,
+        "case_id": "warm-expected.launch.initial.level",
+        "category": "launch",
+        "condition": {
+          "day": "warm",
+          "mass_case": "expected",
+          "phase": "launch",
+          "placement": "pack_forward",
+          "power_mode": "level",
+          "role": "initial",
+          "speed_m_s": 8
+        },
+        "dense_object": "objects/d4e626012839c6f70b2f92080ae052c1b0ebbddb117b755ff9161042cecb7e53",
+        "electrical_equilibrium_supported": true,
+        "execution": "dispatched",
+        "fields": {
+          "aerodynamic_body_y_n": {
+            "field": "/loads/totals/force_body_n/1",
+            "value": -0.0
+          },
+          "aileron_deg": {
+            "field": "/aileron_deg",
+            "value": 0.0
+          },
+          "alpha_deg": {
+            "field": "/alpha_deg",
+            "value": 6.31358
+          },
+          "applied_thrust_n": {
+            "field": "/thrust_n",
+            "value": 0.6320637471383133
+          },
+          "available_power_thrust_n": {
+            "field": "/available_power/thrust_n",
+            "value": 7.135968345178363
+          },
+          "axial_excess_n": {
+            "field": "/axial_excess_n",
+            "value": -0.005067200887342249
+          },
+          "body_y_n": {
+            "field": "/force_body_n/1",
+            "value": 0.0
+          },
+          "electrical_power_w": {
+            "field": "/electrical_power_w",
+            "value": 13.26864741779414
+          },
+          "elevator_deg": {
+            "field": "/elevator_deg",
+            "value": 17.51503
+          },
+          "modeled_body_y_n": {
+            "field": "/modeled_force_body_n/1",
+            "value": 0.0
+          },
+          "modeled_delivered_thrust_n": {
+            "field": "/power/thrust_n",
+            "value": 0.6320637471383133
+          },
+          "normal_residual_n": {
+            "field": "/normal_residual_n",
+            "value": 3.1359633586802715e-05
+          },
+          "pitch_residual_nm": {
+            "field": "/pitch_residual_nm",
+            "value": -3.7751850934849424e-06
+          },
+          "requested_thrust_n": {
+            "field": "/requested_thrust_n",
+            "value": 0.6320637471383134
+          }
+        },
+        "gap": null,
+        "installed_propulsion_status": "observed",
+        "mode": "level",
+        "observation_sha256": "ce6a924c805421313e6ba0747077ef13be1a0b56fa11ec290a6a7ad9d9f6c111",
+        "observation_summary_verified": true,
+        "plan_support": "direct",
+        "record_pointer": "/mission_result/records/warm-expected.launch.initial.level",
+        "role_reason": null,
+        "role_reason_code": null,
+        "saved_status": "supported",
+        "scope": "selected"
+      },
+      "result_sha256": "51548cd9d4c61d51b2ea1d0a033e9b8babaca0cbf09419be9bdd0fbbd43103c9",
+      "revision": "b06",
+      "run_id": "fw_routine-10db68845e9545858d839da1ee5b93c1",
+      "work": {
+        "logical_cases_accounted": 2,
+        "logical_cases_dispatched": 2,
+        "native_operating_points_completed": 4,
+        "native_processes_reaped": 4,
+        "native_processes_started": 4,
+        "native_retries_started": 0,
+        "native_reuses": 0
+      }
+    }
+  },
+  "schema": "fw-k7-b06-signed-forces-public-v1",
+  "units": {
+    "aerodynamic_body_y_n": "N",
+    "applied_thrust_n": "N",
+    "body_y_n": "N",
+    "modeled_body_y_n": "N",
+    "modeled_delivered_thrust_n": "N",
+    "pitch_residual_nm": "N m",
+    "requested_thrust_n": "N"
+  }
+}

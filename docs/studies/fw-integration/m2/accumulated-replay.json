@@ -1,0 +1,332 @@
+{
+  "schema_version": 1,
+  "source_revision": "9b95875c79dab277daeb6aa4ade9e1be19733103",
+  "solver_calls": 0,
+  "attempts": [
+    {
+      "label": "cold",
+      "arm": "on",
+      "run_id": "fw_successor-14277f43ebb54cd9b3dac768056a98d7",
+      "evidence_bytes": 12352459,
+      "raw_artifacts": 391
+    },
+    {
+      "label": "cold",
+      "arm": "off",
+      "run_id": "fw_successor-d3d28348a0184e8a88aca689c74f1f74",
+      "evidence_bytes": 12181642,
+      "raw_artifacts": 391
+    },
+    {
+      "label": "warm-1",
+      "arm": "on",
+      "run_id": "fw_successor-d31c91f312ac4195aaa77970483b3c1a",
+      "evidence_bytes": 12352462,
+      "raw_artifacts": 391
+    },
+    {
+      "label": "warm-1",
+      "arm": "off",
+      "run_id": "fw_successor-91447096f3ac4d949b238399c68f1278",
+      "evidence_bytes": 12181646,
+      "raw_artifacts": 391
+    },
+    {
+      "label": "warm-2",
+      "arm": "off",
+      "run_id": "fw_successor-bd61241f6523460fba03604686463f66",
+      "evidence_bytes": 12181642,
+      "raw_artifacts": 391
+    },
+    {
+      "label": "warm-2",
+      "arm": "on",
+      "run_id": "fw_successor-9bdb9a8143dd404d8dcb94fd4071e5ae",
+      "evidence_bytes": 12352455,
+      "raw_artifacts": 391
+    },
+    {
+      "label": "warm-3",
+      "arm": "on",
+      "run_id": "fw_successor-4e5eec489a4f4cb48d53ac4b97f931d4",
+      "evidence_bytes": 12352455,
+      "raw_artifacts": 391
+    },
+    {
+      "label": "warm-3",
+      "arm": "off",
+      "run_id": "fw_successor-aaa9428968d94cd790c21dc2120104a5",
+      "evidence_bytes": 12181647,
+      "raw_artifacts": 391
+    }
+  ],
+  "cruise_profile": {
+    "known_profile_drag_n": 0.3354414648441073,
+    "profile_drag_n": 0.3354414648441073,
+    "trefftz_induced_drag_n": 0.19092347276834706,
+    "installation_drag_n": null,
+    "tip_blend_and_fin_profile_drag_n": 0.0871641843240207,
+    "total_drag_n": 0.5263649376124544,
+    "supports_dependent_power": true,
+    "reasons": [],
+    "omissions": [
+      "Installation parasite drag and interference, including motor, mount and exposed hardware",
+      "Propeller slipstream, viscous junction effects, and CAD relief for motor and disc",
+      "Surface roughness, gaps, and drag after separation"
+    ]
+  },
+  "vsm_curve": [
+    {
+      "alpha_deg": 0.0,
+      "cl": -0.06099986228278126,
+      "lift_n": -0.5905460123176528,
+      "drag_n": 0.1099401727293083,
+      "pitch_nm": -0.010402313215392815,
+      "coverage": {
+        "panels": 64,
+        "supported_panels": 64,
+        "supported_area_fraction": 1.0,
+        "interior_peak_panels": 54,
+        "final_lookup_outside_panels": 0,
+        "low_confidence_panels": 0
+      },
+      "lift_to_weight": -0.06551263189502873,
+      "force_residual_n": [
+        -2.7755575615628914e-17,
+        6.938893903907228e-18,
+        -2.220446049250313e-16,
+        0.0,
+        0.0
+      ],
+      "moment_residual_nm": [
+        1.7157499379583108e-17,
+        5.204170427930421e-18,
+        -2.168404344971009e-18
+      ]
+    },
+    {
+      "alpha_deg": 2.0,
+      "cl": 0.06318636769081282,
+      "lift_n": 0.6117137986257295,
+      "drag_n": 0.11342268653005973,
+      "pitch_nm": 0.017191633057720968,
+      "coverage": {
+        "panels": 64,
+        "supported_panels": 64,
+        "supported_area_fraction": 1.0,
+        "interior_peak_panels": 56,
+        "final_lookup_outside_panels": 0,
+        "low_confidence_panels": 0
+      },
+      "lift_to_weight": 0.06786089496599793,
+      "force_residual_n": [
+        -5.551115123125783e-17,
+        1.1926223897340549e-17,
+        2.220446049250313e-16,
+        -6.661338147750939e-16,
+        4.163336342344337e-17
+      ],
+      "moment_residual_nm": [
+        3.903127820947816e-18,
+        3.469446951953614e-18,
+        2.7647155398380363e-18
+      ]
+    },
+    {
+      "alpha_deg": 4.0,
+      "cl": 0.17075884419511153,
+      "lift_n": 1.6531341339742562,
+      "drag_n": 0.1495120026537096,
+      "pitch_nm": 0.02044813689268481,
+      "coverage": {
+        "panels": 64,
+        "supported_panels": 64,
+        "supported_area_fraction": 1.0,
+        "interior_peak_panels": 56,
+        "final_lookup_outside_panels": 0,
+        "low_confidence_panels": 0
+      },
+      "lift_to_weight": 0.18339158293038768,
+      "force_residual_n": [
+        0.0,
+        4.8382521947165635e-18,
+        2.220446049250313e-16,
+        2.220446049250313e-16,
+        0.0
+      ],
+      "moment_residual_nm": [
+        8.840482870493133e-18,
+        -6.938893903907228e-18,
+        2.8731357570865868e-18
+      ]
+    },
+    {
+      "alpha_deg": 6.0,
+      "cl": 0.2575118842295581,
+      "lift_n": 2.492999339100097,
+      "drag_n": 0.2202600659771409,
+      "pitch_nm": 0.023205108764750786,
+      "coverage": {
+        "panels": 64,
+        "supported_panels": 64,
+        "supported_area_fraction": 1.0,
+        "interior_peak_panels": 56,
+        "final_lookup_outside_panels": 0,
+        "low_confidence_panels": 0
+      },
+      "lift_to_weight": 0.2765626125829526,
+      "force_residual_n": [
+        5.551115123125783e-17,
+        6.071532165918825e-18,
+        -8.881784197001252e-16,
+        -2.6645352591003757e-15,
+        2.7755575615628914e-17
+      ],
+      "moment_residual_nm": [
+        -6.227386228213616e-17,
+        -2.7755575615628914e-17,
+        -3.3610267347050637e-18
+      ]
+    },
+    {
+      "alpha_deg": 8.0,
+      "cl": 0.33664522838605365,
+      "lift_n": 3.2590974757867124,
+      "drag_n": 0.3376247448688868,
+      "pitch_nm": 0.02573514994460418,
+      "coverage": {
+        "panels": 64,
+        "supported_panels": 58,
+        "supported_area_fraction": 0.8831535673876109,
+        "interior_peak_panels": 58,
+        "final_lookup_outside_panels": 0,
+        "low_confidence_panels": 6
+      },
+      "lift_to_weight": 0.3615502412814275,
+      "force_residual_n": [
+        -5.551115123125783e-17,
+        1.3877787807814457e-17,
+        -3.9968028886505635e-15,
+        4.440892098500626e-15,
+        3.885780586188048e-16
+      ],
+      "moment_residual_nm": [
+        1.9217483507305566e-17,
+        3.8163916471489756e-17,
+        1.0842021724855044e-17
+      ]
+    },
+    {
+      "alpha_deg": 10.0,
+      "cl": 0.4230581157367009,
+      "lift_n": 4.0956696273960445,
+      "drag_n": 0.4742921900043993,
+      "pitch_nm": 0.036127266987495354,
+      "coverage": {
+        "panels": 64,
+        "supported_panels": 56,
+        "supported_area_fraction": 0.8355261614248872,
+        "interior_peak_panels": 56,
+        "final_lookup_outside_panels": 4,
+        "low_confidence_panels": 4
+      },
+      "lift_to_weight": 0.45435595375575766,
+      "force_residual_n": [
+        -1.942890293094024e-16,
+        1.3877787807814457e-17,
+        8.881784197001252e-16,
+        -8.881784197001252e-16,
+        -1.6653345369377348e-16
+      ],
+      "moment_residual_nm": [
+        9.50574254726666e-17,
+        -1.3877787807814457e-17,
+        1.1275702593849246e-17
+      ]
+    },
+    {
+      "alpha_deg": 12.0,
+      "cl": 0.4913510480034341,
+      "lift_n": 4.756820608895605,
+      "drag_n": 0.6275567093812966,
+      "pitch_nm": 0.035311926271240704,
+      "coverage": {
+        "panels": 64,
+        "supported_panels": 54,
+        "supported_area_fraction": 0.8036337949386201,
+        "interior_peak_panels": 54,
+        "final_lookup_outside_panels": 6,
+        "low_confidence_panels": 4
+      },
+      "lift_to_weight": 0.5277011969283072,
+      "force_residual_n": [
+        4.996003610813204e-16,
+        -2.7755575615628914e-17,
+        7.105427357601002e-15,
+        -7.105427357601002e-15,
+        -2.220446049250313e-15
+      ],
+      "moment_residual_nm": [
+        4.5428071027142636e-17,
+        2.7755575615628914e-17,
+        -3.122502256758253e-17
+      ]
+    },
+    {
+      "alpha_deg": 14.0,
+      "cl": 0.5696401818114396,
+      "lift_n": 5.514745857378851,
+      "drag_n": 0.7795541498203914,
+      "pitch_nm": 0.041443566987776514,
+      "coverage": {
+        "panels": 64,
+        "supported_panels": 54,
+        "supported_area_fraction": 0.8036337949386201,
+        "interior_peak_panels": 54,
+        "final_lookup_outside_panels": 8,
+        "low_confidence_panels": 2
+      },
+      "lift_to_weight": 0.6117821605994708,
+      "force_residual_n": [
+        5.551115123125783e-16,
+        1.3877787807814457e-17,
+        -3.552713678800501e-15,
+        2.6645352591003757e-15,
+        8.881784197001252e-16
+      ],
+      "moment_residual_nm": [
+        -2.2442984970449942e-17,
+        4.85722573273506e-17,
+        2.42861286636753e-17
+      ]
+    },
+    {
+      "alpha_deg": 16.0,
+      "cl": 0.6473799729525148,
+      "lift_n": 6.267352862357748,
+      "drag_n": 0.9484833254437502,
+      "pitch_nm": 0.04752572094498207,
+      "coverage": {
+        "panels": 64,
+        "supported_panels": 54,
+        "supported_area_fraction": 0.8036337949386201,
+        "interior_peak_panels": 54,
+        "final_lookup_outside_panels": 10,
+        "low_confidence_panels": 0
+      },
+      "lift_to_weight": 0.6952731412350006,
+      "force_residual_n": [
+        0.0,
+        -3.0531133177191805e-16,
+        2.6645352591003757e-15,
+        0.0,
+        -3.3306690738754696e-16
+      ],
+      "moment_residual_nm": [
+        2.3863289816405953e-16,
+        0.0,
+        -3.8163916471489756e-17
+      ]
+    }
+  ]
+}

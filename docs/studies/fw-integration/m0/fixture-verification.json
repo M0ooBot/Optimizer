@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "sources": {
+    "study2": "a78b47fbd62a3b83396267892227eb41eb526409",
+    "replays": "ebb06107a669c36bc08b62bbef50b6932f694f51",
+    "b06": "0cc24c4a122885c07a5ffc4e9c1c4145e2b3c5ae"
+  },
+  "fixture_ids": [
+    "rectangle",
+    "b06",
+    "b19",
+    "known-feasible",
+    "known-infeasible",
+    "numerical-challenge",
+    "unequal-meshes",
+    "asymmetric-controls",
+    "near-limit-cg",
+    "disconnected-cg",
+    "changed-speed",
+    "no-airborne-launch"
+  ],
+  "b19_verified_files": 98,
+  "b19_grid_outcomes": [
+    "unresolved",
+    "unresolved",
+    "unresolved",
+    "unresolved",
+    "unresolved",
+    "unresolved",
+    "unresolved",
+    "unresolved",
+    "unresolved"
+  ],
+  "b06_catalog_json_files": 23,
+  "checks": [
+    "fixture_roster",
+    "input_hashes",
+    "study2_and_parent_manifests",
+    "pinned_b19_unpack",
+    "b06_catalog_identity",
+    "compact_and_aero_parity",
+    "drag_saved_records",
+    "launch_offline_audit",
+    "flow_native_reconstruction",
+    "cg_interval_labels"
+  ],
+  "launch": {
+    "primary_8_ms_full_thrust": {
+      "axial_excess_n": null,
+      "profile_covered": 189,
+      "profile_total": 190,
+      "status": "unresolved"
+    },
+    "lookup_sensitivity_plus_9_deg_8_ms_full_thrust": {
+      "axial_excess_n": 4.187458933577227
+    }
+  },
+  "solver_calls": 0,
+  "lifting_line_calls": 0
+}

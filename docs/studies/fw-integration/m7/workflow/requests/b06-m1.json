@@ -1,0 +1,13 @@
+{
+  "name": "screen_design",
+  "arguments": {
+    "design_folder": "flying-wing-1",
+    "candidate_revision": "b06",
+    "compute": {
+      "mode": "custom",
+      "cpu_limit": 8,
+      "use_accelerators": false
+    },
+    "engine": "fw-successor-m1"
+  }
+}

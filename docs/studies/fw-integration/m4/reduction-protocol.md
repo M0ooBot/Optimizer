@@ -1,0 +1,40 @@
+# M4 initial reduction comparison protocol
+
+Frozen for the first variation, roll, discrete CG and local powered experiments. Apply [the milestone measurement rules](../../../FW_SOLVER_IMPLEMENTATION.md#2-measurement-and-advancement-rules) and retain [the M3 direct procedure](../m3/mission-protocol.md), [expanded fixture and case ledger](../m3/expanded/expanded-results.md#expanded-cold), and [M4 stability replay](stability/README.md). This protocol defines acceptance for the experiment. It does not change the aircraft limits.
+
+## Fixture and scope
+
+Use the frozen B19 expanded request, six declared mass/day contexts, original installation and the original −7° to +8° section table. Retain the distinct +9° sensitivity as a separate untimed control with its own result, only when checking separation. Pin stock AVL 3.52 with 12 chordwise panels and a fresh process for each operating point, the established VSM protocol, and the eligible flow5 selection and pinned headless solver. Record binary and input digests from the validated fixture and the actual release, including source and local patch, dependencies, profile table, mesh, controls, inertia, CG, mass, and atmosphere. Validate the 147 case IDs against the archived ledger before dispatch. Preserve all 147 ledger entries, including the 16 declared gaps, and treat equivalents reused within the same request under the existing binding rules.
+
+Set aside the two power states for cold-low forward, warm-high aft and cold-expected aft cruise, plus the warm-expected grid-4 power-off row. Keep these seven rows out of threshold selection, calibration and shortcut tuning. The comparison uses paired direct and candidate outcomes for every held-out row after implementation and tolerances are frozen. Restore all rows for the complete-run comparison.
+
+| Arm | Scope and finite allowances |
+|---|---|
+| Disabled | Run the full direct roster with all four reduction switches disabled. At most 12 longitudinal AVL states or nine for an individual direct roll setting. Static thrust uses zero AVL states. |
+| Variations | Toggle variation reduction alone. Recompute mass, CG, inertia, atmosphere, profile support and margins for every declared variation. Directly check decision-critical, limiting and incompatible estimates. Aggregate support and whole-day evidence over each full day. Preserve the cold-expected aft W2 case and both warm-high aft W6/W12 cases. |
+| Selective roll | Toggle signed-roll reduction alone. Estimate both signs at all eligible parents. Select the limiting trim at each of the two launch speeds, then command both signs at low, nominal and high pitch. Begin with 12 direct commands under the nine-state allowance per setting. The remaining 36 settings retain their estimates and case rows in the nominal roster, with their direct commands excluded by design. Record their IDs, estimates and direct baseline outcomes. A later tighter common-travel basis requires rechecking any affected decision, with a finite request cap bounded by the 48 original roll settings. Compare the governing direct signed margin against the full 48-command local matrix. W5 stays open. The standalone roll component trial is diagnostic only. The complete nominal request includes all 48 estimates, the 12 selected direct commands (plus any required rechecks), the other mission phases and all eligible diagnostics. Record the full direct-matrix cost separately in the disabled control. |
+| Discrete CG | Toggle CG reduction alone. Estimate each of the nine requested stations. Within the original per-case allowance, directly check endpoints, a distinct proposed station and decision-critical ambiguities. Use the direct grid as referee. Exercise a displaced proposal, interior reversal, all ambiguous and blocked grids. Preserve unsupported gaps and prohibit estimate-only exclusion. |
+| Local powered | Toggle powered prediction alone. Iterate using compatible existing aerodynamic data. Permit one new direct verification and two directly checked corrections at most for each powered case, charging new support points to this same cap. Preserve separate outcomes for first-pass support, correction and exhaustion. Check level force and pitch balance, actual thrust vector and moment, electrical limits, and the distinction between full thrust and steady climb. |
+| Combined | Enable only changes that individually pass the decision and coverage gates. Run all applicable rows, including the nominal selective-roll schedule if its gates passed. Otherwise retain the direct roll matrix. Time against a fresh, identical disabled run. |
+
+Every arm retains the M3 direct allowances for unchanged cases. Bound VSM at 13 sampled angles with 104 native invocations and the configured retry and refinement accounting. Limit flow5 to the two policy-selected cases. Reserve expansions in the launch ledger and reject an inconsistent plan before dispatch. Keep any additional repeats as separate requests and preserve exhaustion and declared gaps with reasons.
+
+## Paired acceptance
+
+Apply the existing M3 reference and condition-specific tolerances, including the separate launch and flow5 checks. These maximum direct-to-candidate absolute differences are additional M4 comparison gates for compatible rows. The electrical tolerance is relative to the direct value.
+
+| Quantity | Maximum difference |
+|---|---:|
+| Lift | 0.10 N |
+| Moment components at the same reference | 0.02 N·m |
+| Angle and control command components | 0.25° |
+| Electrical power | 5% |
+| Steady climb speed and climb margin | 0.10 m/s |
+| W6 Cnβ and Clβ, each | 0.005 rad⁻¹ |
+| W12 Dutch-roll damping ratio | 0.005 |
+
+Report all 147 cases individually. Compare exact applicability, case classifications, directly supported area and strips, missing prerequisites, signed margins and model bands, nominal and worst outcomes, governing cases and binding integrity. Preserve supported baseline states, unresolved physics, guard state and diagnostic outcomes. A missed W6/W12 failure, unsupported pass, lost support or missed decision-critical governing condition disqualifies the shortcut. Review a numerically changed governing identity explicitly with both margins and baseline ranks. Classify decision disagreement independently of numerical agreement. Link each variance to the original case, source and attempt. Report changes shared by both arms against independent CFD separately from approximation error. Use the frozen replay for correctness only.
+
+## Native timing
+
+On the B19 timing host bind both arms to logical CPUs 0–7 and five workers, with identical math-thread limits, memory settings and native tools. Record deviations from this environment rather than mixing results. Include eligible VSM and flow5 and all normal evidence-writing in the routine workload. Measure each switch enabled against the same disabled configuration, then combined against disabled. For each isolated comparison and complete paired claim, run one fresh-server cold request per arm and three warm pairs, alternating order (disabled–enabled, enabled–disabled, disabled–enabled). Keep each request's scratch, numerical state, output and attributable caching isolated from all previous requests and from the other arm. Keep valid reuse within a request. Record startup separately, stop the client clock only after committed reply and cleanup, and measure first observations, counts, native component intervals, critical path and waits, memory, CPU utilization and worker occupancy. Record each sample and warm median/range, environmental pressure, per-component cost and total receipt. Account for evidence and archive handling explicitly, with out-of-band archival packaging timed separately from in-request publication. Record standalone roll trial timings as component diagnostics only. Report the full disabled-matrix cost and the nominal selective schedule's costs separately. Evaluate the [advancement bands](../../../FW_SOLVER_ARCHITECTURE.md#8-measure-performance-from-the-first-working-component) on complete like-for-like results and report absolute target misses independently.
