@@ -16,4 +16,6 @@ The separate cancellation preview closed with wait 0. The disposable run reached
 
 The original overall verifier returned 1 because it treated the geometry bookkeeping event as worker dispatch. The separate review re-read the original evidence, preserved that exit and confirmed the observed geometry-only event. This control verifies cancellation before worker dispatch. The synthetic late-reply fixture separately checks that the client retains a late commit.
 
-No full mission has run under this preflight. UI readback, actual solver support and comparable runtime remain open. Admission still needs the exact attached commands, live resources, original holder and separate dispatch decision. [Operation and admission steps](../operator/native_admission.md) · [Bounded trial scope](../SCOPE.md)
+A WSL restart required a second solver-free loader and three-preview check. On the new boot all four operations closed with original waits of 0. The normalized loader record and the three request and preview response files matched the original bytes. The original cancellation evidence was retained. [Current-boot approval](approval-rebind.json)
+
+The first parent v1 run subsequently reached the solver commit event. The client failed to receive the full reply. See the [attempt record](../../STATUS.md). UI readback, engineering acceptance and comparable runtime remain open. [Operation and admission steps](../operator/native_admission.md) · [Bounded trial scope](../SCOPE.md)
