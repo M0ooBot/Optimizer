@@ -2,6 +2,7 @@
 
 from base64 import b64decode
 from hashlib import sha256
+import json
 from pathlib import Path
 
 import pytest
@@ -12,6 +13,72 @@ from planeopt.fw_results_observation import observation_summary
 from planeopt.fw_successor_routine_store import _flow_files, save_routine_run
 from planeopt.fw_successor_runtime_evidence import put_evidence
 from planeopt.fw_successor_store import EvidenceError
+
+
+@pytest.mark.parametrize("grid_first", [False, True])
+def test_routine_raw_signed_observations_bound_separately_from_trim(tmp_path, grid_first):
+    from planeopt.fw_successor_mission import build_roster, merge_mission_batches
+    from test_fw_successor_derivatives import CASE, FIXTURE, Model, run
+
+    design, scratch, snapshot = (tmp_path / name for name in ("design", "scratch", "snapshot"))
+    design.mkdir()
+    (scratch / "objects").mkdir(parents=True)
+    snapshot.mkdir()
+    mission = json.loads(FIXTURE.read_text(encoding="utf8"))
+    row = next(row for row in build_roster(mission) if row["id"] == CASE)
+    row["condition"]["native_reference_xyz_m"] = [.25, 0., 0.]
+    grid = dict(row, id="grid", phase="grid")
+    roster = [grid, row] if grid_first else [row]
+    evidence, batches = {}, []
+
+    class Capture(Model):
+        def _state(self, condition, *args):
+            state = super()._state(condition, *args)
+            raw = put_evidence(scratch, f"{case_id} state {self.calls}".encode())
+            state["avl"]["source_sha256"] = {"body.txt": raw["sha256"]}
+            attempts[str(self.calls)] = dict(native={"body.txt": raw}, states=[put_evidence(scratch, state)])
+            return state
+
+    for case in roster:
+        # Worker-local state IDs start at 1, including the grid and the cruise baseline.
+        case_id, attempts = case["id"], {}
+        batch = run(mission, Capture(), case_id, roster=roster, routine=True,
+                    prior=batches[0] if batches else None)
+        dense = batch["records"][case_id]
+        descriptor = None if dense["shared_from"] else put_evidence(scratch, dense)
+        evidence[case_id] = dict(case=descriptor, attempts=attempts)
+        batches.append(observation_summary(batch))
+    merged = merge_mission_batches(mission, batches, roster=roster, routine=True)
+    run_id = "fw_routine-signed"
+    saved = save_routine_run(
+        design, dict(run_id=run_id, revision="r1", status="completed", timing={}, cases=[]),
+        snapshot=snapshot, scratch=scratch, check=lambda: None, commit=lambda rename: rename(),
+        runtime=dict(mission=merged, evidence=evidence),
+    )
+
+    def read(number):
+        raw = inspect_saved(design, run_id, "get_raw_solver_output", case_id=CASE, artifact_id=f"{number}:body.txt")
+        return b64decode(raw["data"])
+
+    signs = merged["records"][CASE]["profile_derivatives"]
+    for sample in [signs["baseline"], *signs["signs"].values()]:
+        number = sample["state_id"]
+        assert read(number) == f"{CASE} state {number}".encode()
+
+    index = Path(saved["result"])
+    record = json.loads(index.read_text(encoding="utf8"))
+    book = record["evidence_index"][CASE]["attempts"]
+    plus, minus = (str(signs["signs"][name]["state_id"]) for name in ("r+", "r-"))
+    for key in ("W6", "W12"):
+        assert record["mission_result"]["records"][CASE]["checks"][key]["profile_derivatives_sha256"]
+    index.write_text(json.dumps(record | {"mission_result": record["mission_result"] | {"identity": None}}),
+                     encoding="utf8")
+    with pytest.raises(EvidenceError, match="cruise trim and checks"):
+        read(plus)
+    book[plus] = book[minus]
+    index.write_text(json.dumps(record), encoding="utf8")
+    with pytest.raises(EvidenceError, match="captured AVL state"):
+        read(plus)
 
 
 def test_child_copies_only_the_unchanged_flow5_phase(tmp_path):
