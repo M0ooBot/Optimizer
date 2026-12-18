@@ -326,10 +326,11 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
         if source["execution"] != "dispatched":
             raise ValueError(f"Exact alias has no dispatched source: {key}")
         if verify_alias is not None:
-            paths = evidence.get(trim_id) or (prior or {}).get("evidence", {}).get(trim_id)
-            if paths is None:
+            # Let the verifier reject empty current evidence. Never replace it with an older copy.
+            paths = evidence if trim_id in evidence else (prior or {}).get("evidence", {})
+            if trim_id not in paths:
                 raise ValueError(f"Missing source artifacts for exact alias verification: {trim_id}")
-            verify_alias(source, paths)
+            verify_alias(source, paths[trim_id])
         binding = local_prior["identity_data"]
         evaluator = SimpleNamespace(mission_bindings=binding["solver"])
         reduction = build_reduction(

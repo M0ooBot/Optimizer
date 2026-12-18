@@ -234,6 +234,7 @@ def test_bad_source_does_not_forward(mission):
     checked = []
 
     def reject(source, paths):
+        assert paths == {}
         checked.append(source["id"])
         raise ValueError("Exact alias source evidence differs")
 
