@@ -1,5 +1,9 @@
 # FW1B-TRY-1218-K7 · Independent review of the B06 trial
 
+**The installed engineering review is complete.** [Read the decision and evidence](engineering.md) or [try the saved designs in Plane UI](https://github.com/M0ooBot/Optimizer/blob/c266304e8fab4409b67b0bc1512d83d4adceedf4/docs/studies/fw-integration/m7/recovery/b06-trial/README.md). Keep the 2.5° reference. The trial supports an experimental walkthrough. Legacy remains the default.
+
+## Original pre-dispatch review
+
 **The proposed example fits the public domain. Dispatch still needs A's bounded proposal and a decision on that exact path.** Use the [18 December plan](../../../../../FW_SOLVER_PUBLIC_RECOVERY.md) at `e583be6ca9a36b8c91a86fefb1f18a3b12195457`. Keep [scope](../scope.md), the original split, the failed first-round decision, W9 and the legacy default intact. The earlier five-arm study stays separate. No speed work or blind inputs.
 
 ## What the installed comparison must distinguish
