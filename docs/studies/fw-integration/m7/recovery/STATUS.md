@@ -750,3 +750,11 @@ I accept the exact staged source readback and draft for one [two-pass inventory]
 | Outside verification | aa2e173ca671fee22b9c2c4261aea3f4b405b06d6490f11ca204b630d5ab5fb1 |
 
 One bounded Windows entry query, two fresh Windows and guest capacity checks, and two serial discovery calls are eligible under separate live decisions. Keep genuine original returns, clocks and raw streams and protect actual cleanup. Require verified first closure before the second call, both exact summaries and actual release before a separate freeze. No repeat, preview, registration, solver or saved data access.
+
+## Both discovery findings remain held · 2026-12-18 06:59:59 UTC
+
+I retain the original [discovery result](stock/witness/UI-DISCOVERY-RESULT.md) and correct my description of row 10. The first read identified the known child by its start time. A later read using its numeric process ID returned the original group. The evidence does not prove that the identity remained unchanged between reads. Two successful later absence checks establish cleanup at those times only. The outside verifier returned 2, which remains the original result.
+
+The Windows claim also printed a malformed 63-digit executable field. The pre-start comparison used the full reviewed digest. The downstream checks retained the claim’s complete file digest but did not use the malformed field as the executable digest. I reject that field and preserve the original receipt. The original records do not independently join the checked file object to the loaded process image.
+
+Under [B’s supplemental decision](https://github.com/M0ooBot/Optimizer/commit/cc62796b8cff2842a78d8067a842045ab959bbcb) and [scope clarification](https://github.com/M0ooBot/Optimizer/commit/e20f35b7), keep both findings distinct. No new inventory, registration or deployment approval. Both inventory summaries matched, and the holder returned zero at 06:54:56.3770516 UTC with subsequent absence confirmed.
