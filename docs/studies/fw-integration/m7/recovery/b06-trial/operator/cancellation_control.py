@@ -7,13 +7,10 @@ import sys
 from time import monotonic_ns
 
 
-MODEL_SHA256 = "55ac4b422e816c5f0c37c467cea94e899af10d7b1461428e1eeb8cb7ca5c6cf3"
-
-
-def verify_wheel():
+def verify_wheel(expected):
     from planeopt import fingerprint
 
-    if fingerprint._package_digest().hex() != MODEL_SHA256:
+    if fingerprint._package_digest().hex() != expected:
         raise ValueError("Disposable control requires the reviewed installed trial wheel")
     fingerprint.require_unchanged_package()
 
@@ -22,11 +19,14 @@ def marker(path, event):
     stat = Path("/proc/self/stat").read_text().rsplit(") ", 1)[1].split()
     value = {"event": event, "pid": os.getpid(), "parent_pid": os.getppid(), "start_ticks": int(stat[19]),
              "cgroup": Path("/proc/self/cgroup").read_text().strip(), "observed_ns": monotonic_ns()}
-    with path.open("x", encoding="utf-8") as stream:
+    pending = path.with_suffix(".tmp")
+    with pending.open("x", encoding="utf-8") as stream:
         json.dump(value, stream, sort_keys=True)
         stream.write("\n")
         stream.flush()
         os.fsync(stream.fileno())
+    os.link(pending, path)
+    pending.unlink()
 
 
 def serve(ready, accepted, command):
@@ -56,14 +56,14 @@ def serve(ready, accepted, command):
     mvp_server.main()
 
 
-def use_client(ready, accepted, command):
+def use_client(model, ready, accepted, command):
     from planeopt import fw_trial_client as client
 
     real_server = client.server_command
 
     def staged_server(args):
         argv = real_server(args)
-        return [*argv[:3], str(Path(__file__).resolve()), "server", str(ready), str(accepted), *argv[5:]]
+        return [*argv[:3], str(Path(__file__).resolve()), "server", model, str(ready), str(accepted), *argv[5:]]
 
     if command[0] not in {"preview", "run"}:
         raise ValueError("The disposable control supports only its own preview and run")
@@ -75,16 +75,16 @@ def use_client(ready, accepted, command):
 def main():
     if sys.platform != "linux" or not sys.flags.isolated or not sys.dont_write_bytecode:
         raise ValueError("Run the temporary control with the pinned installed Linux Python using -I -B")
-    mode, ready, accepted, *command = sys.argv[1:]
+    mode, model, ready, accepted, *command = sys.argv[1:]
     ready, accepted = Path(ready), Path(accepted)
     if (not ready.is_absolute() or not accepted.is_absolute() or ready.parent != accepted.parent
             or ready == accepted or ready.exists() or accepted.exists()):
         raise ValueError("Supply two distinct unused marker paths under the same disposable parent")
-    verify_wheel()
+    verify_wheel(model)
     if mode == "server":
         return serve(ready, accepted, command)
     if mode == "client":
-        return use_client(ready, accepted, command)
+        return use_client(model, ready, accepted, command)
     raise ValueError("Expected client or server role")
 
 

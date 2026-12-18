@@ -32,7 +32,7 @@ LIBS=(--flow5-lib "$FLOW5_ROOT/flow5-io-lib/libflow5-io-lib.so.1"
       --flow5-lib "$FLOW5_ROOT/XFoil-lib/libXFoil.so.1")
 FLOW5_WORKER="$FLOW5_ROOT/worker/fw2_flow5_worker"
 ARGV=("$TRIAL_VENV/bin/python" -I -B "$OPERATOR/verify_loader.py"
-      --stock-preflight "$STOCK_PREFLIGHT" --avl "$STOCK_AVL" --flow5 "$FLOW5_WORKER"
+      --stock-preflight "$STOCK_PREFLIGHT" --model-sha256 "$MODEL_SHA256" --avl "$STOCK_AVL" --flow5 "$FLOW5_WORKER"
       "${LIBS[@]}" --output "$LOADER_RECEIPT")
 ```
 
@@ -65,10 +65,10 @@ The real client runs another preview in the same server before dispatch and stop
 
 Use a separate disposable copy of the sealed example and its own empty writable `runs` directory. Stage the reviewed `cancellation_control.py` outside the installed package with two unused marker paths under a private ext4 control parent. The wrapper still runs the installed client and actual MCP service. In that one server process it substitutes a 45-second readiness barrier immediately before `_execute` and blocks external process starts. The test cannot run native work. A separate frozen synthetic fixture covers a late committed reply. This control exercises the real cancellation handoff without asserting in-flight worker or solver drain.
 
-Set `CONTROL` to the disjoint empty control root, `CONTROL_EXAMPLE` to its verified example, and `READY` and `ACCEPTED` to fresh marker files at the same level. Keep the staged wrapper and both marker paths identical across the two isolated calls. Typical phase limits are a separately approved 180-second window and a 4,096 MiB claim. The client uses smaller positive time limits for the disposable control.
+Set `CONTROL` to the disjoint empty control root, `CONTROL_EXAMPLE` to its verified example, and `READY` and `ACCEPTED` to fresh marker files at the same level. Set MODEL_SHA256 to the installed model from the approved build. Keep the staged wrapper, model pin and both marker paths identical across the two isolated calls. Typical phase limits are a separately approved 180-second window and a 4,096 MiB claim. The client uses smaller positive time limits for the disposable control.
 
 ```bash
-control=("$TRIAL_VENV/bin/python" -I -B "$OPERATOR/cancellation_control.py" client "$READY" "$ACCEPTED")
+control=("$TRIAL_VENV/bin/python" -I -B "$OPERATOR/cancellation_control.py" client "$MODEL_SHA256" "$READY" "$ACCEPTED")
 control_options=(--designs-root "$CONTROL_EXAMPLE/designs" --catalog "$CONTROL_EXAMPLE/catalog"
          --design-folder flying-wing-1 --cpu-limit 8 --revision b06 --configuration stock-direct-v2
          --mission "$CONTROL_EXAMPLE/mission/b06.json" --avl "$STOCK_AVL" --flow5 "$FLOW5_WORKER"

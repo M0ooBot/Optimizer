@@ -10,7 +10,6 @@ import sys
 
 PREFLIGHT_SHA256 = "82401fc4775f03441bb7371bf11f862b7d92874b572d3d1d7321083965f4d9d4"
 LOADER_SHA256 = "fcba03dd787cec18b392b59ca1c9bde9e0dcb92af7f7cb93083f10c7a006d89f"
-MODEL_SHA256 = "55ac4b422e816c5f0c37c467cea94e899af10d7b1461428e1eeb8cb7ca5c6cf3"
 
 
 def verify(args):
@@ -25,7 +24,7 @@ def verify(args):
     from planeopt.fw_trial_client import server_environment
 
     fingerprint.require_unchanged_package()
-    if fingerprint._package_digest().hex() != MODEL_SHA256:
+    if fingerprint._package_digest().hex() != args.model_sha256:
         raise ValueError("Installed trial wheel model differs from the reviewed build")
     if [arg.name for arg in args.flow5_lib] != list(stock.LIBRARIES):
         raise ValueError("Pass native paths in the actual worker loader order")
@@ -39,7 +38,7 @@ def verify(args):
     loader_sha256 = sha256(stock.canonical(loader)).hexdigest()
     with args.output.open("xb") as stream:
         stream.write(stock.canonical({
-            "schema": "fw-b06-live-loader-v1", "model_sha256": MODEL_SHA256, "loader_sha256": loader_sha256,
+            "schema": "fw-b06-live-loader-v1", "model_sha256": args.model_sha256, "loader_sha256": loader_sha256,
             "matches_reference": loader_sha256 == LOADER_SHA256, "observed": loader, "native": native,
         }))
     if loader_sha256 != LOADER_SHA256:
@@ -51,6 +50,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("stock-preflight", "avl", "flow5", "output"):
         parser.add_argument(f"--{name}", required=True, type=lambda value: Path(value).absolute())
+    parser.add_argument("--model-sha256", required=True)
     parser.add_argument("--flow5-lib", required=True, action="append", type=lambda value: Path(value).absolute())
     args = parser.parse_args()
     if sys.platform != "linux" or not sys.flags.isolated or not sys.dont_write_bytecode:

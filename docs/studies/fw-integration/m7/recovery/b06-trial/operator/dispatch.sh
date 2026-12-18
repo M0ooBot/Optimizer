@@ -90,6 +90,7 @@ for label, terminal_sha in (("loader", approved["loader"]["terminal_sha256"]), (
     terminal = boot_proof_root / "phases" / label / "operation/terminal.json"
     assert sha(terminal) == terminal_sha and read(terminal)["boot_id"] == boot, "Preflight boot or terminal proof differs"
 build = read(trial.parent / "build.json")
+assert build["source_commit"] == approved["installation"]["package_source"]
 assert build["wheel_sha256"] == approved["installation"]["package_sha256"]
 assert build["model_sha256"] == approved["installation"]["installed_model_sha256"]
 assert sha(trial.parent / "dist" / build["wheel"]) == build["wheel_sha256"]
