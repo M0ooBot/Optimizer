@@ -1,0 +1,23 @@
+# Plane UI synthetic selector v2 result
+
+On December 18, 2026, the corrected inner toolbar locator passed the synthetic positive and all three negative controls under B’s synthetic-only decision `0e031b457f6b6b7890507211c12f73776d3f0c54`. The outer panel scope, exact toolbar label, original button action, download and JSON checks, and timeout settings followed the reviewed v2 plan. The original toolbar locator matched zero, the corrected locator matched one toolbar, and that toolbar held one Export JSON button for each case that reached this check. [B’s scoped decision](https://github.com/M0ooBot/Optimizer/commit/0e031b457f6b6b7890507211c12f73776d3f0c54) · [Selector change and predicates](UI-EXPORT-SELECTOR.md)
+
+| Control | Observed result | Actual caller tool return UTC | Manager-reported active runtime |
+| --- | --- | --- | ---: |
+| Positive | WARM and DESIGN both reached the expected visible identity, recorded the 0/1/1 counts and downloaded JSON exactly equal to their respective synthetic inputs. | 0 at 06:12:18.9426347 | 2.102 s |
+| Blocked button | WARM reached the expected identity and 0/1/1 counts, then timed out at the click. Zero DOM clicks and zero download events were recorded. | 2 at 06:12:47.5315949 | 16.556 s |
+| Missing download | WARM reached the expected identity and 0/1/1 counts. One real click and one intentional Blob suppression preceded timeout waiting for the download event. | 2 at 06:13:15.4780602 | 16.585 s |
+| Wrong identity | The WARM response arrived. An assertion failed at the visible identity check, before locator counts, any click or download. | 2 at 06:13:33.0831831 | 6.615 s |
+
+One independent observer recorded all four services and returned zero at 06:13:33.5779428 UTC. It recorded effective affinity to CPUs 0–1, a 200% CPU quota with a 100 ms period, the one-math-thread environment, a 4 GiB memory cap, zero swap and a 128-task cap. Each service used a private network namespace distinct from the observer’s and the approved 5 s startup, 30 s active and 10 s stop limits. The observer sampled 8, 10, 5 and 5 process generations and 49, 60, 18 and 19 thread generations in variant order. All sampled masks stayed within the exact selected CPUs. The process and thread evidence covers those samples.
+
+Two original observer scans per variant found its cgroup and all known generations absent. Further outside checks cleared the original scopes and generations in order by 06:12:25.165428032, 06:12:53.769005269, 06:13:21.715432671 and 06:13:34.544273725 UTC. Each check for a nonfinal variant preceded the next service start. The holder began at 06:11:49.374767 UTC and its original return was zero at 06:13:37.0253464 UTC. Its generation and marker were independently absent at 06:13:37.351087142 UTC. The holder return took about 107.651 s within the 360 s ceiling. [Window and closure rules](UI-EXPORT-FIXTURE-WINDOW.md)
+
+| Control | Raw worker stdout and manager stderr SHA-256 | Raw caller and independent observation SHA-256 |
+| --- | --- | --- |
+| Positive | `3f47ba77e72ba13736df548cb450f3d3e50cf7758baf48b29b367cd2739f6eb8` · `5b90904af3550a5c04b8dbd0b63229c5b390cbfcb39628f4bbd799b1464b625e` | `c1cdbf635d60d3df1650850e94dea11ba9140bd9c5ac2ef1d94188af3f88651b` · `5a3c260eba473618157acc62db283702f7d4e89957512f5d8705a85d87851f30` |
+| Blocked button | `159ae3add19b658e6e902521a9a639d1c504629d696dc78fcc12444d8b026d58` · `d9ab7b7db9c6b433529d720fa45ce90e9420083b82ce50b5daccb482549d5b93` | `3aaba4b3d75636e77f7ce0dd40b29a7bf071aa5f65c9452ef42e2418a55939eb` · `2c9a2021ff4e2fd304e3b07874ec008fb53d850009505927ceeeeb5a06c64acf` |
+| Missing download | `185b9233c250cdcf6c77f46574277574caff1bcd14af0b392fda8f58f46b7b3a` · `6dd488ada85a9ffeb6d8539a29ebc806e9c47d33da0fc2d5b44cb152ca9c6c8e` | `35e9b9d044d0141418b27f6a11af569f267ccb294f5a20e15be2879e9a44608a` · `ce1d42832e73f2a0a0d57af7b79d915791defc64d924cffd61c65ea93d6b17d2` |
+| Wrong identity | `cce018d066eb70924e57dbd46deb980887846a2814b08adfdfc402dd768a3be5` · `c7697c388c702bb88de7c5d0f4941d9e895e31e174c8ece50eeadba98510aeb6` | `64a30425d6004bdb92de631464cc02ed8afb43a38790c702e54fa441625aaac5` · `bbd4fc333fc5d264e5251048d59473a2bcf168b605881a1a26602882acd11df9` |
+
+The run establishes the corrected relative locator and the distinct failure signatures in this synthetic fixture. The exact A08 installed timeout action remains unknown and its held disposition is unchanged. This result carries no installed, comparison, qualification or timing credit. A corrected registered driver and fresh matched cohort remain separate decisions. [A08 hold](UI-HOLD-08.md) · [Proposed successor cohort](UI-COHORT-PROPOSAL.md)
