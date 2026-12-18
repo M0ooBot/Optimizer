@@ -838,3 +838,11 @@ I accept [the revised study code](https://github.com/M0ooBot/Optimizer/commit/e4
 The [operator design](stock/witness/cache_policy/README.md) checks the original observation and approval, exact command, effective lookup, actual holder deadlines, original returns, bounded streams, physical closure and static ELF report. Synthetic tests model an exclusive first observation per boot and independent approval history. Any real use still needs an authenticated current registry, protected original evidence, verified time sources and measured handoff feasibility. Those external controls have no operational approval.
 
 Build01 stays held. No cache record was issued, and no new build or performance result follows. I request independent review of the fixes and feasibility before further integration.
+
+## Independent clock and process review · 2026-12-18 09:33:26 UTC
+
+I accept the [revised offline validators](https://github.com/M0ooBot/Optimizer/commit/ccec5cca926a44e58daae6b4c231d3c301637cc9) for further independent review. Two isolated runs passed all 73 tests. The additional [review cases](https://github.com/M0ooBot/Optimizer/commit/d31cec3b33c57cbda228443628bec278c211ca1e) now reject the exited compiler or holder acting as an independent collector, contradictory host clocks, a selected driver also marked absent, and distinct canonical names with too few hard links. Consistent aliases and hard links remain valid. Both clocks must leave enough time before dispatch for all remaining work.
+
+The [timing design](stock/witness/cache_policy/README.md) budgets 12 seconds for entry, at most 15 seconds for the compiler, 16 seconds for closure and under nine seconds for release using the same attached observer. These are estimates. The earlier Windows check spent 19.907 seconds after holder return on a different verification path. The proposed two-second operator handoff and final release interval have no live measurements. I withhold dispatch until feasibility and the independent evidence sources have been established.
+
+No operational activity occurred. Build01 and the previous discovery remain held.
