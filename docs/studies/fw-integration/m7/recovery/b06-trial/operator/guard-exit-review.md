@@ -34,4 +34,21 @@ The wrapper holds the first real membership sample of a known live child while t
 
 The rejection workload terminates only its x86-64 Linux thread-group leader with the process-local thread-exit syscall. The same sibling continues as an original thread-group member and the original whole-group pidfd remains unready. Require the sibling witness, the specific guard rejection, cooperative cancellation, genuine final zero wait for the disposable child, and the original nonzero application and attached service wait with independent clear closure. The controls intentionally exercise distinct outcomes. Stop on any unexpected exit, missed branch or incomplete closure and retain the first evidence.
 
-The guard's mock controls cover live-to-zombie refresh, reap before observation, invalid poll, same-number PID or parent replacement, wrong cgroup, pidfd unlink and replacement, continuing second-census membership, unbound zombie and unready original group, original wait and final closure. A live run and observed corrective branch remain prerequisites for a mission.
+The guard's mock controls cover live-to-zombie refresh, reap before observation, invalid poll, same-number PID or parent replacement, wrong cgroup, pidfd unlink and replacement, continuing second-census membership, unbound zombie and unready original group, original wait and final closure. Fourteen synthetic controls passed in Windows and fourteen passed in WSL.
+
+## Observed disposable controls on 18 December 2026
+
+A authorized two solver-free scopes under guard SHA-256 `2c785344759a3a9e98954af4d8faa85034d8191ac6fa7b53e62a2ff62b4e23e7` and control driver SHA-256 `ec41d7603799f551e148968d315d21680a4b502e37eb3db53761ae221f3f7c3e`. Each had a 128 MiB claim and a 75-second phase window. Both used CPUs 0–7, the 12 GiB hard scope cap, one thread per math library and `UMask=0077`. Live holder, boot, available memory, pressure and storage checks passed immediately before each operation. Both used zero swap.
+
+- **Known exit.** The first actual cgroup read included sleeping PID 736 at start tick 14742 under parent 735. The follow-up saw the same leader in `Z`, matching pidfd `Pid=736` and whole-process readiness. The second cgroup read omitted 736 and the guard recorded a `group-pidfd-exited` retirement. The original parent received SIGCHLD and verified child `waitid` and `waitpid` as zero. The attached service waited zero, independent closure cleared and the service ran for 3.397 s, with a systemd-reported peak of 30.6 MiB.
+- **Live sibling.** The first actual cgroup read included sleeping PID 753 at start tick 15103 under parent 752. The same leader then reached `Z` while same-group TID 754 remained live and the original process pidfd was unready. The guard held that generation and requested cooperative cancellation. The original parent subsequently received SIGCHLD and verified child `waitid` and `waitpid` as zero. The controlled application returned 130, the attached service waited one, independent closure cleared and the service ran for 3.441 s, with a systemd-reported peak of 30.9 MiB.
+
+| Retained artifact | Known exit SHA-256 | Live-sibling rejection SHA-256 |
+| --- | --- | --- |
+| Exact zombie and pidfd observation | `aeb81deed23c3c2b815a2dc4688418a72860dd345c2e3c68decff95a1caf32e7` | `f69a608860fc80d73f99ac3ac52964f816c21d734354972b8ee0b4296025d950` |
+| Retirement or rejection branch | `d770c3e43897efd703aeb9a0d938215ce155a5ed84c24e52b5fa869733ce3be2` | `c80df63b3cd1966578bef3b81c6c056e7575253f566d23f9f78a81984fda0ba6` |
+| Original disposable child wait | `33ca225b1d4acd8f432281ca2b99cf6986352f7ea35208c86e6dfc9cfef01c8c` | `b3b0e0995624383ccd7111a391ef876177bbca3150e4abcfd2e113632142a4f0` |
+| Guard terminal | `c249fb138a5b02ac468b32c3a661c710670b59250dc9a0f5834deca71071299f` | `f9c56e4672f197bb10fdcab189f312f3a0c5b84253d9e1f50b8e02d2b90fbce1` |
+| Independent closure | `c171e97e2cd0ad63d72b92932fe15b983d87867e3f3013e87aef17cf216ac9f4` | `89a931f35c6cf70b47bbef094154b6f0141295d64873b3d5b3a736ef9a2d2a18` |
+
+These disposable scopes establish the exact guard branch and its live-sibling rejection. The controlled synchronization produces the target race. The mock faults do not supply native work or wait evidence. The canceled B06 result remains held, including its five missing native finish receipts. A separate live admission governs mission dispatch.
