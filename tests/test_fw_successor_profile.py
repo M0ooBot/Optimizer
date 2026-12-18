@@ -67,26 +67,34 @@ def native_case(monkeypatch):
     aircraft = asb.Airplane(wings=[asb.Wing(name="wing", symmetric=True, xsecs=sections)])
     prepared = SimpleNamespace(full_airplane=aircraft, vsm_airplane=aircraft,
                                vsm_geometry=SimpleNamespace(hinge_fractions=(.75, .55)),
-                               geometry=dict(reference_dimensions=dict(area_m2=.9)),
-                               avl=SimpleNamespace(op_point=SimpleNamespace(velocity=12.)))
+                               geometry=dict(reference_dimensions=dict(area_m2=.9, span_m=2., chord_m=.4)),
+                               avl=SimpleNamespace(op_point=SimpleNamespace(velocity=12., beta=0., p=0., q=0., r=0.)))
     q = .5 * STANDARD_ATMOSPHERE.rho * 12**2
-    raw_totals = dict(Alpha=5., pitch=2., roll=3., CDff=.015, CDvis=0.)
+    raw_totals = dict(Alpha=5., Beta=0., pitch=2., roll=3., CDff=.015, CDvis=0.,
+                      **{"pb/2V": 0., "qc/2V": 0., "rb/2V": 0.})
     raw = [
         (f"wing {side}", 12, [[i, 0., y, 0., .4, .4, 0., 0., cl+.1, cl, .02, 0., 0., 0., 0.]])
         for i, side, y, cl in ((1, "right", .5, .2), (2, "left", -.5, .35))
     ]
     monkeypatch.setattr(profile, "_native_strips", lambda _: raw)
     monkeypatch.setattr(profile, "_totals", lambda _: raw_totals)
+    def body(_):
+        lift = -profile.body_to_stability(raw_totals["Alpha"])[2]
+        return {int(row[0]): [row[0], .1, *row[2:6], 0., 0., *(lift * row[9]), *([0.] * 5)]
+                for _, _, rows in reversed(raw) for row in rows}
+
+    monkeypatch.setattr(profile, "_body_strips", body)
+    cg = [.1, 0., 0.]
     loads = dict(
         condition=dict(speed_ms=12., fins=True, pressure_pa=STANDARD_ATMOSPHERE.pressure_pa,
                        temperature_k=STANDARD_ATMOSPHERE.temperature_k),
-        state=dict(q_pa=q, alpha_deg=5., pitch_deg=2., roll_deg=3.),
-        totals=dict(coefficients=deepcopy(raw_totals), trefftz_induced_drag_n=q * .9 * .015),
+        state=dict(q_pa=q, cg_xyz_m=cg, alpha_deg=5., pitch_deg=2., roll_deg=3.),
+        totals=dict(coefficients=deepcopy(raw_totals), reference_xyz_m=cg, trefftz_induced_drag_n=q * .9 * .015),
         strips=[dict(strip_id=int(row[0]), surface=surface, leading_edge_xyz_m=row[1:4],
                      chord_m=row[4], area_m2=row[5], cl_normal=row[8], cl_local=row[9], cd_local=row[10])
                 for surface, _, rows in raw for row in rows],
     )
-    artifacts = {name: b"unit fixture" for name in ("airplane.avl", "strips.txt", "totals.txt")}
+    artifacts = {name: b"unit fixture" for name in ("airplane.avl", "strips.txt", "totals.txt", "body.txt")}
     return prepared, SimpleNamespace(loads=loads, artifacts=artifacts), raw_totals
 
 
@@ -133,6 +141,10 @@ def test_signed_controls_and_withheld_direct_contour(native_case, monkeypatch):
     assert unsupported["drag_budget"]["profile_drag_n"] is None
     assert not unsupported["drag_budget"]["supports_dependent_power"]
     assert unsupported["strips"][1] == left
+    assert unsupported["force_body_n"] is unsupported["moment_body_about_cg_nm"] is None
+    assert unsupported["known_force_body_n"] == left["force_body_n"]
+    assert unsupported["coverage"]["missing_strip_ids"] == [1]
+    assert unsupported["strips"][0]["reason"] == "withheld deflected section"
 
 
 def test_stale_strp_field_mapping_is_rejected(native_case):
@@ -141,3 +153,78 @@ def test_stale_strp_field_mapping_is_rejected(native_case):
         row.update(cl_normal=row["cl_local"], cl_local=row["cd_local"], cd_local=0.)
     with pytest.raises(ValueError, match="machine-readable AVL strip geometry or coefficient fields"):
         profile.run_profile(prepared, observed)
+
+
+@pytest.mark.parametrize("error", ["missing", "extra", "wrong position", "wrong normalization"])
+def test_fsb_strip_join_and_lift_validation(native_case, monkeypatch, error):
+    prepared, observed, _ = native_case
+    body = profile._body_strips("")
+    if error == "missing":
+        del body[2]
+    elif error == "extra":
+        body[3] = body[2]
+    elif error == "wrong position":
+        body[1][1] += .01
+    else:
+        body[1][10] *= 1.01
+    monkeypatch.setattr(profile, "_body_strips", lambda _: body)
+    with pytest.raises(ValueError, match="FSB|extra native"):
+        profile.run_profile(prepared, observed)
+
+
+@pytest.fixture
+def fixed_cd(native_case, monkeypatch):
+    prepared, observed, totals = native_case
+    op = prepared.avl.op_point
+    monkeypatch.setattr(profile, "_match_sections", lambda demands, **kwargs:
+                        ({item[0]: dict(section_cd=.02, matched_cl=item[-1]) for item in demands}, {}))
+
+    def sample(rate=0., *, alpha=0., cg=(.1, 0., 0.)):
+        rotation = profile.body_to_stability(alpha)
+        op.p, op.q, op.r = rotation.T @ [0., 0., rate * 12.]
+        totals.update(Alpha=alpha, **{"pb/2V": op.p / 12., "rb/2V": op.r / 12.})
+        observed.loads["totals"]["coefficients"] = totals.copy()
+        observed.loads["state"].update(alpha_deg=alpha, cg_xyz_m=list(cg))
+        observed.loads["totals"]["reference_xyz_m"] = list(cg)
+        return profile.run_profile(prepared, observed)
+
+    return sample
+
+
+def test_symmetric_quarter_span_yaw_damping_and_lift_matching(fixed_cd):
+    rest = fixed_cd()
+    q = rest["condition"]["q_pa"]
+    drag = q * .8 * .02
+    assert rest["moment_body_about_cg_nm"] == pytest.approx([0., 0., 0.])
+    assert rest["drag_budget"]["profile_drag_n"] == pytest.approx(drag)
+    assert rest["drag_budget"]["total_drag_n"] == pytest.approx(drag + q * .9 * .015)
+    h = .005
+    plus, minus = fixed_cd(h), fixed_cd(-h)
+    yaw = plus["moment_body_about_cg_nm"][2]
+    assert minus["moment_body_about_cg_nm"][2] == pytest.approx(-yaw)
+    assert yaw / (h * q * .9 * 2.) == pytest.approx(-drag / (q * .9) / 4)
+    for row in plus["strips"]:
+        ratio = 1. - h * row["quarter_chord_xyz_m"][1]
+        assert row["q_pa"] == pytest.approx(q * ratio**2)
+        assert row["matched_cl"] == pytest.approx(row["strp_cl"] / ratio**2)
+        assert row["matched_cl"] * row["area_m2"] * row["q_pa"] == pytest.approx(row["fsb_lift_n"])
+        assert row["query_reynolds"] == round(STANDARD_ATMOSPHERE.reynolds(12. * ratio, .4))
+        assert row["mach"] == pytest.approx(rest["condition"]["mach"] * ratio)
+
+
+def test_rotation_force_direction_and_pitch_sign(fixed_cd):
+    rest = fixed_cd(cg=(.1, 0., -.02))
+    drag = rest["drag_budget"]["profile_drag_n"]
+    assert rest["moment_body_about_cg_nm"][1] == pytest.approx(drag * .02)
+    h = .01
+    offset = fixed_cd(h, cg=(.4, 0., 0.))
+    for row in offset["strips"]:
+        assert row["velocity_body_m_s"][1] == pytest.approx(h * 12. * .3)
+        assert row["force_body_n"][1] < 0.
+    assert offset["drag_budget"]["axial_profile_drag_n"] < offset["drag_budget"]["profile_drag_n"]
+    assert offset["moment_body_about_cg_nm"][2] < fixed_cd(h)["moment_body_about_cg_nm"][2]
+    tilted = fixed_cd(h, alpha=12.)
+    rotation = profile.body_to_stability(12.)
+    assert rotation @ tilted["moment_body_about_cg_nm"] == pytest.approx(fixed_cd(h)["moment_body_about_cg_nm"])
+    with pytest.raises(ValueError, match="local onset speed"):
+        fixed_cd(2.)

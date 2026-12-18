@@ -189,6 +189,8 @@ def validate_reference(method, evidence, mission, identities, loads, *, source_h
         native_ids = [row["strip_id"] for row in native]
         require(all(type(identifier) is int for identifier in native_ids) and len(set(native_ids)) == len(native))
         sources = AVL_REFERENCE_SOURCES if method == "avl" else PROFILE_REFERENCE_SOURCES
+        if method == "profile" and evidence["schema"] == "fw-successor-profile-v2":
+            sources = (*sources, "body.txt")
         observed_hashes = evidence["source_sha256"]
         require(set(observed_hashes) == set(sources)
                 and all(re.fullmatch(r"[a-f0-9]{64}", digest) for digest in observed_hashes.values()))
@@ -199,7 +201,8 @@ def validate_reference(method, evidence, mission, identities, loads, *, source_h
             require(evidence["state"] == loads["state"] and evidence["solver"] == loads["solver"])
             _validate_avl(evidence, loads, native_ids, require)
             return
-        require(status in {"complete", "unsupported"} and evidence["schema"] == "fw-successor-profile-v1")
+        require(status in {"complete", "unsupported"} and evidence["schema"] in
+                {"fw-successor-profile-v1", "fw-successor-profile-v2"})
         require(evidence["policy"] == identities["profile"]["policy"])
         require(_counts_valid(evidence["counts"]) and evidence["counts"]["lifting_line_attempts"] == 0
                 and evidence["counts"]["xfoil_attempts"] == 0)
