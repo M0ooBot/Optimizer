@@ -1,0 +1,38 @@
+{
+  "compare": {
+    "closure_sha256": "ba753822477c089a025d79970e7eead98827186d569fb0dc05e15a3f0d485a2c",
+    "original_wait": 0,
+    "terminal_sha256": "bb9e3bf06512d79338785af6c600c01888978a2c85da3f47d18b555f5431c437",
+    "unit_wait": 0
+  },
+  "inputs": {
+    "baseline": {
+      "result_sha256": "c4bfe27a13d32cd04c2b048c609b8287e44393e77e1a6c2119bf70e2a0634ae4",
+      "run_id": "fw_routine-20da0add3f314b86850fdcdc79140686"
+    },
+    "edited": {
+      "result_sha256": "77f5af01c67027ebe3a5b194f226c954328cb9717988cbe7e55adaf8eebcf643",
+      "run_id": "fw_routine-59b8a7d333dd4d1a96ae6467e84097c9"
+    }
+  },
+  "matched_cases": 138,
+  "raw_sha256": "669e4fa3a3da158b13ae64e393255479ba82c22d9978f61afd8202543771a7fb",
+  "schema": "fw-k7-b06-washout-comparison-scope-public-v1",
+  "unmatched_cases": {
+    "baseline": 21,
+    "edited": 21
+  },
+  "verified_sha256": "9518b61dfc08447c78c6188eeff4ad382e194830eb93c0315ad11f33efb48d8e",
+  "verified_supported_values": {
+    "electrical_power_w": 84,
+    "outer_share": 48,
+    "pitch_trim_deg": 128,
+    "signed_roll_travel_margin_deg": 96
+  },
+  "verify": {
+    "closure_sha256": "e35c6a8d683cddbcd649a43c88153baec47dcd9826c0a3cd7f8f546b61b07104",
+    "original_wait": 0,
+    "terminal_sha256": "62ebf7b52a257352a861ff56226c5603df9680ddfd9079e3b2bd75a67237ba75",
+    "unit_wait": 0
+  }
+}
