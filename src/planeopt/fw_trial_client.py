@@ -18,6 +18,9 @@ THREADS = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
            "NUMEXPR_NUM_THREADS", "NUMBA_NUM_THREADS", "BLIS_NUM_THREADS")
 CLEANUP_S = 180
 PROTOCOL_VERSION = "2025-11-25"
+# Match the stock readers' ceiling for a complete wire frame. FastMCP can
+# include both structured JSON and an escaped, pretty-printed legacy text copy.
+MAX_MCP_FRAME_BYTES = 128 * 1024**2
 
 
 def json_bytes(value):
@@ -115,7 +118,15 @@ async def send(process, method, params, *, request_id=None):
 
 
 async def receive(process, request_id, progress):
-    while raw := await process.stdout.readline():
+    while True:
+        try:
+            raw = await process.stdout.readuntil(b"\n")
+        except asyncio.LimitOverrunError as error:
+            raise ValueError(f"MCP stdio frame exceeds the {MAX_MCP_FRAME_BYTES}-byte limit") from error
+        except asyncio.IncompleteReadError as error:
+            reason = ("MCP server closed stdout during a partial frame" if error.partial
+                      else "MCP server closed stdout before replying")
+            raise EOFError(reason) from error
         frame = json.loads(raw)
         if frame.get("jsonrpc") != "2.0":
             raise ValueError("Expected an MCP JSON-RPC 2.0 frame")
@@ -128,7 +139,6 @@ async def receive(process, request_id, progress):
             if "error" in frame:
                 raise ValueError(f"MCP request failed: {frame['error']}")
             return frame["result"]
-    raise EOFError("MCP server closed stdout before replying")
 
 
 def server_identity(pid):
@@ -214,7 +224,7 @@ async def exchange(command, request, args, output, outcome, expected):
                 async with asyncio.timeout(args.startup_timeout_s):
                     process = await asyncio.create_subprocess_exec(
                         *command, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=log,
-                        cwd=output, env=server_environment(), limit=8 * 1024 * 1024,
+                        cwd=output, env=server_environment(), limit=MAX_MCP_FRAME_BYTES - 1,
                         start_new_session=sys.platform == "linux",
                     )
                     outcome["server_pid"] = process.pid

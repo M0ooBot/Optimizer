@@ -4,8 +4,10 @@ import asyncio
 from hashlib import sha256
 import importlib.util
 import json
+import os
 from pathlib import Path
 import signal
+import stat
 import sys
 from types import SimpleNamespace
 
@@ -22,10 +24,14 @@ spec.loader.exec_module(client)
 
 FAKE_SERVER = """
 import json
+from pathlib import Path
 import sys
 
 def send(**fields):
-    print(json.dumps({"jsonrpc": "2.0", **fields}), flush=True)
+    raw = (json.dumps({"jsonrpc": "2.0", **fields}) + "\\n").encode("utf8")
+    sys.stdout.buffer.write(raw)
+    sys.stdout.buffer.flush()
+    return len(raw)
 
 init = json.loads(input())
 assert init["method"] == "initialize"
@@ -37,8 +43,9 @@ request_id = request["id"]
 token = request["params"]["_meta"]["progressToken"]
 send(method="notifications/progress", params={"progressToken": token, "message": '{"event":"submitted"}'})
 mode = sys.argv[1]
-if mode == "commit":
-    plan = json.loads(sys.argv[2])
+payload = json.loads(Path(sys.argv[2]).read_bytes()) if mode == "file-commit" else sys.argv[2]
+if mode in ("commit", "file-commit"):
+    plan = payload if mode == "file-commit" else json.loads(payload)
     assert request["params"]["arguments"]["preview"] is True
     send(id=request_id, result={"structuredContent": plan["preview"]})
     line = sys.stdin.readline()
@@ -55,15 +62,29 @@ if mode in ("cancel", "late"):
     assert cancel["params"]["requestId"] == request_id
     assert cancel["params"]["reason"] == ("cancelled" if mode == "late" else sys.argv[2])
     print("matched cancellation", file=sys.stderr, flush=True)
-if mode != "cancel":
-    result = json.loads(sys.argv[2])
-    if mode in ("commit", "late"):
-        if mode == "commit":
+if mode == "file-wire":
+    raw = Path(payload).read_bytes()
+    result = json.loads(raw)["result"]["structuredContent"]
+    saved = Path(result["result"])
+    saved.parent.mkdir(parents=True)
+    saved.write_text(json.dumps(result), encoding="utf8")
+    event = {key: result[key] for key in ("run_id", "status", "result")}
+    send(method="notifications/progress", params={"progressToken": token,
+         "message": json.dumps({"event": "committed", **event})})
+    sys.stdout.buffer.write(raw)
+    sys.stdout.buffer.flush()
+elif mode != "cancel":
+    result = payload if mode == "file-commit" else json.loads(payload)
+    if mode in ("commit", "file-commit", "late"):
+        if mode in ("commit", "file-commit"):
             result = result["result"]
         event = {key: result[key] for key in ("run_id", "status", "result")}
         send(method="notifications/progress", params={"progressToken": token,
              "message": json.dumps({"event": "committed", **event})})
-    send(id=request_id, result={"structuredContent": result})
+    size = send(id=request_id, result={"structuredContent": result,
+                                    "content": [{"type": "text", "text": json.dumps(result, indent=2, ensure_ascii=False)}]})
+    if mode == "file-commit":
+        print(size, file=sys.stderr, flush=True)
 assert not sys.stdin.read()
 """
 
@@ -193,3 +214,80 @@ def test_late_verified_commit_is_retained_with_cancelled_attempt(tmp_path, monke
     assert receipt["cancelled_request_id"] == 1
     assert receipt["late_reply"] and receipt["late_result_status"] == "committed"
     assert receipt["saved_result_sha256"] == sha256(saved.read_bytes()).hexdigest()
+
+
+def test_full_size_ordinary_frame_retains_legacy_and_structured_content(tmp_path, monkeypatch):
+    preview_args = arguments(tmp_path, "preview")
+    plan = {"schema": "fw-routine-preview-v1", "engine": client.ENGINE, "revision": "b06",
+            "configuration": {"id": "stock-direct-v2"}, "native_host": "linux", "plan_fingerprint": "plan"}
+    preview_command = protocol_process(monkeypatch, "preview", json.dumps(plan))
+    assert client.run(preview_args) == 0
+    args = arguments(tmp_path, "run", preview_receipt=preview_args.output)
+    saved = tmp_path / "wing" / "runs" / "large" / "result.json"
+    saved.parent.mkdir(parents=True)
+    result = {"engine": client.ENGINE, "configuration": {"id": "stock-direct-v2"}, "revision": "b06",
+              "run_id": "large", "parent_run_id": None, "plan_fingerprint": "plan", "status": "completed",
+              "result": str(saved), "data": ""}
+    observed_bytes = 12_297_903
+    pad = observed_bytes - len(client.json_bytes(result))
+    result["data"] = '"' + "a" * (pad - 2)
+    saved.write_bytes(client.json_bytes(result))
+    assert saved.stat().st_size == observed_bytes
+    payload = tmp_path / "ordinary.json"
+    payload.write_bytes(client.json_bytes({"preview": plan, "result": result, "dispatch": True}))
+    protocol_process(monkeypatch, "file-commit", str(payload))
+    require_preview = client.require_preview
+    monkeypatch.setattr(client, "require_preview", lambda path, request, _: require_preview(path, request, preview_command))
+    assert client.run(args) == 0
+    reply_raw = (args.output / "reply.json").read_bytes()
+    wire_size = int((args.output / "server.log").read_text())
+    assert 16_392_119 < wire_size <= client.MAX_MCP_FRAME_BYTES
+    reply = json.loads(reply_raw)
+    assert reply["structuredContent"] == json.loads(reply["content"][0]["text"]) == result
+    assert (args.output / "response.json").read_bytes() == saved.read_bytes()
+    receipt = read(args.output / "receipt.json")
+    assert receipt["status"] == "committed" and receipt["server_cleanup_ok"]
+    assert receipt["reply_sha256"] == sha256(reply_raw).hexdigest()
+    assert receipt["saved_result_sha256"] == sha256(saved.read_bytes()).hexdigest()
+
+
+@pytest.mark.parametrize("extra", (0, 1))
+def test_exact_boundary_and_one_byte_overflow_after_commit(tmp_path, monkeypatch, extra):
+    limit = 4096
+    monkeypatch.setattr(client, "MAX_MCP_FRAME_BYTES", limit)
+    args = arguments(tmp_path, "recheck", run_id="parent", investigation="direct_case", case=["selected"])
+    saved = tmp_path / "wing" / "runs" / "child" / "result.json"
+    result = {"engine": client.ENGINE, "configuration": {"id": args.configuration}, "revision": "b06",
+              "run_id": "child", "parent_run_id": args.run_id, "status": "completed", "result": str(saved)}
+    reply = {"jsonrpc": "2.0", "id": 1, "result": {"structuredContent": result,
+             "content": [{"type": "text", "text": "a"}]}}
+    reply["result"]["content"][0]["text"] *= 1 + limit + extra - len(client.json_bytes(reply))
+    raw = client.json_bytes(reply)
+    assert len(raw) == limit + extra
+    payload = tmp_path / "raw.txt"
+    payload.write_bytes(raw)
+    protocol_process(monkeypatch, "file-wire", str(payload))
+
+    inherited = os.umask(0o077)
+    try:
+        assert client.run(args) == bool(extra)
+    finally:
+        os.umask(inherited)
+    receipt = read(args.output / "receipt.json")
+    assert receipt["server_cleanup_ok"] and receipt["server_returncode"] == 0
+    events = (args.output / "events.jsonl").read_bytes()
+    assert receipt["events_sha256"] == sha256(events).hexdigest()
+    assert [json.loads(line)["event"]["event"] for line in events.splitlines()] == ["submitted", "committed"]
+    assert receipt["commit_notice"]["run_id"] == result["run_id"]
+    if extra:
+        assert receipt["status"] == "failed"
+        assert receipt["failure"] == {"type": "ValueError", "message": "MCP stdio frame exceeds the 4096-byte limit"}
+        assert read(args.output / "reply.json") == {} and read(args.output / "response.json") is None
+    else:
+        assert receipt["status"] == "committed"
+        assert read(args.output / "reply.json") == reply["result"]
+        assert receipt["saved_result_sha256"] == sha256(saved.read_bytes()).hexdigest()
+    if sys.platform == "linux":
+        assert stat.S_IMODE(saved.stat().st_mode) == 0o600
+        assert stat.S_IMODE(saved.parent.stat().st_mode) == 0o700
+        assert stat.S_IMODE((args.output / "receipt.json").stat().st_mode) == 0o600
