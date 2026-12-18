@@ -319,12 +319,14 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
     def forward_alias(key):
         started = perf_counter()
         producer = aliases[key]
-        local_prior = dict(prior_evidence(), records={producer: records[producer]})
-        source = records[producer]
+        # With a prior grid result the cruise worker owns the signs but shares the trim.
+        trim_id = records[producer]["shared_from"] or producer
+        source = records[trim_id]
+        local_prior = dict(prior_evidence(), records={trim_id: source, producer: records[producer]})
         if source["execution"] != "dispatched":
             raise ValueError(f"Exact alias has no dispatched source: {key}")
         if verify_alias is not None:
-            verify_alias(source, evidence[producer])
+            verify_alias(source, evidence[trim_id])
         binding = local_prior["identity_data"]
         evaluator = SimpleNamespace(mission_bindings=binding["solver"])
         reduction = build_reduction(
@@ -336,13 +338,13 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
                             roster=roster if routine else None, routine=routine,
                             inertia=(lambda condition: condition.get("inertia_kg_m2")) if routine else None)
         row = batch["records"][key]
-        if row["execution"] != "reused" or row["shared_from"] != producer or row["counts"]:
+        if row["execution"] != "reused" or row["shared_from"] != trim_id or row["counts"]:
             raise ValueError(f"Exact alias did not reuse its source: {key}")
         record_case(key, batch, {key: dict(worker=None, case=None, attempts={}, missing_native=[])})
         del pending[key]
         completed = perf_counter()
         trace[key].update(ready_at=started, completed_at=completed, status="settled",
-                          shared_from=producer, interval_source="coordinator publication")
+                          shared_from=trim_id, interval_source="coordinator publication")
         state = row["state"]
         event = dict(event="case", at=completed, started=started, writes_s=0., case_id=key, phase=row["phase"],
                      worker=None, status=state["status"], execution="reused", counts={},

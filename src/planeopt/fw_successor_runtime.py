@@ -162,8 +162,8 @@ class _Ledger:
                 for check in ("W6", "W12"):
                     row["checks"][check]["profile_derivatives_sha256"] = digest
             queued["batches"].append(observation_summary(batch))
-            queued["evidence"][key] = dict(worker=saved["worker"], attempts=attempts,
-                                            case=put_evidence(output, row), missing_native=[])
+            case = None if row["execution"] == "reused" else put_evidence(output, row)
+            queued["evidence"][key] = dict(worker=saved["worker"], attempts=attempts, case=case, missing_native=[])
             queued["trace"][key].update(status="interrupted", stopped_at=perf_counter())
 
 

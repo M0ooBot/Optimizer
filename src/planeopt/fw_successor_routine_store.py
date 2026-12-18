@@ -96,7 +96,8 @@ def _normalize_scratch_evidence(stage, scratch, captured):
     result = {}
     for case_id, mapping in captured.items():
         case = mapping.get("case")
-        if not case:
+        # Cruise may reuse the grid trim but own its signed native attempts.
+        if not case and not mapping.get("attempts"):
             continue
         attempts = {}
         for raw_number, attempt in mapping.get("attempts", {}).items():
@@ -110,7 +111,7 @@ def _normalize_scratch_evidence(stage, scratch, captured):
             attempts[number] = dict(native={name: adopt(item) for name, item in native.items()})
             if states:
                 attempts[number].update(state=states[-1], intermediate_states=states[:-1])
-        result[case_id] = dict(case=adopt(case), attempts=attempts)
+        result[case_id] = dict(case=adopt(case) if case else None, attempts=attempts)
     return result
 
 
@@ -121,11 +122,13 @@ def _inherit_case_objects(stage, parent, parent_route, records, changed):
             continue
         current = records[case_id]
         previous = parent["mission_result"]["records"][case_id]
-        if current.get("execution") == "reused":
+        if current.get("execution") == "reused" and (
+                previous.get("execution") != "reused" or not parent_case.get("attempts")):
             continue
-        if current.get("observation_hashes") != previous.get("observation_hashes"):
+        if (current.get("observation_hashes") != previous.get("observation_hashes")
+                or current.get("profile_derivatives") != previous.get("profile_derivatives")):
             raise EvidenceError(f"Routine child did not retain evidence for changed case {case_id}")
-        digests = [parent_case["case"]]
+        digests = [parent_case["case"]] if parent_case.get("case") else []
         for attempt in parent_case.get("attempts", {}).values():
             digests.extend(attempt["native"].values())
             digests.extend(attempt.get("intermediate_states", []))
