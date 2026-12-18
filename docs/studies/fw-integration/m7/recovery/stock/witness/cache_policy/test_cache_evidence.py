@@ -1,0 +1,269 @@
+"""Synthetic evidence only. No filesystem, process or native acquisition calls."""
+
+import copy
+import hashlib
+import stat
+import struct
+import unittest
+
+from cache_evidence import EvidenceError, GATES, MAGIC, decode_scoped_cache, verify_evidence
+
+
+def image(rows):
+    base = 48 + 24 * len(rows)
+    strings = bytearray()
+    entries = bytearray()
+    for name, target, flags, version, hwcap in rows:
+        first = base + len(strings)
+        strings.extend(name.encode("ascii") + b"\0")
+        second = base + len(strings)
+        strings.extend(target.encode("ascii") + b"\0")
+        entries.extend(struct.pack("<IIIIQ", flags, first, second, version, hwcap))
+    return MAGIC + struct.pack("<II", len(rows), len(strings)) + b"\0" * 20 + entries + strings
+
+
+def file(path, ino, size, sha, canonical=None):
+    links = []
+    if canonical is not None and path != canonical:
+        links.append({"path": path, "target": canonical, "mount_id": 5,
+                      "stamp": [13, ino + 20, stat.S_IFLNK | 0o777, 0, 0, 1, len(canonical), 73, 79]})
+    return {"path": path, "identity": {"canonical": canonical or path, "mount_id": 5,
+                                      "stamp": [13, ino, stat.S_IFREG | 0o644, 0, 0, 1, size, 81, 83],
+                                      "links": links},
+            "sha256": sha}
+
+
+def read(expected):
+    identity = expected["identity"]
+    handle = {name: copy.deepcopy(identity[name]) for name in ("canonical", "mount_id", "stamp")}
+    handle["token"] = "synthetic retained handle"
+    return {"path": expected["path"], "path_before": copy.deepcopy(identity), "path_after": copy.deepcopy(identity),
+            "handle_before": copy.deepcopy(handle), "handle_after": copy.deepcopy(handle),
+            "size": identity["stamp"][6], "sha256": expected["sha256"]}
+
+
+def example():
+    # All paths, device identities, clocks, library names and bytes are invented.
+    alias, library, interpreter = "/sample/lib/alias.so", "/sample/lib/core.so", "/sample/lib/loader.so"
+    soname = "libsample.so"
+    rows = [(soname, alias, 3, 0, 0), (soname, library, 3, 0, 0)]
+    raw = image(rows)
+    mount = {"mount_id": 5, "parent_id": 4, "device": 13, "root": "/", "target": "/",
+             "filesystem": "samplefs", "source": "synthetic"}
+    targets = {alias: file(alias, 88, 51, "1" * 64, library),
+               library: file(library, 88, 51, "1" * 64),
+               interpreter: file(interpreter, 89, 27, "2" * 64)}
+    untraversed = ["/sample/include/one", "/sample/include/two"]
+    search = {
+        "working_directory": "/sample/work",
+        "environment": {"PATH": "/sample/bin", "LC_ALL": "C", "HOME": "/sample", "TMPDIR": "/sample/tmp"},
+        "program_directories": ["/sample/bin"], "include_paths": ["/sample/include"], "library_directories": ["/sample/lib"],
+        "programs": {role: {"path": f"/sample/bin/{role}", "sha256": "3" * 64}
+                     for role in ("driver", "frontend", "link_helper", "assembler", "linker")},
+        "startup_files": {"startup": {"path": "/sample/lib/start.o", "sha256": "4" * 64}},
+        "headers": {"header": {"path": "/sample/include/test.h", "sha256": "5" * 64}},
+        "interpreter": interpreter, "dependencies": {soname: library}, "binary_search_paths": [],
+        "untraversed_aliases": untraversed,
+        "negative_checks": [{"kind": role, "path": f"/sample/negative/{role}", "result": "absent"}
+                            for role in ("preload", "program", "header", "library", "specs", "hwcaps")] +
+                           [{"kind": "alias", "path": item, "result": "not_traversed"} for item in untraversed],
+    }
+    context = {"boot_id": "11111111-2222-4333-8444-555555555555",
+               "namespaces": {"mnt": "mnt:[10]", "pid": "pid:[11]", "user": "user:[12]"},
+               "mounts": [mount], "source_sha256": "6" * 64}
+    cache = file("/sample/cache", 90, len(raw), hashlib.sha256(raw).hexdigest())
+    approved = {**context, "cache": cache, "mappings": {soname: [
+                {"path": target, "flags": flag, "version": ver, "hwcap": cap} for _, target, flag, ver, cap in rows]},
+                "targets": targets, "search": search,
+                "schedule": {"not_before_utc_ns": 1000, "gates": dict(zip(GATES, (1100, 1200, 1300, 1400)))}}
+    events = [
+        {**copy.deepcopy(context), "gate": name, "evidence_sha256": str(index + 1) * 64,
+         "before": {"utc_ns": 1005 + index * 100, "monotonic_before_ns": 501 + index * 100,
+                    "monotonic_after_ns": 503 + index * 100},
+         "after": {"utc_ns": 1015 + index * 100, "monotonic_before_ns": 511 + index * 100,
+                   "monotonic_after_ns": 513 + index * 100},
+         "cache_read": read(cache), "targets": {path: read(value) for path, value in targets.items()},
+         "search": copy.deepcopy(search)}
+        for index, name in enumerate(GATES)
+    ]
+    return approved, events, [raw] * 4
+
+
+class CacheEvidenceTests(unittest.TestCase):
+    def test_unchanged_and_initial_only(self):
+        a, events, raw = example()
+        whole = verify_evidence(a, events, raw)
+        first = verify_evidence(a, events[:1], raw[:1], first_only=True)
+        self.assertEqual(first["phase"], "first")
+        self.assertEqual(whole["phase"], "through_close")
+        self.assertEqual(whole["gates"], list(GATES))
+        self.assertEqual(whole["cache_sha256"], a["cache"]["sha256"])
+        self.assertEqual(whole["cache_stamp"], a["cache"]["identity"]["stamp"])
+        for key in ("scope_sha256", "cache_sha256", "mapping_sha256", "search_sha256"):
+            self.assertEqual(whole[key], first[key])
+
+    def test_new_boot_requires_its_own_exact_sample_expectations(self):
+        a, events, raw = example()
+        prior = copy.deepcopy(a)
+        a["boot_id"] = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
+        a["cache"]["identity"]["stamp"][1] += 1
+        a["cache"]["identity"]["stamp"][7] += 1
+        a["cache"]["identity"]["stamp"][8] += 1
+        for item in events:
+            item["boot_id"] = a["boot_id"]
+            item["cache_read"] = read(a["cache"])
+        self.assertEqual(verify_evidence(a, events, raw)["boot_id"], a["boot_id"])
+        with self.assertRaises(EvidenceError):
+            verify_evidence(prior, events, raw)
+
+    def test_changed_cache_bytes_or_decoded_rules_fail(self):
+        a, events, raw = example()
+        edited = bytearray(raw[2])
+        edited[-2] = ord("x")
+        with self.assertRaises(EvidenceError):
+            verify_evidence(a, events, raw[:2] + [bytes(edited), raw[3]])
+        a["mappings"]["libsample.so"][0]["version"] = 1
+        with self.assertRaises(EvidenceError):
+            verify_evidence(a, events, raw)
+
+    def test_unapproved_mapping_duplicate_or_string_bounds_fail(self):
+        duplicate = ("libsample.so", "/sample/a.so", 3, 0, 0)
+        with self.assertRaises(EvidenceError):
+            decode_scoped_cache(image([duplicate, duplicate]), {"libsample.so"})
+        raw = bytearray(image([duplicate]))
+        struct.pack_into("<I", raw, 56, 4)
+        with self.assertRaises(EvidenceError):
+            decode_scoped_cache(bytes(raw), {"libsample.so"})
+
+    def test_equal_bytes_do_not_excuse_same_boot_replacement(self):
+        a, events, raw = example()
+        replacement = copy.deepcopy(a["cache"])
+        replacement["identity"]["stamp"][1] += 1
+        events[2]["cache_read"] = read(replacement)
+        with self.assertRaises(EvidenceError):
+            verify_evidence(a, events, raw)
+
+    def test_every_before_after_stamp_and_original_handle_matters(self):
+        for name in ("path_before", "path_after", "handle_before", "handle_after"):
+            with self.subTest(name=name):
+                a, events, raw = example()
+                events[0]["cache_read"][name]["stamp"][8] += 1
+                with self.assertRaises(EvidenceError):
+                    verify_evidence(a, events, raw)
+        a, events, raw = example()
+        events[2]["cache_read"]["handle_after"]["token"] = "different descriptor lifetime"
+        with self.assertRaises(EvidenceError):
+            verify_evidence(a, events, raw)
+
+    def test_target_content_alias_and_identity_fail(self):
+        for field in ("sha256", "alias", "mount"):
+            with self.subTest(field=field):
+                a, events, raw = example()
+                sample = events[2]["targets"]["/sample/lib/alias.so"]
+                if field == "sha256":
+                    sample["sha256"] = "b" * 64
+                elif field == "alias":
+                    sample["path_after"]["links"][0]["target"] = "/sample/lib/replacement.so"
+                else:
+                    sample["handle_before"]["mount_id"] += 1
+                with self.assertRaises(EvidenceError):
+                    verify_evidence(a, events, raw)
+
+    def test_chain_and_canonical_targets_cannot_conflict(self):
+        alias_path = "/sample/lib/alias.so"
+        for field in ("chain", "stamp", "digest"):
+            with self.subTest(field=field):
+                a, events, raw = example()
+                target = a["targets"][alias_path]
+                if field == "chain":
+                    target["identity"]["links"][0]["target"] = "unknown.so"
+                elif field == "stamp":
+                    target["identity"]["stamp"][1] += 1
+                else:
+                    target["sha256"] = "b" * 64
+                for event in events:
+                    event["targets"][alias_path] = read(target)
+                with self.assertRaises(EvidenceError):
+                    verify_evidence(a, events, raw)
+    def test_shared_parent_link_has_one_approved_identity(self):
+        a, events, raw = example()
+        alias_path, direct_path = "/sample/lib/alias.so", "/sample/lib/core.so"
+        alias, direct = (a["targets"][key]["identity"] for key in (alias_path, direct_path))
+        prefix = {"path": "/sample/lib", "target": "/sample/system", "mount_id": 5,
+                  "stamp": [13, 200, stat.S_IFLNK | 0o777, 0, 0, 1, 14, 73, 79]}
+        direct["links"] = [copy.deepcopy(prefix)]
+        alias["links"][0].update(path="/sample/system/alias.so", target="core.so")
+        alias["links"].insert(0, copy.deepcopy(prefix))
+        direct["canonical"] = alias["canonical"] = "/sample/system/core.so"
+        for event in events:
+            for key in (alias_path, direct_path):
+                event["targets"][key] = read(a["targets"][key])
+        self.assertEqual(verify_evidence(a, events, raw)["phase"], "through_close")
+        alias["links"][0]["stamp"][7] += 1
+        for event in events:
+            event["targets"][alias_path] = read(a["targets"][alias_path])
+        with self.assertRaises(EvidenceError):
+            verify_evidence(a, events, raw)
+    def test_missing_repeated_and_reordered_checks_fail(self):
+        a, events, raw = example()
+        for track, images in ((events[:-1], raw[:-1]), (events[:2] + [events[1]] + events[3:], raw),
+                              (events[:1] + list(reversed(events[1:])), raw), (events, raw[:-1])):
+            with self.assertRaises(EvidenceError):
+                verify_evidence(a, track, images)
+        events[3]["evidence_sha256"] = events[0]["evidence_sha256"]
+        with self.assertRaises(EvidenceError):
+            verify_evidence(a, events, raw)
+
+    def test_same_bytes_do_not_excuse_mount_or_namespace_change(self):
+        for key in ("boot", "namespace", "mount"):
+            with self.subTest(key=key):
+                a, events, raw = example()
+                if key == "boot":
+                    events[3]["boot_id"] = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
+                elif key == "namespace":
+                    events[3]["namespaces"]["mnt"] = "mnt:[110]"
+                else:
+                    events[3]["mounts"][0]["source"] = "different mount"
+                with self.assertRaises(EvidenceError):
+                    verify_evidence(a, events, raw)
+
+    def test_lookup_guard_or_selected_input_change_fails(self):
+        for key in ("header", "environment", "candidate"):
+            with self.subTest(key=key):
+                a, events, raw = example()
+                if key == "header":
+                    events[1]["search"]["headers"]["header"]["sha256"] = "a" * 64
+                elif key == "environment":
+                    events[1]["search"]["environment"]["LD_PRELOAD"] = "/sample/unknown.so"
+                else:
+                    events[1]["search"]["negative_checks"][0]["result"] = "observed"
+                with self.assertRaises(EvidenceError):
+                    verify_evidence(a, events, raw)
+
+    def test_boolean_stamp_extra_role_or_missing_lookup_evidence_rejected(self):
+        a, events, raw = example()
+        events[1]["cache_read"]["handle_before"]["stamp"][5] = True
+        with self.assertRaises(EvidenceError):
+            verify_evidence(a, events, raw)
+        a, events, raw = example()
+        events[2]["targets"]["/sample/unreviewed"] = events[2]["targets"]["/sample/lib/alias.so"]
+        with self.assertRaises(EvidenceError):
+            verify_evidence(a, events, raw)
+        a, events, raw = example()
+        del a["search"]["programs"]["frontend"]
+        with self.assertRaises(EvidenceError):
+            verify_evidence(a, events, raw)
+
+    def test_expired_in_utc_or_monotonic_fails(self):
+        a, events, raw = example()
+        events[-1]["after"]["utc_ns"] = a["schedule"]["gates"]["closure"]
+        with self.assertRaises(EvidenceError):
+            verify_evidence(a, events, raw)
+        a, events, raw = example()
+        events[-1]["after"]["monotonic_after_ns"] = 1002
+        with self.assertRaises(EvidenceError):
+            verify_evidence(a, events, raw)
+
+
+if __name__ == "__main__":
+    unittest.main()
