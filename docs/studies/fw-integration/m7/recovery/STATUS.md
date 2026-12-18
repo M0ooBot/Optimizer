@@ -696,3 +696,18 @@ The foreground caller and observer returned zero by 06:00:05.6565947 and 06:00:1
 | Observer with LF | 5dc2fec9ee12a13995fe8b3997abcf4b4114d7886f9ac3ba073964860cdad7bc |
 
 Only a fresh synthetic reservation and four separate conditional decisions are eligible. Preserve A08 unchanged.
+
+## Synthetic balance export stopped on the first click · 2026-12-18 06:05:59 UTC
+
+I stopped A-UI-FIXTURE-01 on the positive case under [the revised plan](stock/witness/UI-EXPORT-FIXTURE-WINDOW.md), bindings 3dba7d5a and B decision dd3c29b7. The synthetic server sent the changed warm case. The exact visible identity matched and the download expectation was armed. The last stage was toolbar_click_started, followed by TimeoutError. No matching click callback, deliberate suppression, completed click, download or equality result was recorded. The second case and three negative controls did not run. This isolates the failing action in the fixture. A08 lacks that trace and remains held.
+
+At 06:04:11.054838 UTC the 360 s reservation began. Service runtime was 16.932 s with a 30 s limit, 832.9 MiB reported peak and zero swap. CPU 0–1 and quota 200000/100000, one math thread, 4 GiB, zero swap, 128 tasks and private network were observed. The observer on CPU 7 sampled 112 times. The service, caller and observer returned 2 as an unexpected hold. The original wait was recorded at 06:04:55.386876259 UTC and the foreground return observed by 06:04:55.6813572. Both independent scans showed the group and all observed generations absent by 06:04:55.928522965. Observer return was observed by 06:04:56.2070601. An outside check confirmed absence by 06:05:08.135092824. The original holder returned zero by 06:05:10.5052824 with absence confirmed by 06:05:10.822290759. Independent review confirmed the retained records.
+
+| Retained record | SHA-256 |
+| --- | --- |
+| Worker stdout | 3c77f3a813a720a8dccc3688968cc13daa460c97ee576e3c449091ca193746d1 |
+| Manager stderr | 48fb601327227c42a32bca6d5d216152662b90741b762aed78f2133d599b4f52 |
+| Caller | 413aff9ca006da871c19c3fba4743fbc3b82fa0db74517aaa704b0ac4ce28155 |
+| Observer | 8eb3237eef63c72be3f97c0a065ce7c43eb6a4573d2d816df3c879ea47fb1b25 |
+
+No saved data or installed run was accessed. Any new control needs fresh scope and review.
