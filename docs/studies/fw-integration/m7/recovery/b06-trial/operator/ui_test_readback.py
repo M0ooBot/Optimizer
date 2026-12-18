@@ -124,3 +124,24 @@ class RuntimeCopy(TestCase):
             payload.write_bytes(b"def")
             with self.assertRaisesRegex(ValueError, "wheel member changed"):
                 ui_prepare.verify_distribution(readback, site, "example.dist-info", digest, roots)
+
+    def test_relocated_header_requires_the_original_record_bytes(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            site = root / "site"
+            metadata = "greenlet-3.5.6.dist-info"
+            (site / metadata).mkdir(parents=True)
+            (site / "greenlet").mkdir()
+            header = root / "greenlet.h"
+            header.write_bytes(b"header")
+            pin = urlsafe_b64encode(sha256(b"header").digest()).decode().rstrip("=")
+            record = site / metadata / "RECORD"
+            record.write_text(f"{ui_prepare.GREENLET_HEADER_NAME},sha256={pin},6\n{metadata}/RECORD,,\n")
+            inputs = (readback, site, metadata, readback.digest(record), ("greenlet", metadata))
+            with self.assertRaisesRegex(ValueError, "Unexpected.*wheel member"):
+                ui_prepare.verify_distribution(*inputs)
+            relocated = {ui_prepare.GREENLET_HEADER_NAME: header}
+            ui_prepare.verify_distribution(*inputs, relocated=relocated)
+            header.write_bytes(b"edited")
+            with self.assertRaisesRegex(ValueError, "wheel member changed"):
+                ui_prepare.verify_distribution(*inputs, relocated=relocated)

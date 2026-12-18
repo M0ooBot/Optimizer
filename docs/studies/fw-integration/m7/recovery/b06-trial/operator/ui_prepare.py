@@ -16,11 +16,13 @@ import sys
 OLD_RUNTIME_SHA = "f3af5f0be99c25fa0f98e1714f8660b314ebdf8d1f377d43480066cf1ad19d06"
 PYTHON_SHA = "f7c6210eb40fadcd3c2889dddd24a15fc2c9f926aec5a03bf9da66e12d581526"
 BROWSER_SHA = "ee7f52a6d49f1b01cd3d67d32dc93effc737d5cf8bd3036b3144a7720891e9a9"
+GREENLET_HEADER_NAME = "greenlet-3.5.6.data/headers/greenlet.h"
+GREENLET_HEADER_SHA = "b33e69611490a9e7603add80320c4b65d4e33bea9caff24cbe0884251f48009f"
 ADDONS = {
     "playwright-1.66.0.dist-info": ("c362bd986957546bda50fc1b40fbc642ab8ed4f6764e351c22526319f1c02627",
                                   ("playwright", "playwright-1.66.0.dist-info")),
     "greenlet-3.5.6.dist-info": ("5971269a77a3a3465d9f9e23a9a20841ce2a9d771658e5d57f65be2f0953a016",
-                                ("greenlet", "greenlet-3.5.6.dist-info", "greenlet-3.5.6.data")),
+                                ("greenlet", "greenlet-3.5.6.dist-info")),
 }
 
 
@@ -57,7 +59,8 @@ def copy_exact(module, source, target, *, sealed=None):
     return before
 
 
-def verify_distribution(module, site, metadata, record_hash, roots):
+def verify_distribution(module, site, metadata, record_hash, roots, *, relocated=None):
+    relocated = relocated or {}
     record_name = f"{metadata}/RECORD"
     record = site / record_name
     module.require(module.digest(record) == record_hash, f"Historical {metadata} RECORD changed")
@@ -65,20 +68,21 @@ def verify_distribution(module, site, metadata, record_hash, roots):
     with record.open(encoding="utf-8", newline="") as stream:
         for name, fingerprint, length in csv.reader(stream):
             relative = Path(name)
-            module.require(len(relative.parts) >= 2 and relative.parts[0] in roots
+            module.require(len(relative.parts) >= 2 and (relative.parts[0] in roots or name in relocated)
                            and ".." not in relative.parts and relative.as_posix() == name and name not in seen,
                            f"Unexpected {metadata} wheel member")
             seen.add(name)
             if name == record_name:
                 module.require(not fingerprint and not length, "RECORD self-entry is invalid")
                 continue
-            path = site / name
+            path = relocated.get(name, site / name)
             digest64 = base64.urlsafe_b64encode(bytes.fromhex(module.digest(path))).decode().rstrip("=")
             module.require(fingerprint == f"sha256={digest64}" and path.stat().st_size == int(length),
                            f"Historical wheel member changed at {name}")
     observed = {f"{name}/{path}" for name in roots for path, value in trees(module, site / name).items()
                 if value is not None}
-    module.require(observed == seen, f"Unexpected {metadata} distribution payload")
+    module.require(observed.isdisjoint(relocated) and observed | relocated.keys() == seen,
+                   f"Unexpected {metadata} distribution payload")
 
 
 _PROBE = """
@@ -122,14 +126,17 @@ def prepare(args):
     module.require(Path(old["playwright_origin"]).parent.parent == old_site,
                    "Historical UI packages have different roots")
     driver.private_output(args.output, [args.service_build, args.historical_runtime.parent, old_site, chromium.parent,
-                                       args.driver.parent, args.ui, args.build, args.members])
+                                       args.driver.parent, args.ui, args.build, args.members, args.greenlet_header])
     module.require(args.output.parent.stat().st_dev == service_site.stat().st_dev,
                    "Prepare the UI runtime on the same private ext4 filesystem as the trial service")
     module.require(driver.digest(driver.encode(trees(module, chromium.parent, bytecode=True))) == BROWSER_SHA,
                    "Admitted Chromium browser tree differs")
     module.require(module.digest(chromium) == old["chromium_sha256"], "Admitted Chromium executable differs")
+    module.require(module.digest(args.greenlet_header) == GREENLET_HEADER_SHA,
+                   "The retained wheel RECORD's Greenlet header differs")
     for metadata, (record_hash, roots) in ADDONS.items():
-        verify_distribution(module, old_site, metadata, record_hash, roots)
+        relocated = {GREENLET_HEADER_NAME: args.greenlet_header} if metadata.startswith("greenlet-") else None
+        verify_distribution(module, old_site, metadata, record_hash, roots, relocated=relocated)
     for name in ("cfd", "playwright"):
         module.require(driver.package_hash(old_site / name) == old[f"{name}_package_sha256"],
                        f"Admitted {name} package bytes differ")
@@ -145,6 +152,10 @@ def prepare(args):
     service_tree = copy_exact(module, service_site, site)
     for name in ("cfd", *(part for _, roots in ADDONS.values() for part in roots)):
         copy_exact(module, old_site / name, site / name)
+    header = site / GREENLET_HEADER_NAME
+    header.parent.mkdir(parents=True)
+    shutil.copyfile(args.greenlet_header, header)
+    module.require(module.digest(header) == GREENLET_HEADER_SHA, "The copied Greenlet header differs")
     copy_exact(module, args.ui / "plane_ui", site / "plane_ui")
     driver.deployed_members(site, members)
 
@@ -170,6 +181,7 @@ def prepare(args):
         service_source_commit=build["source_commit"], wheel_sha256=build["wheel_sha256"],
         model_sha256=build["model_sha256"], runtime_sha256=module.digest(args.output / "ui-runtime.json"),
         plane_ui_revision=driver.UI_REV, plane_ui_members_sha256=module.MEMBERS_SHA256,
+        greenlet_header_sha256=GREENLET_HEADER_SHA,
         browser_inventory_sha256=BROWSER_SHA, venv_configuration_sha256=module.digest(cfg),
         service_site_payload_sha256=driver.digest(driver.encode(service_tree)),
         ui_site_payload_sha256=driver.digest(driver.encode(trees(module, site))),
@@ -180,7 +192,7 @@ def prepare(args):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    for name in ("driver", "historical-runtime", "service-build", "ui", "build", "members", "output"):
+    for name in ("driver", "historical-runtime", "service-build", "ui", "build", "members", "greenlet-header", "output"):
         parser.add_argument(f"--{name}", type=lambda path: Path(path).absolute(), required=True)
     parser.add_argument("--service-build-sha256", required=True)
     try:

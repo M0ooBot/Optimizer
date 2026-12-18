@@ -6,14 +6,14 @@ Use the same installed Optimizer wheel under the admitted UI Python, with the se
 
 ## Prepare the separate UI interpreter
 
-After the clean service wheel build is approved, use a separate guarded phase to prepare the reader runtime from that installation. Set `SERVICE_BUILD` to the guarded build's output and `SERVICE_BUILD_SHA256` to its retained `build.json` hash. `HISTORICAL_RUNTIME` is the previously admitted stock UI runtime document, identified by SHA-256 `f3af5f0be99c25fa0f98e1714f8660b314ebdf8d1f377d43480066cf1ad19d06`. The helper uses its plain CFD package, Playwright 1.66.0 and greenlet 3.5.6 RECORDs, and sealed Chromium revision 1259. `NEW_UI_RUNTIME` is a fresh directory under a disjoint owned `0700` ext4 parent. Budget space and inodes for a separate site-packages copy and its verification. [Historical reader admission](../../stock/READER-ADMISSION.md)
+After the clean service wheel build is approved, use a separate guarded phase to prepare the reader runtime from that installation. Set `SERVICE_BUILD` to the guarded build's output and `SERVICE_BUILD_SHA256` to its retained `build.json` hash. `HISTORICAL_RUNTIME` is the previously admitted stock UI runtime document, identified by SHA-256 `f3af5f0be99c25fa0f98e1714f8660b314ebdf8d1f377d43480066cf1ad19d06`. The helper uses its plain CFD package, Playwright 1.66.0 and greenlet 3.5.6 RECORDs, and sealed Chromium revision 1259. Set `GREENLET_HEADER` to the verified relocated `greenlet.h`, whose 4,755 bytes the wheel RECORD binds as `greenlet-3.5.6.data/headers/greenlet.h` with SHA-256 `b33e69611490a9e7603add80320c4b65d4e33bea9caff24cbe0884251f48009f`. `NEW_UI_RUNTIME` is a fresh directory under a disjoint owned `0700` ext4 parent. Budget space and inodes for a separate site-packages copy and its verification. [Historical reader admission](../../stock/READER-ADMISSION.md)
 
 ```bash
 ARGV=(/usr/bin/python3 -I -B "$TOOLS/ui_prepare.py"
       --driver "$TOOLS/stock_ui_readback.py" --historical-runtime "$HISTORICAL_RUNTIME"
       --service-build "$SERVICE_BUILD" --service-build-sha256 "$SERVICE_BUILD_SHA256"
       --ui "$UI_ROOT" --build "$UI_PAYLOADS/plane-ui-raw.zip"
-      --members "$UI_PAYLOADS/ui-raw-members.json"
+      --members "$UI_PAYLOADS/ui-raw-members.json" --greenlet-header "$GREENLET_HEADER"
       --output "$NEW_UI_RUNTIME")
 ```
 
