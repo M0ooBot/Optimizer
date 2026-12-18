@@ -40,6 +40,7 @@ class DirectAVLSession:
         self.native_s = 0.
         self._files = {}
         self._trace = None
+        self.attempt_sink = None
 
     def close(self):
         child, self.process = self.process, None
@@ -59,7 +60,7 @@ class DirectAVLSession:
             self.directory.cleanup()
             self.directory = None
 
-    def _start(self, reference):
+    def _prepare(self, reference):
         _budget(self.cutoff)
         if sha256(Path(self.executable).read_bytes()).hexdigest() != self.digest:
             raise ValueError("AVL executable changed after binding")
@@ -73,9 +74,6 @@ class DirectAVLSession:
                         encoding="utf-8")
         self._files = {p.name: p.read_bytes() for p in self.path.iterdir() if p.is_file()}
         self.log = (self.path / "session.stdout").open("wb")
-        self.process = subprocess.Popen([self.executable, mesh.name], cwd=self.path, stdin=subprocess.PIPE,
-                                        stdout=self.log, stderr=subprocess.STDOUT)
-        self.process_starts += 1
         self._log_offset = 0
         self.reference = tuple(reference)
 
@@ -90,7 +88,7 @@ class DirectAVLSession:
         try:
             analysis = prepared.avl
             if fresh:
-                self._start(analysis.xyz_ref)
+                self._prepare(analysis.xyz_ref)
             deck = [*_SESSION_PREFIX] if fresh else ["oper"]
             settings = analysis._default_keystroke_file_contents()
             if settings[:len(_SESSION_PREFIX)] != _SESSION_PREFIX:
@@ -116,6 +114,15 @@ class DirectAVLSession:
             deck.extend(["x", "ft totals.txt", "fsb body.txt", "st stability.txt", "mrf", "fs strips.txt",
                          "cpom", "s", "done.run", "", ""])
             raw_deck = "\n".join(deck).encode("ascii")
+            if self.attempt_sink is not None:
+                # A failed or interrupted AVL process may never produce a full artifact set.
+                self.attempt_sink(self.operating_points + 1, {"commands.txt": raw_deck,
+                                                             "airplane.avl": self._files["airplane.avl"]})
+            _budget(self.cutoff)
+            if fresh:
+                self.process = subprocess.Popen([self.executable, "airplane.avl"], cwd=self.path,
+                                                stdin=subprocess.PIPE, stdout=self.log, stderr=subprocess.STDOUT)
+                self.process_starts += 1
             self.operating_points += 1
             if (trace := ATTEMPT_TRACE.get()) is not None:
                 pid = self.process.pid

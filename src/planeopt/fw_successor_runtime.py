@@ -9,7 +9,7 @@ from pathlib import Path
 from time import perf_counter
 from types import SimpleNamespace
 
-from .fw_successor_runtime_evidence import WorkerEvents, encoded, put_evidence
+from .fw_successor_runtime_evidence import WorkerEvents, encoded, put_evidence, read_evidence
 
 
 STOCK_CONFIGURATION = "stock-direct-v1"
@@ -97,6 +97,8 @@ class _Ledger:
         self.journal = journal
         self.forward = emit
         self.events = []
+        self.checkpoints = {}
+        self.pending = {}
 
     def emit(self, event, **data):
         self.events.append(dict(event=event, **data))
@@ -106,7 +108,12 @@ class _Ledger:
     def drain(self):
         for raw in self.journal.drain():
             event = raw.pop("event")
-            if event in ("avl_start", "avl_reaped"):
+            if event == "derivative_checkpoint":
+                self.checkpoints[raw["case_id"]] = raw["saved"]
+                self.pending.pop(raw["case_id"], None)
+            elif event in ("avl_start", "avl_reaped"):
+                if native := raw.pop("pending_native", None):
+                    self.pending[raw["case_id"]] = (raw["operating_point"], native)
                 raw["attempt_id"] = f"avl:{raw['pid']}:{raw['start_ticks']}"
                 raw["work_id"] = raw["case_id"]
                 if event == "avl_reaped":
@@ -125,6 +132,39 @@ class _Ledger:
             evidence = {key: start[key] for key in ("attempt_id", "case_id", "work_id", "method", "pid")}
             self.emit("native_finished", at=perf_counter(), status="cancelled", point_returned=False,
                       cleanup="process group reaped by request supervisor", **evidence)
+
+    def recover_cruise(self, output, queued):
+        """Recover completed sign pairs if the supervisor killed a worker before its batch returned."""
+        from .fw_results_observation import observation_summary
+        from .fw_successor_mission import fingerprint
+
+        for key, descriptor in self.checkpoints.items():
+            if key in queued["evidence"]:
+                continue
+            saved = json.loads(read_evidence(output, descriptor))
+            batch = saved["batch"]
+            row = batch["records"][key]
+            row["state"] = json.loads(read_evidence(output, row["state"]))
+            attempts = saved["attempts"]
+            if key in self.pending:
+                number, native = self.pending[key]
+                attempts[str(number)] = dict(native=native)
+                evidence = row["profile_derivatives"]
+                sign = saved["pending_sign"]
+                baseline = sign == "baseline"
+                sample = evidence["baseline"] if baseline else evidence["signs"][sign]
+                sample.update(native_calls=1, reason="Interrupted during native case")
+                field = "profile_baseline_points" if baseline else "profile_signed_points"
+                evidence["counts"][field] += 1
+                for name in (field, "direct_evaluations", "native_invocations", "operating_points", "process_starts"):
+                    row["counts"][name] += 1
+                digest = fingerprint(evidence)
+                for check in ("W6", "W12"):
+                    row["checks"][check]["profile_derivatives_sha256"] = digest
+            queued["batches"].append(observation_summary(batch))
+            queued["evidence"][key] = dict(worker=saved["worker"], attempts=attempts,
+                                            case=put_evidence(output, row), missing_native=[])
+            queued["trace"][key].update(status="interrupted", stopped_at=perf_counter())
 
 
 def _selection(roster, selected, prior):
@@ -156,7 +196,9 @@ def _selection(roster, selected, prior):
     invalidated = {row["id"] for row in roster if row["id"] in previous and row["id"] not in chosen
                    and row["phase"] == "roll" and previous[row["id"]]["execution"] in ("dispatched", "estimate-only")
                    and (changes_common or row["parent"] in chosen)}
-    invalidated.update(key for key, record in previous.items() if key not in chosen and record["shared_from"] in chosen)
+    invalidated.update(key for key, record in previous.items() if key not in chosen and (
+        record["shared_from"] in chosen or (record.get("profile_derivatives") or {}).get("producer") in chosen
+    ))
     retained = {key: record for key, record in previous.items() if key not in chosen | invalidated}
     return chosen, invalidated, dict(prior["mission"], records=retained)
 
@@ -178,7 +220,11 @@ def _restore_unchanged(mission, roster, base, chosen_batches, previous, candidat
     for key in sorted(candidates):
         row = previous[key]
         producer = records.get(row["shared_from"])
-        if producer and producer["execution"] == "dispatched" and row["observation_hashes"] == producer["observation_hashes"]:
+        derivatives = row.get("profile_derivatives")
+        if (producer and producer["execution"] == "dispatched"
+                and row["observation_hashes"] == producer["observation_hashes"]
+                and (derivatives is None or derivatives["producer"] == key
+                     or derivatives == records.get(derivatives["producer"], {}).get("profile_derivatives"))):
             restored[key] = records[key] = row
             pending.remove(key)
     travel = _travel(mission)
@@ -339,6 +385,7 @@ def run_routine(mission, roster, *, opening, design, catalog_dir, avl_command, f
     ledger.drain()
     if queued["stopped"]:
         ledger.account_group_cleanup()
+        ledger.recover_cruise(output, queued)
     invalidation_reasons = {}
     if base is not None:
         restored, invalidated, invalidation_reasons = _restore_unchanged(
@@ -395,6 +442,13 @@ def _count_work(events, merged, evidence, allowances, *, partial):
             direct = operating
             derivatives = row.get("profile_derivatives") or {}
             charged = derivatives.get("counts", {}) if derivatives.get("producer") == key else {}
+            if charged:
+                baseline = derivatives["baseline"]["native_calls"]
+                signs = [sample["native_calls"] for sample in derivatives["signs"].values()]
+                if (any(type(n) is not int or n not in (0, 1) for n in [baseline, *signs])
+                        or charged.get("profile_baseline_points") != baseline
+                        or charged.get("profile_signed_points") != sum(signs)):
+                    raise ValueError(f"Profile derivative charges differ from saved observations for {key}")
             for name in ("profile_baseline_points", "profile_signed_points"):
                 calls = row["counts"].get(name, 0)
                 if (type(calls) is not int or not 0 <= calls <= limits[name]

@@ -29,6 +29,12 @@ def declared_requirement(mission, check):
     return mission["requirement_ids"].get(_CRITERIA.get(check, check))
 
 
+def derivative_gap(row):
+    if missing := (row.get("profile_derivatives") or {}).get("missing"):
+        return "Incomplete cruise profile derivatives: " + ", ".join(missing)
+    return None
+
+
 def _case_result(planned, observed, diagnostics, omissions, partial):
     case_id = planned["case_id"]
     if case_id == "geometry":
@@ -52,6 +58,8 @@ def _case_result(planned, observed, diagnostics, omissions, partial):
         return "excluded", observed.get("dispatch_gap")
     if state.get("status") != "supported":
         return "unresolved", state.get("gap") or observed.get("dispatch_gap")
+    if gap := derivative_gap(observed):
+        return "unresolved", gap
     checks = observed.get("checks", {})
     if any(row.get("assessment") == "marginal" for row in checks.values()):
         return "marginal", None

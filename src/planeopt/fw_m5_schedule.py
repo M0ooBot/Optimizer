@@ -291,7 +291,7 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
             row = records[key]
             if row["execution"] == "reused":
                 emit(event="native_reused", at=perf_counter(), case_id=key, work_id=row["shared_from"],
-                     source_id=row["shared_from"])
+                     source_id=row["shared_from"], source_operating_point=row["state"].get("state_id"))
             final_estimate = None
             if experimental_roll is not None and row["phase"] == "roll":
                 if row["execution"] == "estimate-only":
@@ -299,9 +299,12 @@ def run_ready_queue(mission, *, submit_case, submit_sweep, submit_flow, workers,
                 else:
                     experimental_roll.retract(key, reason="Direct roll evidence superseded a provisional estimate",
                                               at=perf_counter(), emit=emit, finalize=True)
+            from .fw_successor_routine_report import derivative_gap
+
+            gap = derivative_gap(row)
             emit(event="case_accounted", at=perf_counter(), case_id=key, phase=row["phase"],
                  status=row["state"]["status"], execution=row["execution"], counts=row["counts"],
-                 reason=row["state"].get("gap"),
+                 reason=row["state"].get("gap") or gap, **({"support": "unresolved"} if gap else {}),
                  **({"estimate_observation_id": final_estimate} if final_estimate is not None else {}),
                  **({"observation_sha256": row["observation_hashes"]["full"]}
                     if experimental_roll is not None and row["phase"] == "launch" else {}))
