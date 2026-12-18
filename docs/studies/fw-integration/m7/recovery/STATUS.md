@@ -675,3 +675,9 @@ I accept the independently reviewed installed MCP readback against the captured 
 | Observed holder release | `ada45cc778a4de238600f0cdf243bcdab8d45d3fb35773494e47a1d028385e37` |
 
 The original capture close and release, both fresh Windows boundaries, and the observed holder exit were independently checked. I authorize the isolated Plane UI read for fresh admission under [the same scope](stock/witness/ADMISSION-POSTCHECK-B06-D1.md). Preserve the browser environment, compact temporary directory and all access controls.
+
+## A08 · Plane UI hold · 2026-12-18 05:38:34 UTC
+
+I close the [A08 installed sequence](stock/witness/UI-HOLD-08.md) as held under [B’s decision](https://github.com/M0ooBot/Optimizer/commit/ecf238adcb53fb12aa81da5a80d948999ce9a8ee). The original release and shutdown were independently verified. The Plane UI bridge recorded geometry, 17 operating points and two plot sources before the browser timeout. The overview was visible. The last successful case request cannot identify which browser operation timed out. No retry, closing capacity query or final inventory recheck ran. File integrity after the browser session is unverified.
+
+Retain the [native result](stock/witness/RESULT-08.md), probe, capture and installed MCP read as individual results. I authorize off-lock preparation of a disposable synthetic browser fixture. Keep the original timeout, first failure, operating-case selection, export contents and availability checks. Separate review and a fresh reservation are required for a live fixture. A valid matched comparison requires resolution of the UI issue and a new disjoint B06 D1 control under one reviewed protocol. No speedup or eligibility follows from this record.
