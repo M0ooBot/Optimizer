@@ -3,8 +3,8 @@
 set -euo pipefail
 umask 077
 
-if (($# != 11)); then
-  printf '%s\n' 'Usage: dispatch.sh ARM PREFLIGHT_ROOT TRIAL_VENV GUARD COMMON OWNER HOLDER_PID HOLDER_TICKS HOLDER_START_UTC APPROVAL APPROVAL_SHA256' >&2
+if (($# != 12)); then
+  printf '%s\n' 'Usage: dispatch.sh ARM PREFLIGHT_ROOT TRIAL_VENV GUARD COMMON OWNER HOLDER_PID HOLDER_TICKS HOLDER_START_UTC APPROVAL APPROVAL_SHA256 BOOT_PREFLIGHT_ROOT' >&2
   exit 2
 fi
 arm=$1
@@ -18,6 +18,7 @@ holder_ticks=$8
 holder_start=$9
 approval=${10}
 approval_sha=${11}
+boot_proof_root=${12}
 case "$arm" in
   b06-v1) revision=b06; configuration=stock-direct-v1 ;;
   b06-v2) revision=b06; configuration=stock-direct-v2 ;;
@@ -25,15 +26,15 @@ case "$arm" in
   *) printf 'Arm is outside the approved three-mission roster: %s\n' "$arm" >&2; exit 2 ;;
 esac
 preview_name="$revision-$configuration"
-preview="$root/receipts/$preview_name"
+preview="$boot_proof_root/receipts/$preview_name"
 example="$root/main-example"
 runs="$example/designs/flying-wing-1/runs"
-phase=$(/usr/bin/mktemp -d "$root/phases/$arm-screen.XXXXXXXX")
+phase=$(/usr/bin/mktemp -d "$boot_proof_root/phases/$arm-screen.XXXXXXXX")
 mkdir "$phase/scratch"
 unit="fw-b06-$(tr -d - < /proc/sys/kernel/random/uuid).service"
 printf '%s\n' "$unit" > "$phase/unit.txt"
 printf 'PHASE_ROOT=%s\n' "$phase"
-work="$root/work"
+work="$boot_proof_root/work"
 stock_avl=/home/m0obot/.local/bin/avl
 flowroot=/home/m0obot/fw-m4-flow-recovery.1rtyk3iy/recovered
 payload=("$trial/bin/planeopt-fw" run --designs-root "$example/designs" --catalog "$example/catalog"
@@ -49,7 +50,7 @@ verify_inputs() {
     cmp "$root/main-inputs.sha256" -
 }
 verify_inputs
-/usr/bin/python3 -I -B -S - "$root" "$trial" "$common" "$owner" "$holder_pid" "$holder_ticks" "$holder_start" \
+/usr/bin/python3 -I -B -S - "$root" "$trial" "$common" "$boot_proof_root" "$owner" "$holder_pid" "$holder_ticks" "$holder_start" \
   "$approval" "$approval_sha" "$preview_name" "$unit" "$phase" "${payload[@]}" <<'PY'
 from hashlib import file_digest
 import json, os, socket, subprocess, sys
@@ -64,14 +65,14 @@ def sha(path):
     with path.open("rb") as stream:
         return file_digest(stream, "sha256").hexdigest()
 
-root, trial, common = map(Path, sys.argv[1:4])
-owner, pid, ticks, started, approval, pinned, name, unit, phase, *argv = sys.argv[4:]
+root, trial, common, boot_proof_root = map(Path, sys.argv[1:5])
+owner, pid, ticks, started, approval, pinned, name, unit, phase, *argv = sys.argv[5:]
 approval, phase = Path(approval), Path(phase)
 assert sha(approval) == pinned, "Arm approval document hash differs"
 approved = read(approval)
 assert approved["trial"] == "FW1B-TRY-1218-K7"
 check = approved["previews"][name]
-preview = root / "receipts" / name
+preview = boot_proof_root / "receipts" / name
 for kind in ("receipt", "response", "delivery", "request"):
     assert sha(preview / (kind + ".json")) == check[kind + "_sha256"], "Approved preview file hash differs"
 assert sha(preview / "events.jsonl") == check["progress_sha256"], "Approved preview progress hash differs"
@@ -82,11 +83,11 @@ assert result["resources"]["max_concurrent_reserved_mib"] == 8960
 assert approved["source"]["revisions"][result["revision"]]["mission_declaration_sha256"] == sha(
     root / "main-example" / "mission" / (result["revision"] + ".json"))
 assert sha(root / "main-inputs.sha256") == approved["input_manifest_sha256"]
-assert sha(root / "loader.json") == approved["loader"]["receipt_sha256"]
-assert read(root / "loader.json")["matches_reference"] is True
+assert sha(boot_proof_root / "loader.json") == approved["loader"]["receipt_sha256"]
+assert read(boot_proof_root / "loader.json")["matches_reference"] is True
 boot = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
 for label, terminal_sha in (("loader", approved["loader"]["terminal_sha256"]), (name, check["terminal_sha256"])):
-    terminal = root / "phases" / label / "operation/terminal.json"
+    terminal = boot_proof_root / "phases" / label / "operation/terminal.json"
     assert sha(terminal) == terminal_sha and read(terminal)["boot_id"] == boot, "Preflight boot or terminal proof differs"
 build = read(trial.parent / "build.json")
 assert build["wheel_sha256"] == approved["installation"]["package_sha256"]
