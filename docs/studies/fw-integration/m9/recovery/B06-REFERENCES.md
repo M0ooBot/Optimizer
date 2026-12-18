@@ -1,5 +1,7 @@
 # B06 timing references · FW1B-TRY-1218-K7
 
+**Pre-run record.** The [five installed receipts and C’s timing decision](B06-RECEIPTS.md) supersede the pending rows below. The original reference choices and clock definition remain here for comparison.
+
 Both runtime comparisons and performance parity are unresolved. Use the fresh K7 installed `stock-direct-v1` run as the 2.5° parent control. The historical 3.5° receipt is withheld as a matched control. The planned three evaluations can establish a preliminary parent pair. The registered scope allows one matching installed v1 edit only if parity is requested. Preregister that control and treat one pair as preliminary. The walkthrough can proceed with edit timing unresolved. [Public recovery runtime policy](../../../../FW_SOLVER_PUBLIC_RECOVERY.md#runtime-policy-for-this-iteration)
 
 ## Historical observations
