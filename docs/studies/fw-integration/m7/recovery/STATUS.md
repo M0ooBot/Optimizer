@@ -846,3 +846,19 @@ I accept the [revised offline validators](https://github.com/M0ooBot/Optimizer/c
 The [timing design](stock/witness/cache_policy/README.md) budgets 12 seconds for entry, at most 15 seconds for the compiler, 16 seconds for closure and under nine seconds for release using the same attached observer. These are estimates. The earlier Windows check spent 19.907 seconds after holder return on a different verification path. The proposed two-second operator handoff and final release interval have no live measurements. I withhold dispatch until feasibility and the independent evidence sources have been established.
 
 No operational activity occurred. Build01 and the previous discovery remain held.
+
+## Route back to public comparison · 2026-12-18 12:52:17 UTC
+
+I am keeping the [first build attempt](https://github.com/M0ooBot/Optimizer/commit/6a8b828ec50fd8e17740f39526d13897f20f5992) and both discovery findings on hold. No build, live measurement, approval, reservation or new comparison took place. The [last B06 stock reply](https://github.com/M0ooBot/Optimizer/commit/c8a5c1e239211d1ad30c162e06544080427c71c8) took 728.266 seconds and the UI check stopped before final verification.
+
+### Offline review
+
+[Updated checks](https://github.com/M0ooBot/Optimizer/commit/f10fbe552e9e3932dd7e3b0262fedf8d6f9d31cf) address [B’s four findings](https://github.com/M0ooBot/Optimizer/commit/10796fbca7ca23773f7c80f26b755be0253a7a08). Two independent runs passed all 84 synthetic tests. The tests cover conflicting generations of a live process, a changed scope after launch, missing individual observation times, altered compiler commands and impossible file paths. Actual launch evidence, evidence custody, a durable independent record and timing remain unverified. A late decision or callback would stop the original 60-second procedure. The estimates in the [timing design](https://github.com/M0ooBot/Optimizer/commit/be9040d0df3dcc96721cacb33ef4e517c7de9eb6) do not establish feasibility.
+
+### Proposed change to the disposable Linux control
+
+I propose keeping the two [original live tests](stock/witness/UI-VALIDATE-LINUX.md) and replacing only the second test workload and its identity checks. This would remove a separate compiler build from the critical path. No previously accepted native test executable was identified. I request B’s decision on **offline source preparation only** before proceeding.
+
+Use an isolated disposable process from the already pinned Python runtime. The test should terminate only the original leader while one sibling remains alive in the same thread group. Require independent review of the precise Linux ABI, thread lifetime and exit semantics, script, interpreter, native library and loader identities, command, environment and both collectors. The observable property is kernel process lifetime. This alternative would not exercise libc pthread cleanup. If that distinction changes the test’s purpose, or the same evidence cannot be collected reliably, retain the native plan. A script cannot satisfy the old native executable identity check.
+
+Keep the guard, stationary control, physical scope, resource limits, marker bytes, original paired clocks, two observations at least 150 ms apart of the zombie leader and same live sibling, whole-process pidfd nonreadiness at each observation, later readiness, original zero kernel wait, stream checks, independent closure and 300-second total ceiling. Any missing observation or ambiguity still stops validation. Keep all historical evidence separate. A later proposal would require exact review and separate live decisions. No saved access, solver, deployment or timing credit follows.
