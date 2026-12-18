@@ -8,7 +8,7 @@ Before starting the command, retain A's verified WSL registration, VHDX attribut
 UNIT="fw-b06-$(tr -d - < /proc/sys/kernel/random/uuid).service"
 if /usr/bin/systemd-run --user --wait --pipe --collect --expand-environment=no \
     --unit="$UNIT" --service-type=exec \
-    --property=Delegate=no --property=Restart=no --property=KillMode=process \
+    --property=Delegate=no --property=Restart=no --property=KillMode=process --property=UMask=0077 \
     --property=CPUQuota=800% --property=MemoryMax=12884901888 --property=MemorySwapMax=0 \
     --setenv=TMPDIR="$SCRATCH" \
     --setenv=OMP_NUM_THREADS=1 --setenv=OPENBLAS_NUM_THREADS=1 --setenv=MKL_NUM_THREADS=1 \
@@ -42,6 +42,32 @@ After the original attached wait, A independently checks the absence of the orig
 `closure.json` binds the exact terminal receipt and original wait. A clear tree can accompany a failed or held operation. Require the operation and applicable evidence to pass before relying on the result. Missing receipts or unresolved survivors require an independent cleanup check before releasing the holder. The guard records sampled generation, ancestry, membership and resource observations. The hard resource controls and affinity filter apply inside the original delegated user-service cgroup. The sampled checks leave between-sample migration and short-lived identities that disappeared before identification unresolved. Keep unrelated same-user service management out of the live interval. This guard has offline controls and needs the separate disposable live admission and cancellation check before trial use.
 
 Run the synthetic offline controls with `python3 -B -m unittest discover -s docs/studies/fw-integration/m7/recovery/b06-trial/operator -p 'test_guard.py'` from the M7 worktree.
+
+## Private creation mask control
+
+After A grants a separate disposable control, use the guarded launch above with fresh `GUARD_OUT` and `SCRATCH` paths and an unused absolute `MASK_OUTPUT` under a disjoint writable ext4 directory. Use `CLAIM_MIB=128` and `PHASE_SECONDS=75` for the standard-library child. This command checks the inherited mask without setting it, then verifies directory and file creation modes. It exercises no installed client, solver or result tree.
+
+```bash
+mask_probe='import json, stat, sys
+from pathlib import Path
+
+value, = [line.split()[1] for line in Path("/proc/self/status").read_text().splitlines() if line.startswith("Umask:")]
+if value != "0077":
+    raise SystemExit(f"Expected inherited umask 0077, observed {value!r}")
+directory = Path(sys.argv[1])
+directory.mkdir()
+file = directory / "created-file"
+with file.open("x", encoding="utf-8") as stream:
+    stream.write("umask check\n")
+directory_mode = stat.S_IMODE(directory.stat().st_mode)
+file_mode = stat.S_IMODE(file.stat().st_mode)
+if (directory_mode, file_mode) != (0o700, 0o600):
+    raise SystemExit(f"Unexpected created modes: {directory_mode:04o} and {file_mode:04o}")
+print(json.dumps(dict(umask=value, directory_mode=f"{directory_mode:04o}", file_mode=f"{file_mode:04o}")), flush=True)'
+ARGV=(/usr/bin/python3 -I -B -S -c "$mask_probe" "$MASK_OUTPUT")
+```
+
+Retain the observation and original wait, then check the guard closure independently. This control is pending live approval. The received `0077`, `0700` and `0600` prove the configured mask was inherited by the disposable child and effective at creation. Use the same property for the refreshed installed preview, the cancellation control and compared evaluations.
 
 ## Disposable live checks
 

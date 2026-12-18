@@ -112,22 +112,31 @@ os.close(fd)
 with (phase / "dispatch-private.json").open("x", encoding="utf8") as stream:
     json.dump(dict(arm=name, approved_preview=check, approval_sha256=pinned, unit=unit, argv=argv,
                    input_manifest_sha256=approved["input_manifest_sha256"], installed_model_sha256=model,
-                   holder_start_ticks=int(ticks),
+                   holder_start_ticks=int(ticks), expected_service_umask="0077",
                    admission_rechecked_utc_ns=time_ns(), claim_mib=8960, guard_window_s=5850),stream,indent=2)
     stream.write("\n")
     stream.flush()
     os.fsync(stream.fileno())
 PY
 
+umask_gate='import os, sys
+from pathlib import Path
+
+values = [line.split()[1] for line in Path("/proc/self/status").read_text().splitlines() if line.startswith("Umask:")]
+if values != ["0077"]:
+    raise SystemExit(f"Expected inherited service umask 0077, observed {values!r}")
+print("Verified inherited service umask 0077", flush=True)
+os.execv(sys.executable, [sys.executable, "-I", "-B", "-S", *sys.argv[1:]])'
+
 # Preserve systemd-run's original exit separately from tee's exit.
 set +e
 /usr/bin/systemd-run --user --wait --pipe --collect --expand-environment=no \
   --unit="$unit" --service-type=exec --property=Delegate=no --property=Restart=no --property=KillMode=process \
-  --property=CPUQuota=800% --property=MemoryMax=12884901888 --property=MemorySwapMax=0 \
+  --property=UMask=0077 --property=CPUQuota=800% --property=MemoryMax=12884901888 --property=MemorySwapMax=0 \
   --setenv=TMPDIR="$phase/scratch" --setenv=OMP_NUM_THREADS=1 --setenv=OPENBLAS_NUM_THREADS=1 \
   --setenv=MKL_NUM_THREADS=1 --setenv=NUMBA_NUM_THREADS=1 --setenv=BLIS_NUM_THREADS=1 \
   --setenv=VECLIB_MAXIMUM_THREADS=1 --setenv=NUMEXPR_NUM_THREADS=1 \
-  /usr/bin/taskset -c 0-7 /usr/bin/python3 -I -B -S "$guard" run \
+  /usr/bin/taskset -c 0-7 /usr/bin/python3 -I -B -S -c "$umask_gate" "$guard" run \
     --unit "$unit" --common "$common" --owner "$owner" --holder-pid "$holder_pid" \
     --holder-start-ticks "$holder_ticks" --claim-mib 8960 --window-s 5850 \
     --work "$work" --backing /mnt/c --output "$phase/operation" -- "${payload[@]}" 2>&1 | tee "$phase/attached.log"
