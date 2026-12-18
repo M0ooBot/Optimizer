@@ -26,20 +26,17 @@ if sys.stdin.buffer.read(1) != b'G':
     raise SystemExit(125)
 os.execv(sys.argv[1], sys.argv[1:])
 """
-_IMPORT = """
+_EXPECT = """
 import json
 from pathlib import Path
 import sys
 from planeopt import fingerprint
 from planeopt.fw_results import inspect_saved
-from plane_ui.optimizer_results import import_results
 
-design, store = map(Path, sys.argv[1:3])
-model, case, *runs = sys.argv[3:]
+design = Path(sys.argv[1])
+model, case, *runs = sys.argv[2:]
 if fingerprint._package_digest().hex() != model:
     raise SystemExit('Installed Optimizer model differs from the preparation receipt')
-if import_results(design, store, 'b06-washout', runs) != 2:
-    raise SystemExit('Expected two saved results in the imported study')
 print(json.dumps({run: inspect_saved(design, run, 'get_operating_point', case_id=case) for run in runs}, allow_nan=False))
 """
 
@@ -163,21 +160,25 @@ def run(args):
     require(args.runtime.resolve(strict=True) == args.runtime, "Use the canonical prepared UI environment")
     driver, preparation, python = verify_preparation(args)
     saved_runs = verify_inputs(driver, args, preparation["model_sha256"])
-    driver.private_output(args.output, [args.runtime, args.design, args.driver.parent, args.members])
+    driver.bound_file(args.launcher, args.launcher_sha256)
+    require(os.access(args.launcher, os.X_OK), "The exact user launcher is not executable")
+    driver.private_output(args.output, [args.runtime, args.design, args.driver.parent, args.members, args.launcher])
     args.output.mkdir(mode=0o700)
     cwd = args.output / "clean-working-directory"
     cwd.mkdir()
-    store = args.output / "study-store"
-    with (args.output / "import.log").open("xb") as log:
-        readback = subprocess.check_output([python, "-I", "-B", "-c", _IMPORT, str(args.design), str(store),
+    launcher_work = args.output / "launcher-work"
+    store = launcher_work / "study"
+    with (args.output / "source-read.log").open("xb") as log:
+        readback = subprocess.check_output([python, "-I", "-B", "-c", _EXPECT, str(args.design),
                                            preparation["model_sha256"], CASE, *saved_runs],
-                                          cwd=cwd, env=env, stderr=log, timeout=120)
+                                          cwd=cwd, env=env, stderr=log, timeout=60)
     expected = json.loads(readback)
     stdout = args.output / "server.log"
     started = monotonic()
     command = [python, "-I", "-B", "-m", "plane_ui", "--data", str(store), "--no-browser"]
     with stdout.open("xb") as log:
-        server = subprocess.Popen([python, "-I", "-B", "-c", _GATE, *command], cwd=cwd, env=env,
+        server = subprocess.Popen([python, "-I", "-B", "-c", _GATE, str(args.launcher)], cwd=cwd,
+                                  env={**env, "FW_K7_UI_WORK": str(launcher_work)},
                                   stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT)
         pidfd = None
         admitted = False
@@ -193,7 +194,7 @@ def run(args):
             server.stdin.close()
             port = None
             while port is None:
-                require(not pidfd_ready(pidfd) and monotonic() < started + 15, "Installed Plane UI did not open")
+                require(not pidfd_ready(pidfd) and monotonic() < started + 120, "Installed Plane UI did not open")
                 port = loopback_port(stdout.read_text(encoding="utf-8"))
                 if port is None:
                     sleep(.05)
@@ -228,7 +229,7 @@ def run(args):
             and cleanup["pidfd_exit_observed"] is True, "Actual SIGINT and original server exit were not verified")
     verify_inputs(driver, args, preparation["model_sha256"])
     write_json(args.output / "launch.json", dict(schema="fw-b06-installed-ui-launch-check-v1",
-               plane_ui_revision=driver.UI_REV, prepare_sha256=args.prepare_sha256,
+               plane_ui_revision=driver.UI_REV, prepare_sha256=args.prepare_sha256, launcher_sha256=args.launcher_sha256,
                model_sha256=preparation["model_sha256"], readback_s=ready_s, saved_runs=saved_runs,
                started_browser=False, **cleanup))
     print(args.output / "launch.json")
@@ -236,9 +237,10 @@ def run(args):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    for field in ("runtime", "design", "driver", "members", "output"):
+    for field in ("runtime", "design", "driver", "members", "launcher", "output"):
         parser.add_argument(f"--{field}", type=lambda value: Path(value).absolute(), required=True)
-    for field in ("prepare-sha256", "baseline-run-id", "edited-run-id", "baseline-result-sha256", "edited-result-sha256"):
+    for field in ("prepare-sha256", "launcher-sha256", "baseline-run-id", "edited-run-id", "baseline-result-sha256",
+                  "edited-result-sha256"):
         parser.add_argument(f"--{field}", required=True)
     try:
         run(parser.parse_args())

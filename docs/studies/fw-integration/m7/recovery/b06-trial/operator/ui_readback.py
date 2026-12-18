@@ -118,9 +118,27 @@ def inventory(root):
     return entries
 
 
+_LOCAL_PATH = re.compile(r"(?:[A-Za-z]:[\\/]|\\\\|(?<![\w.])/(?!/)[^\s<>]+)")
+
+
+def has_local_path(value):
+    if isinstance(value, str):
+        return bool(_LOCAL_PATH.search(value))
+    if isinstance(value, dict):
+        return any(has_local_path(key) or has_local_path(item) for key, item in value.items())
+    if isinstance(value, (list, tuple)):
+        return any(map(has_local_path, value))
+    return False
+
+
 def browser(driver, data, output, run_id, evidence, chromium):
     timings = {"exports": []}
-    opening, downloaded, plot_export = driver.installation_browser, driver.downloaded, driver.plot_export
+    opening, plot_export = driver.installation_browser, driver.plot_export
+    private = output / "downloads-private"
+    private.mkdir(mode=0o700)
+    portable = None
+    limiting = {case_id for role, case_id in evidence["governors"].items()
+                if case_id and (role == "W3" or role.startswith("W5."))}
     cruise = evidence["points"][driver.CRUISE]["case"]["point"]["state"]
     start = monotonic_ns()
 
@@ -128,12 +146,42 @@ def browser(driver, data, output, run_id, evidence, chromium):
         expect(panel.get_by_label("Operating case")).to_have_value(driver.CRUISE)
         timings["start_to_confirmed_selection_s"] = (monotonic_ns() - start) / 1e9
         opening(panel, found, expect)
+        nav = panel.locator("nav")
+        nav.get_by_text("Geometry", exact=True).click()
+        expect(panel.get_by_role("heading", name="Geometry", exact=True)).to_be_visible()
+        opening(panel, found, expect)
+        install = panel.get_by_role("heading", name="Installation · W9 open", exact=True).locator("xpath=..")
+        filename = "installation-private.png" if has_local_path(install.inner_text()) else "installation.png"
+        install.screenshot(path=output / filename)
+        nav.get_by_text("Overview", exact=True).click()
+        expect(panel.get_by_role("heading", name="Overview", exact=True)).to_be_visible()
+        expect(panel.get_by_label("Operating case")).to_have_value(driver.CRUISE)
 
     def timed_download(page, button):
+        nonlocal portable
         began = monotonic_ns()
-        payload = downloaded(page, button)
-        timings["exports"].append(dict(case_id=payload.get("case_id") or payload.get("case", {}).get("case_id"),
-                                       evidence_id=payload.get("evidence_id"), elapsed_s=(monotonic_ns() - began) / 1e9))
+        with page.expect_download() as waiting:
+            button.click()
+        file = Path(waiting.value.path())
+        with file.open("rb") as stream:
+            raw = stream.read(driver.BYTES + 1)
+        require(len(raw) <= driver.BYTES, "Browser export is oversized")
+        payload = driver.decode(raw)
+        elapsed = (monotonic_ns() - began) / 1e9
+        case, series = payload.get("case") or {}, payload.get("series") or {}
+        case_id = payload.get("case_id") or case.get("case_id") or series.get("case_id")
+        evidence_id = payload.get("evidence_id") or series.get("evidence_id")
+        retained = private / f"{len(timings['exports']) + 1:03d}.json"
+        with retained.open("xb") as stream:
+            stream.write(raw)
+        timings["exports"].append(dict(case_id=case_id, evidence_id=evidence_id, elapsed_s=elapsed,
+                                       bytes=len(raw), sha256=sha256(raw).hexdigest(), file=retained.name))
+        if case_id == driver.CRUISE and evidence_id == f"{driver.CRUISE}:native-strips" and not has_local_path(payload):
+            portable = retained
+        if case and case_id in limiting:
+            require(driver.ROLE.fullmatch(case_id), "Unsafe case identity in browser export")
+            suffix = "-private" if has_local_path(page.locator("body").inner_text()) else ""
+            page.screenshot(path=output / f"limit-{case_id}{suffix}.png")
         return payload
 
     def cruise_power(page, panel, chart, run, expect):
@@ -161,6 +209,11 @@ def browser(driver, data, output, run_id, evidence, chromium):
     driver.plot_export = cruise_power
     observed = driver.browser_checks(data, output, run_id, evidence, chromium)
     require("propulsion" in timings and timings["exports"], "Browser did not verify power and export readback")
+    if portable is not None:
+        export = output / "wing-loading-export.json"
+        with export.open("xb") as stream:
+            stream.write(portable.read_bytes())
+        timings["portable_export"] = dict(file=export.name, sha256=digest(export))
     return observed, timings
 
 

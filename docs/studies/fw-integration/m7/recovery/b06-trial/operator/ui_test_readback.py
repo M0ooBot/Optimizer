@@ -152,6 +152,11 @@ class RuntimeCopy(TestCase):
 
 
 class InstalledLaunchControl(TestCase):
+    def test_portable_export_path_check_leaves_physical_units(self):
+        self.assertFalse(readback.has_local_path({"columns": {"lift_per_span_n_m": "N/m"}, "rows": [12.5]}))
+        self.assertTrue(readback.has_local_path({"rows": [{"comment": "Saved at /scratch/instance/point"}]}))
+        self.assertTrue(readback.has_local_path({"rows": [{"comment": "Saved at C:\\private\\point"}]}))
+
     def test_installed_children_keep_the_guard_thread_settings(self):
         settings = dict.fromkeys(ui_launch_check.THREAD_LIMITS, "1")
         with patch.dict(ui_launch_check.os.environ, settings | {"HOME": "/local", "PYTHONPATH": "/other"}, clear=True):
