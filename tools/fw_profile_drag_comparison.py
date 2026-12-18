@@ -83,7 +83,7 @@ def _steps(evaluator, batch, row, quantities, third):
         return condition["inertia_kg_m2"]
 
     state = row["state"]
-    raw = _cruise_stability(row, state, quantities, None, inertia)
+    raw = _cruise_stability(row, state, quantities, None, inertia, raw_diagnostic=True)
     coefficients = state.get("avl", {}).get("stability", {}).get("coefficients", {})
     result = dict(corrected_raw=_metrics(raw, coefficients), steps={})
     primary = row.get("profile_derivatives")

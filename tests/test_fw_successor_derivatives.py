@@ -9,7 +9,9 @@ import numpy as np
 import pytest
 
 from planeopt.fw_successor_derivatives import METHOD, derivative_policy
-from planeopt.fw_successor_mission import build_roster, merge_mission_batches, observation_summary, run_mission
+from planeopt.fw_successor_mission import (
+    _cruise_stability, build_roster, merge_mission_batches, observation_summary, run_mission,
+)
 from planeopt.fw_successor_stability_view import read_cruise_stability_evidence
 
 
@@ -73,7 +75,8 @@ class Model:
                                   dimensions=dict(area_m2=.3, span_m=1.25, chord_m=.25)),
                    stability=dict(coefficients=dict(RAW, CLa=4., Cma=-.4)),
                    force=dict(body_n=force), moment=dict(body_about_cg_nm=moment))
-        profile = dict(status="complete" if valid else "unsupported", coverage=dict(complete=valid),
+        profile = dict(schema="fw-successor-profile-v2", status="complete" if valid else "unsupported",
+                       coverage=dict(complete=valid),
                        strips=[] if valid else [dict(strip_id=1, reason="test gap")], reference_xyz_m=cg,
                        force_body_n=drag, moment_body_about_cg_nm=torque)
         return dict(status="supported", alpha_deg=8., elevator_deg=-2., aileron_deg=0., gamma_deg=0.,
@@ -162,3 +165,37 @@ def test_off_cg_baseline_reacquired_once_and_reused(mission):
     assert source["profile_derivatives"]["baseline"]["native_reference_xyz_m"] == row["condition"]["cg_xyz_m"]
     assert source["profile_derivatives"] == reused["profile_derivatives"]
     assert reused["counts"] == {}
+
+
+@pytest.mark.parametrize("gap", ["profile", "budget", "thrust"])
+def test_only_supported_trim_or_verified_maximum_thrust_runs_signed_work(mission, gap):
+    class Incomplete(Model):
+        def trim(self, condition, mode, initial):
+            state = super().trim(condition, mode, initial)
+            if gap == "profile":
+                state["profile"].update(status="unsupported", coverage=dict(complete=False))
+            return dict(state, status="unresolved", aero_status="supported", insufficient_thrust=gap == "thrust")
+
+    model = Incomplete()
+    case = CASE.removesuffix("off") + "level"
+    batch = run(mission, model, case)
+    row = batch["records"][case]
+    if gap == "thrust":
+        assert model.calls == 7
+        assert row["checks"]["W6"]["conditional"]
+    else:
+        assert model.calls == 1 and "profile_derivatives" not in row
+    for requirement in ("W6", "W12"):
+        summary = batch["report"]["cruise_stability"][requirement]
+        assert summary["cases"][case]["assessment"] == "unresolved"
+
+
+def test_replay_uses_saved_tables_or_marks_missing_corrected_evidence(mission):
+    model = Model()
+    row = run(mission, model)["records"][CASE]
+    with_evidence = _cruise_stability(row, row["state"], model.quantities, None, None)
+    assert with_evidence["W6"] == row["checks"]["W6"]
+    del row["profile_derivatives"]
+    no_evidence = _cruise_stability(row, row["state"], model.quantities, None, None)
+    assert no_evidence["W6"]["assessment"] == "unresolved"
+    assert model.calls == 7

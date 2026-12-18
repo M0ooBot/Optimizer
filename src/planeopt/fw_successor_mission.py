@@ -121,9 +121,13 @@ def _margin(value, floor, support, units):
                 threshold=floor, margin=margin, units=units, evidence_resolved=True)
 
 
-def _cruise_stability(row, state, quantities, evaluator, inertia, derivatives=None):
+def _cruise_stability(row, state, quantities, evaluator, inertia, derivatives=None, *, raw_diagnostic=False):
     """Read the fixed-trim evidence without evaluating any further aerodynamic states."""
-    corrected = derivatives is not None or "profile_derivatives" in getattr(evaluator, "mission_bindings", {})
+    if derivatives is None and not raw_diagnostic:
+        derivatives = row.get("profile_derivatives")
+    corrected = not raw_diagnostic and (
+        derivatives is not None or "profile_derivatives" in getattr(evaluator, "mission_bindings", {})
+        or (state.get("profile") or {}).get("schema") == "fw-successor-profile-v2")
     values = (derivatives or {}).get("combined", {}) if corrected else coefficients(state)
     results = {}
     direction = quantities.get("lateral_directional", {})
@@ -145,6 +149,9 @@ def _cruise_stability(row, state, quantities, evaluator, inertia, derivatives=No
             tensor = mass.inertia_kg_m2
     if state.get("aero_status", state.get("status")) != "supported":
         return {name: _unknown("Supported direct cruise state unavailable") for name in ("W6", "W12")}
+    if corrected and not derivatives:
+        return {name: _unknown("Supported corrected trim and profile derivative evidence required")
+                for name in ("W6", "W12")}
 
     def verdict(result):
         passed, reason, values = result
@@ -433,15 +440,17 @@ def _state_key(row, *, routine=False):
 
         return ready_off_signature(row) if not row["dispatch_gap"] and row["mode"] == "off" else (row["id"],)
     condition = row["condition"]
+    fields = ("atmosphere", "mass_kg", "mass_case", "speed_m_s", "cg_xyz_m", "climb_path_limit_deg")
     return fingerprint(dict(mode=row["mode"], native_reference=condition.get("native_reference_xyz_m"),
-                            condition={
-        key: condition[key] for key in ("atmosphere", "mass_kg", "mass_case", "speed_m_s", "cg_xyz_m",
-                                       "climb_path_limit_deg")
-    }))
+                            condition={key: condition[key] for key in fields}))
 
 
 def _needs_derivatives(row, state, policy):
+    # A normal/pitch equilibrium verified at maximum available thrust can
+    # support conditional diagnostics only. Never use a failed trim iterate.
     return (policy is not None and row["phase"] == "cruise"
+            and (state.get("status") == "supported" or state.get("insufficient_thrust"))
+            and (state.get("profile") or {}).get("status") == "complete"
             and state.get("aero_status", state.get("status")) == "supported")
 
 
