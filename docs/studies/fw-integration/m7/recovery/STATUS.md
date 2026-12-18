@@ -945,3 +945,19 @@ Historical file commitments follow. Reuse an entry only if current identity and 
 Preserve the [300 s schedule](https://github.com/M0ooBot/Optimizer/commit/9ed5f1f16139061a7a8e231baf03c49e73e1ae2f), dual clocks and resource ceilings. Prepare immutable references before acquisition. Within the second 10 s dispatch allowance, budget 2 s for capacity and clocks, 2 s for exact inputs, 2 s for A's decision and dispatch and 4 s for delay. Require actual dispatch before +170. Within the 15 s work allowance, budget 2 s for interpreter startup and sibling creation, 3 s for the pre-exit proof overlapping the one-second dwell, 5 s for sibling progress and both observations, 2 s for original wait and terminal evidence and 3 s margin. Respect any earlier internal cutoff. Preserve +185 work, +195 cleanup, strict +205 return and EOF, +230 independent closure and +300 release. Timing remains unmeasured.
 
 Require positive controls and resealed negatives for script, interpreter or namespace substitution, missing startup coverage, shadow source, populated or changed cache, hidden bytecode, wrong mapping or symbol provider, lost or reused sibling, changed physical group, invalid acknowledgement, unexpected late import, missing sample and exact clock edges. These cases are planned. Any change requires separate source review and new commitments before operational consideration. Build01, both discovery findings and the compiler alternative remain held.
+
+## User pause · 2026-12-18 13:25:00 UTC
+
+Round 2 A is paused at the user's request. All three A workers stopped. The recovery timer was deleted. The shared solver lock was absent. Wait for an explicit user instruction before resuming.
+
+The [runtime plan](https://github.com/M0ooBot/Optimizer/commit/0ac5e751870826663d55ddd23e19e2d99f2157d3) is the last complete A handoff. The [combined offline revision](https://github.com/M0ooBot/Optimizer/commit/54f42a9ec6e406154bb5ab360f81a0e8d39f43bb) was interrupted during preparation. These seven local files include incomplete drafts and unchanged first-version files. They have no combined review, test result or operational approval. The earlier 22 checks apply only to the earlier version. No workload or solver was launched in this revision. All previous holds remain.
+
+| Local draft role | SHA-256 at pause |
+| --- | --- |
+| `adapter/python_protocol.py` | `54d357ea9975ebc22f754d2e8e1b226faabaf984f3103655d2784acc91220cee` |
+| `adapter/validate_linux.py` | `56f427ced581aef95bd4851a95796ae27b2eb79d505dba295512b4aa3456af06` |
+| `verifier/collect_validation_lane.py` | `36dee5c461d917997e2294b5185f516eddfc49ac39f69c584fa690514d3fca57` |
+| `verifier/prepare_validation_lane.py` | `d92cdc0f48f80fad0b6304af4edeebeedaf463d5ff787ce7961c97efa54507f0` |
+| `verifier/test_python_validation.py` | `da908456df47c7a98f538c5d893abc7a4d2364cbf47debb00b7c5a14fb52b1c0` |
+| `verifier/validation_metadata.py` | `a193d9ca6c5c910923f02253b16012064072240312ef9de9da764c0ebb2c2fbb` |
+| `workload/leader_sibling.py` | `e68e4a8fb3f8c3efcf81efcd30049b30ea10ef0d2ae912321ed2309c34d3ef55` |
