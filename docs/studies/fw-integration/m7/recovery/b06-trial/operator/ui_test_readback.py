@@ -45,7 +45,8 @@ class ReceiptJoin(TestCase):
                                       RUN_ID=re.compile(r"fw_routine-[0-9a-f]{32}\Z"),
                                       ENGINE="fw-successor-routine-v1", FW1="flying-wing-1", WINGS={},
                                       progress_evidence=self.progress)
-        self.args.preview_sha256 = self.capture(preview, self.request, self.preview, "preview_ready")
+        self.args.preview_sha256, self.args.preview_delivery_sha256 = self.capture(
+            preview, self.request, self.preview, "preview_ready")
 
     def bound(self, path, expected):
         self.assertEqual(readback.digest(path), expected)
@@ -62,8 +63,8 @@ class ReceiptJoin(TestCase):
         receipt = dict(schema="planeopt-fw-receipt-v1", status=status, tool="screen_design", request_sha256=request_sha,
                        response_sha256=response_sha, server_command=["planeopt"], server_cleanup_ok=True, **other)
         pin = write(path / "receipt.json", receipt)
-        write(path / "delivery.json", dict(receipt_sha256=pin, receipt_deadline_missed=False))
-        return pin
+        delivery = write(path / "delivery.json", dict(receipt_sha256=pin, receipt_deadline_missed=False))
+        return pin, delivery
 
     def screen(self, *, ordinary=2, live=None):
         commit = dict(event="committed", sequence=2, run_id=self.run_id, status="completed",
@@ -74,7 +75,7 @@ class ReceiptJoin(TestCase):
         events = self.args.receipt / "events.jsonl"
         events.write_bytes(b"".join(json.dumps(frame).encode() + b"\n" for frame in frames))
         preview_pin = write(self.args.receipt / "pre_submit_preview.json", {"structuredContent": live or self.preview})
-        self.args.receipt_sha256 = self.capture(
+        self.args.receipt_sha256, self.args.delivery_sha256 = self.capture(
             self.args.receipt, dict(self.request, preview=False), self.result, "committed", commit_notice=commit,
             pre_submit_preview_sha256=preview_pin, saved_result_sha256=self.saved_hash,
             events_sha256=readback.digest(events),
@@ -82,10 +83,18 @@ class ReceiptJoin(TestCase):
 
     def test_receipts_join_to_exact_run_and_ordinary_request(self):
         self.screen()
-        record, root, hash_value, progress, grid = readback.bind_receipts(self.driver, self.args)
+        record, root, hash_value, progress, grid, delivery = readback.bind_receipts(self.driver, self.args)
         self.assertEqual((record["run_id"], root, hash_value), (self.run_id, self.run, self.saved_hash))
         trace = readback.check_progress(self.driver, record, progress, grid)
         self.assertEqual(trace["complete_sources"], [self.grid["case_id"]])
+        self.assertFalse(delivery["receipt_deadline_missed"])
+
+    def test_unsealed_delivery_change_does_not_pass_unchanged_receipt(self):
+        self.screen()
+        write(self.args.receipt / "delivery.json", dict(receipt_sha256=self.args.receipt_sha256,
+                                                        receipt_deadline_missed=True))
+        with self.assertRaises(AssertionError):
+            readback.bind_receipts(self.driver, self.args)
 
     def test_wrong_same_server_preview_is_rejected(self):
         self.screen(live=dict(self.preview, plan_fingerprint="substitute"))

@@ -99,7 +99,21 @@ Keep the source and the archived export from the rebuild. Any hash mismatch leav
 
 ## Reopen the saved results and compare
 
-Close the original session and reopen both v2 runs in the installed Plane UI using their saved IDs. Each result lives under `designs/flying-wing-1/runs/<run_id>/`. Verify the revision, case and values from each result, including limiting trim, signed roll, stability, CG coverage, power and low-speed gaps. Set `PARENT_V2` and `EDIT_V2` to the saved v2 run IDs for `b06` and `b06m7`, respectively.
+Close the original session and reopen both v2 runs in the installed Plane UI using their saved IDs. Each result lives under `designs/flying-wing-1/runs/<run_id>/`. Set `PARENT_V2` and `EDIT_V2` to the saved v2 run IDs for `b06` and `b06m7`, respectively. Set `UI_PYTHON` to the Python executable from the supplied Plane UI installation and `UI_STORE` to a new writable ext4 directory. The import copies the two saved runs into one local study.
+
+```sh
+"$UI_PYTHON" -I -B - "$EXAMPLE/designs/flying-wing-1" "$UI_STORE" "$PARENT_V2" "$EDIT_V2" <<'PY'
+from pathlib import Path
+import sys
+from plane_ui.optimizer_results import import_results
+
+design, store = map(Path, sys.argv[1:3])
+assert import_results(design, store, "b06-washout", sys.argv[3:]) == 2
+PY
+"$UI_PYTHON" -I -B -m plane_ui --data "$UI_STORE" --no-browser
+```
+
+Open the printed loopback URL with `#results?aircraft=flying-wing-1&study=b06-washout` appended. Use **Revision / saved run** and **Operating case** to inspect each revision. Verify its limiting trim, signed roll and stability cases, CG coverage, power and low-speed gaps. Compare an exported operating point or plot with the saved values. End the local server with Ctrl+C.
 
 ```sh
 planeopt fw-compare "$EXAMPLE/designs/flying-wing-1" "$PARENT_V2" "$EDIT_V2" > "$WORK/comparison.json"

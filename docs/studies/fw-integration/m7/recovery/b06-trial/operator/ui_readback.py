@@ -41,10 +41,10 @@ def driver_at(path):
     return driver
 
 
-def read_receipt(driver, root, expected, status):
+def read_receipt(driver, root, expected, delivery_sha, status):
     receipt_file = root / "receipt.json"
     receipt = driver.decode(driver.bound_file(receipt_file, expected))
-    delivery = driver.decode((root / "delivery.json").read_bytes())
+    delivery = driver.decode(driver.bound_file(root / "delivery.json", delivery_sha))
     require(receipt["schema"] == "planeopt-fw-receipt-v1" and receipt["tool"] == "screen_design"
             and receipt["status"] == status and receipt["server_cleanup_ok"] is True
             and delivery["receipt_sha256"] == expected, "Client receipt is not a closed saved screen or preview")
@@ -54,13 +54,14 @@ def read_receipt(driver, root, expected, status):
             and response["configuration"]["id"] == "stock-direct-v2" and response["engine"] == driver.ENGINE
             and response["revision"] in REVISIONS and response["revision"] == request["arguments"]["candidate_revision"],
             "Client receipt binds a different design revision, configuration or action")
-    return receipt, request["arguments"], response
+    return receipt, request["arguments"], response, delivery
 
 
 def bind_receipts(driver, args):
-    preview_receipt, preview_args, preview = read_receipt(
-        driver, args.preview, args.preview_sha256, "preview_ready")
-    receipt, request, result = read_receipt(driver, args.receipt, args.receipt_sha256, "committed")
+    preview_receipt, preview_args, preview, _ = read_receipt(
+        driver, args.preview, args.preview_sha256, args.preview_delivery_sha256, "preview_ready")
+    receipt, request, result, delivery = read_receipt(
+        driver, args.receipt, args.receipt_sha256, args.delivery_sha256, "committed")
     require(result["plan_fingerprint"] == preview["plan_fingerprint"], "Completed run does not bind the previewed plan")
     require(dict(request, preview=True) == preview_args and receipt["server_command"] == preview_receipt["server_command"],
             "The screen and preview have different declarations, limits or installed servers")
@@ -97,7 +98,7 @@ def bind_receipts(driver, args):
     require(progress[-1]["event"] == receipt["commit_notice"]
             and all(progress[-1]["event"].get(key) == saved[key] for key in ("run_id", "status", "result")),
             "Client commit event differs from the receipt or saved result")
-    return saved, root, receipt["saved_result_sha256"], progress, grid
+    return saved, root, receipt["saved_result_sha256"], progress, grid, delivery
 
 
 def check_progress(driver, saved, progress, grid):
@@ -163,24 +164,29 @@ def browser(driver, data, output, run_id, evidence, chromium):
     return observed, timings
 
 
-def ui_environment(args):
-    require(sys.platform == "linux" and sys.flags.isolated and sys.dont_write_bytecode,
-            "Use the admitted Linux UI interpreter with -I -B")
-    driver = driver_at(args.driver)
-    runtime = driver.canonical_value(driver.bound_file(args.runtime, args.runtime_sha256))
-    chromium, origins = driver.runtime_pins(runtime, (args.ui,), {"python": {"sha256": runtime["python_sha256"]}})
+def verified_ui_payload(driver, args):
     roster = driver.canonical_value(driver.bound_file(args.members, MEMBERS_SHA256))
     members = {name: member["oid"] for name, member in roster.items()}
     importer = args.ui / "plane_ui" / "optimizer_results.py"
     require(digest(args.build) == BUILD_SHA256 and digest(importer) == IMPORTER_SHA256, "Plane UI packaging pin differs")
     driver.deployed_members(args.ui, members)
     driver.build_members(args.build, members)
+    return members
+
+
+def ui_environment(args):
+    require(sys.platform == "linux" and sys.flags.isolated and sys.dont_write_bytecode,
+            "Use the admitted Linux UI interpreter with -I -B")
+    driver = driver_at(args.driver)
+    runtime = driver.canonical_value(driver.bound_file(args.runtime, args.runtime_sha256))
+    chromium, origins = driver.runtime_pins(runtime, (args.ui,), {"python": {"sha256": runtime["python_sha256"]}})
+    verified_ui_payload(driver, args)
     return driver, chromium, origins
 
 
 def run(args):
     driver, chromium, origins = ui_environment(args)
-    saved, root, result_sha, progress, grid = bind_receipts(driver, args)
+    saved, root, result_sha, progress, grid, delivery = bind_receipts(driver, args)
     protected = [args.design, args.receipt, args.preview, args.driver.parent, args.runtime.parent,
                  args.ui, args.build, args.members, Path(sys.prefix).resolve(), chromium.parent]
     driver.private_output(args.output, protected)
@@ -245,6 +251,8 @@ def run(args):
     driver.write_new(args.output / "readback.json", dict(
         schema="fw-b06-trial-ui-readback-v1", run_id=saved["run_id"], revision=saved["revision"],
         result_sha256=result_sha, receipt_sha256=args.receipt_sha256, preview_receipt_sha256=args.preview_sha256,
+        delivery_sha256=args.delivery_sha256, preview_delivery_sha256=args.preview_delivery_sha256,
+        receipt_deadline_missed=delivery.get("receipt_deadline_missed"),
         runtime_sha256=args.runtime_sha256, corrected_driver_sha256=DRIVER_SHA256,
         plane_ui_revision=driver.UI_REV, plane_ui_members_sha256=MEMBERS_SHA256, model_sha256=model,
         installation=evidence["geometry"]["geometry"]["installation"], browser=rendered, bridge=bridge,
@@ -287,7 +295,7 @@ def main():
     operation_paths = ("readback",) if open_mode else ("design", "preview", "receipt", "output")
     for path in (*operation_paths, "driver", "ui", "build", "members", "runtime"):
         parser.add_argument(f"--{path}", type=lambda name: Path(name).absolute(), required=True)
-    for name in (("runtime",) if open_mode else ("preview", "receipt", "runtime")):
+    for name in (("runtime",) if open_mode else ("preview", "preview-delivery", "receipt", "delivery", "runtime")):
         parser.add_argument(f"--{name}-sha256", required=True)
     try:
         if open_mode:

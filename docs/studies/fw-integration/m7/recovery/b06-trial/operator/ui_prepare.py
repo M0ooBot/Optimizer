@@ -93,7 +93,7 @@ print(json.dumps(dict(site=sysconfig.get_path('purelib'), model_sha256=fingerpri
                       python=str(Path(sys.executable).resolve()), prefix=sys.prefix,
                       playwright_version=metadata.version('playwright'), greenlet_version=metadata.version('greenlet'),
                       cfd_origin=util.find_spec('cfd').origin, playwright_origin=util.find_spec('playwright').origin,
-                      planeopt_origin=util.find_spec('planeopt').origin,
+                      planeopt_origin=util.find_spec('planeopt').origin, plane_ui_origin=util.find_spec('plane_ui').origin,
                       isolated=sys.flags.isolated, dont_write_bytecode=sys.dont_write_bytecode,
                       loaded=sorted(name for name in sys.modules if name.split('.')[0] in ('cfd','playwright','plane_ui')))))
 """
@@ -104,6 +104,7 @@ def prepare(args):
     module.require(sys.platform == "linux" and sys.flags.isolated and sys.dont_write_bytecode,
                    "Use isolated Linux Python with -I -B")
     driver = module.driver_at(args.driver)
+    members = module.verified_ui_payload(driver, args)
     old = driver.canonical_value(driver.bound_file(args.historical_runtime, OLD_RUNTIME_SHA))
     build_file = args.service_build / "build.json"
     build = driver.decode(driver.bound_file(build_file, args.service_build_sha256))
@@ -120,7 +121,8 @@ def prepare(args):
                    "A source site-packages directory is redirected")
     module.require(Path(old["playwright_origin"]).parent.parent == old_site,
                    "Historical UI packages have different roots")
-    driver.private_output(args.output, [args.service_build, args.historical_runtime.parent, old_site, chromium.parent])
+    driver.private_output(args.output, [args.service_build, args.historical_runtime.parent, old_site, chromium.parent,
+                                       args.driver.parent, args.ui, args.build, args.members])
     module.require(args.output.parent.stat().st_dev == service_site.stat().st_dev,
                    "Prepare the UI runtime on the same private ext4 filesystem as the trial service")
     module.require(driver.digest(driver.encode(trees(module, chromium.parent, bytecode=True))) == BROWSER_SHA,
@@ -143,6 +145,8 @@ def prepare(args):
     service_tree = copy_exact(module, service_site, site)
     for name in ("cfd", *(part for _, roots in ADDONS.values() for part in roots)):
         copy_exact(module, old_site / name, site / name)
+    copy_exact(module, args.ui / "plane_ui", site / "plane_ui")
+    driver.deployed_members(site, members)
 
     env = {name: os.environ[name] for name in ("HOME", "LANG", "TMPDIR") if name in os.environ}
     probe = json.loads(subprocess.check_output([str(venv / "bin" / "python"), "-I", "-B", "-c", _PROBE],
@@ -150,7 +154,8 @@ def prepare(args):
     module.require(probe["site"] == str(site) and probe["prefix"] == str(venv) and probe["python"] == str(python)
                    and probe["model_sha256"] == build["model_sha256"] and probe["playwright_version"] == "1.66.0"
                    and probe["greenlet_version"] == "3.5.6" and probe["isolated"] and probe["dont_write_bytecode"]
-                   and not probe["loaded"] and probe["planeopt_origin"] == str(site / "planeopt" / "__init__.py"),
+                   and not probe["loaded"] and probe["planeopt_origin"] == str(site / "planeopt" / "__init__.py")
+                   and probe["plane_ui_origin"] == str(site / "plane_ui" / "__init__.py"),
                    "New UI environment does not resolve the reviewed service model and dependency versions")
     runtime = dict(old)
     for name in ("cfd", "playwright"):
@@ -164,6 +169,7 @@ def prepare(args):
         schema="fw-b06-trial-ui-runtime-preparation-v1", service_build_sha256=args.service_build_sha256,
         service_source_commit=build["source_commit"], wheel_sha256=build["wheel_sha256"],
         model_sha256=build["model_sha256"], runtime_sha256=module.digest(args.output / "ui-runtime.json"),
+        plane_ui_revision=driver.UI_REV, plane_ui_members_sha256=module.MEMBERS_SHA256,
         browser_inventory_sha256=BROWSER_SHA, venv_configuration_sha256=module.digest(cfg),
         service_site_payload_sha256=driver.digest(driver.encode(service_tree)),
         ui_site_payload_sha256=driver.digest(driver.encode(trees(module, site))),
@@ -174,7 +180,7 @@ def prepare(args):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    for name in ("driver", "historical-runtime", "service-build", "output"):
+    for name in ("driver", "historical-runtime", "service-build", "ui", "build", "members", "output"):
         parser.add_argument(f"--{name}", type=lambda path: Path(path).absolute(), required=True)
     parser.add_argument("--service-build-sha256", required=True)
     try:

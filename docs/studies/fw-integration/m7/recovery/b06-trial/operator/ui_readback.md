@@ -12,20 +12,23 @@ After the clean service wheel build is approved, use a separate guarded phase to
 ARGV=(/usr/bin/python3 -I -B "$TOOLS/ui_prepare.py"
       --driver "$TOOLS/stock_ui_readback.py" --historical-runtime "$HISTORICAL_RUNTIME"
       --service-build "$SERVICE_BUILD" --service-build-sha256 "$SERVICE_BUILD_SHA256"
+      --ui "$UI_ROOT" --build "$UI_PAYLOADS/plane-ui-raw.zip"
+      --members "$UI_PAYLOADS/ui-raw-members.json"
       --output "$NEW_UI_RUNTIME")
 ```
 
-Run the prepared command through the operation guard and verify closure. The helper checks the browser roster, add-on bytes and exact service package copy, then probes the new origins and model through its CPython 3.12.14 interpreter without starting the UI or a solver. It writes `prepare.json` and the sealed `ui-runtime.json`. Use `$NEW_UI_RUNTIME/venv/bin/python` as `UI_PYTHON`, `$NEW_UI_RUNTIME/ui-runtime.json` as `UI_RUNTIME`, and retain the runtime hash from `prepare.json` for the operation. [Operation guard](README.md)
+Run the prepared command through the operation guard and verify closure. Use the guard's existing `fw-b06-<32 hex>.service` unit name format and reviewed arguments. The helper checks the browser roster, add-on bytes and exact service package copy. It installs the separately verified Plane UI package bytes in that same reader environment. The isolated CPython 3.12.14 probe verifies the new origins and model without starting the UI or a solver. The helper writes `prepare.json` and the sealed `ui-runtime.json`. Use `$NEW_UI_RUNTIME/venv/bin/python` as `UI_PYTHON`, `$NEW_UI_RUNTIME/ui-runtime.json` as `UI_RUNTIME`, and retain the runtime hash from `prepare.json` for the operation. [Operation guard](README.md)
 
 ## Check a saved run
 
-Set `DESIGN` to the example design directory, `UI_ROOT` to the plain export that contains `plane_ui`, and `UI_PAYLOADS` to the directory containing the ZIP and member roster. Set `TOOLS` to the staged operator files and `UI_OUTPUT` to a fresh output under an owned ext4 `0700` parent disjoint from the inputs. Keep the independent receipt and runtime hashes from the preceding operations. Use the matching `PREVIEW` and `SCREEN` directories for each revision.
+Set `DESIGN` to the example design directory, `UI_ROOT` to the plain export that contains `plane_ui`, and `UI_PAYLOADS` to the directory containing the ZIP and member roster. Set `TOOLS` to the staged operator files and `UI_OUTPUT` to a fresh output under an owned ext4 `0700` parent on the same device as the saved run and disjoint from the inputs. Keep the independent receipt, delivery and runtime hashes from the preceding operations. `PREVIEW_DELIVERY_SHA256` and `SCREEN_DELIVERY_SHA256` identify each respective committed `delivery.json`. Use the matching `PREVIEW` and `SCREEN` directories for each revision.
 
 ```bash
 ARGV=(
   "$UI_PYTHON" -I -B "$TOOLS/ui_readback.py"
   --design "$DESIGN" --preview "$PREVIEW" --preview-sha256 "$PREVIEW_SHA256"
-  --receipt "$SCREEN" --receipt-sha256 "$SCREEN_SHA256"
+  --preview-delivery-sha256 "$PREVIEW_DELIVERY_SHA256"
+  --receipt "$SCREEN" --receipt-sha256 "$SCREEN_SHA256" --delivery-sha256 "$SCREEN_DELIVERY_SHA256"
   --driver "$TOOLS/stock_ui_readback.py" --ui "$UI_ROOT"
   --build "$UI_PAYLOADS/plane-ui-raw.zip" --members "$UI_PAYLOADS/ui-raw-members.json"
   --runtime "$UI_RUNTIME" --runtime-sha256 "$UI_RUNTIME_SHA256" --output "$UI_OUTPUT"
