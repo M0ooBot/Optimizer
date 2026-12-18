@@ -1,7 +1,7 @@
 """Coverage guards and lookup isolation for the successor profile path."""
 
 from copy import deepcopy
-from math import fsum
+from math import cos, fsum, radians, sin
 from time import perf_counter
 from types import SimpleNamespace
 
@@ -11,6 +11,8 @@ import pytest
 
 from planeopt import fw_successor_profile as profile
 from planeopt.atmosphere import STANDARD_ATMOSPHERE
+from planeopt.fw_successor_avl import transfer_body_moment
+from planeopt.fw_successor_native import _body_strips
 
 
 class FixturePolar:
@@ -229,3 +231,50 @@ def test_rotation_force_direction_and_pitch_sign(fixed_cd):
     assert rotation @ tilted["moment_body_about_cg_nm"] == pytest.approx(fixed_cd(h)["moment_body_about_cg_nm"])
     with pytest.raises(ValueError, match="local onset speed"):
         fixed_cd(2.)
+
+
+def test_canted_fsb_projection_and_rotating_body_at_sideslip():
+    # Construct the FSB force in *geometry* axes, including a nonzero drag
+    # component that the lift projection must remove.
+    alpha, beta, dihedral = map(radians, (7., -2., 75.))
+    stream = np.array([cos(alpha)*cos(beta), -sin(beta), sin(alpha)*cos(beta)])
+    span = np.array([0., cos(dihedral), sin(dihedral)])
+    lift = np.cross(stream, span)
+    lift /= np.linalg.norm(lift)
+    cl = .42
+    body = (cl*lift + .02*stream) * [-1, 1, -1]
+    fsb = [1., .325, .5, .15, .1, .005, 75., 0., *body, *([0.] * 5)]
+    cg = np.array([.2, -.03, .04])
+    freestream = 12. * stream * [1, -1, 1]
+    p, q, r = .3, -.4, .2
+    flow = profile._strip_flow(fsb, [.3, .5, .15], .1, .005, cl, cg, freestream, np.array([p, q, r]),
+                               12., 86.4)
+    x, y, z = -.125, .53, -.11
+    velocity = freestream + [q*z-r*y, r*x-p*z, p*y-q*x]
+    assert flow["arm_body_m"] == pytest.approx([x, y, z])
+    assert flow["velocity_body_m_s"] == pytest.approx(velocity)
+    assert flow["q_pa"] == pytest.approx(.6 * (velocity @ velocity))
+    assert flow["fsb_lift_n"] == pytest.approx(86.4 * .005 * cl)
+    assert flow["target_cl"] * flow["q_pa"] * .005 == pytest.approx(flow["fsb_lift_n"])
+
+
+def test_profile_moment_translation_at_fixed_attitude(fixed_cd):
+    first, second = [.3, -.08, -.05], [.1, .02, .1]
+    a, b = (fixed_cd(alpha=7., cg=cg) for cg in (first, second))
+    assert a["force_body_n"] == pytest.approx(b["force_body_n"])
+    expected = transfer_body_moment(a["moment_body_about_cg_nm"], a["force_body_n"], first, second)
+    assert b["moment_body_about_cg_nm"] == pytest.approx(expected)
+
+
+def test_duplicate_fsb_or_stale_rotary_state_cannot_supply_a_profile(native_case):
+    line = "1 .1 .5 0 .4 .4 0 0 0 0 -.2 0 0 0 0 0\n"
+    with pytest.raises(ValueError, match="Invalid strip identifier"):
+        _body_strips("Standard axis orientation\n" + line*2)
+    prepared, observed, raw = native_case
+    prepared.avl.op_point.r = .12
+    with pytest.raises(ValueError, match="rates"):
+        profile.run_profile(prepared, observed)
+    raw["rb/2V"] = observed.loads["totals"]["coefficients"]["rb/2V"] = .01
+    observed.loads["totals"]["reference_xyz_m"] = [.21, 0., 0.]
+    with pytest.raises(ValueError, match="rotation reference"):
+        profile.run_profile(prepared, observed)
