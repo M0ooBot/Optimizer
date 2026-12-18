@@ -25,6 +25,26 @@ class ResourceControls(TestCase):
     def test_stock_sources_match_reviewed_pins(self):
         self.assertEqual(guard.stock_module().MEMORY, guard.MEMORY)
 
+    def test_explicit_build_quota_and_default_trial_quota_must_match_leaf(self):
+        with TemporaryDirectory() as temporary:
+            leaf = Path(temporary)
+            (leaf / "cgroup.subtree_control").write_text("")
+            stock = SimpleNamespace(cpu_bandwidth=MagicMock(return_value=[{"ancestor": "reviewed"}]))
+            cpu = leaf / "cpu.max"
+            cpu.write_text("100000 100000\n")
+            self.assertEqual(guard.quota_chain(stock, leaf, 1)[-1]["cpu_max"],
+                             {"quota_us": 100000, "period_us": 100000})
+            stock.cpu_bandwidth.assert_called_once_with(leaf.parent)
+            with self.assertRaisesRegex(ValueError, "800%"):
+                guard.quota_chain(stock, leaf, 8)
+            cpu.write_text("800000 100000\n")
+            guard.quota_chain(stock, leaf, 8)
+            with self.assertRaisesRegex(ValueError, "100%"):
+                guard.quota_chain(stock, leaf, 1)
+            cpu.write_text("max 100000\n")
+            with self.assertRaises(ValueError):
+                guard.quota_chain(stock, leaf, 1)
+
 
 class CancellationControls(TestCase):
     def test_only_the_original_live_pidfd_can_be_signalled(self):

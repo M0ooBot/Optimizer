@@ -28,6 +28,8 @@ printf '%s\n' "$UNIT_WAIT" > "$GUARD_OUT/original-unit-wait.txt"
 
 `systemd-run --wait` returns the actual attached invocation's status. Preserve its original output, `original-unit-wait.txt`, and the installed client's receipt and logs. For runtime comparison use the installed client's submission-to-receipt clock. Keep the surrounding guard and closure clocks separately. If required, check installed code origins, effective math limits, worker count and argument forwarding in the application evidence.
 
+For the separately approved package build, use `--property=CPUQuota=100%` on `systemd-run` together with `--cpu-quota 1` on `guard.py`. The same CPUs 0–7 and inherited affinity filter apply. The guard checks the actual leaf `cpu.max` and matches its ancestor quota chain at each sample. The routine and reader commands use the default eight-CPU quota.
+
 For a reviewed cooperative cancellation, issue `/usr/bin/systemctl --user kill --kill-whom=main --signal=SIGINT "$UNIT"` from a second attached WSL shell after verifying the exact live invocation and main PID against the guard. The guard checks and targets only its original application pidfd with SIGINT. Check the installed client and saved tree for cancellation, any raced commit, and publication behavior. If a job exceeds its operation window or fails a live gate, the guard requests cooperative cancellation once and continues to observe orderly exit. Retain the partial evidence. A owns adjudication if a process survives. Preserve the holder and stop further admissions until cleanup is established.
 
 After the original attached wait, A independently checks the absence of the original cgroup and recorded PID/start generations in a new attached WSL process, while the same holder remains live.
@@ -58,3 +60,16 @@ ARGV=(/usr/bin/python3 -I -B -S "$SMOKE" cancel)
 ```
 
 Once the `ready` message appears, verify the unit's invocation and main PID and send SIGINT to the guard main as described above. The smoke program waits at most 45 seconds. Require its `cancelled` observation, PID-bound `cooperative_cancel` with `sent=true`, original child return code 130, the original attached service wait returning 1, and separate verified closure. The guard's `hold` records the expected operator request. This check exercises the gate, pidfd and signal path without proving the installed client's cancellation or saved-result behavior. The approved installed disposable cancellation check is still required before mission dispatch.
+
+The [cancellation smoke controller](cancel_smoke.py) can run this one control with the exact holder fields, backing mount and a fresh ext4 `--output`. It binds the ready child to the admitted guard using the original `systemd-run` announcement, entry and GO records and live user-manager properties. It signals the main guard by its original pidfd and always keeps the attached `systemd-run` wait, including when a readiness or identity check fails.
+
+## Guarded light-export replay
+
+Use the example's verified input tree, its one change to the copied parameter file at `EDITED_PARAMETERS`, and the pinned exporter checkouts in the [example instructions](../example/README.md#export-the-one-parameter-edit). Use a fresh `REPLAY_OUT` outside the example and checkout trees. `REPLAY` is the absolute path to [export_replay.py](export_replay.py). Set `WB_PYTHON` to the reviewed Wing Builder venv Python so CAD and workbook dependencies resolve there. Use a phase resource ceiling reviewed by A for geometry, local logs and cleanup.
+
+```bash
+ARGV=("$WB_PYTHON" -I -B "$REPLAY" --example "$EXAMPLE" --builder "$WING_BUILDER"
+      --converter "$CONVERTER" --edited-parameters "$EDITED_PARAMETERS" --output "$REPLAY_OUT")
+```
+
+Use the separate guarded launch and closure above. Inspect `audit.json`, the generated revision sources and the byte checks for the two `delivery` folders. Preserve the reference tree. If a generated manifest differs even with matching section bytes, retain the full generated delivery, identify the changed binding and withhold the exact replay claim. Only confirmed revisions enter the installed preview.

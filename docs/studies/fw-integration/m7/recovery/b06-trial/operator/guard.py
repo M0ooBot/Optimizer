@@ -138,8 +138,18 @@ def validate_capacity(row):
             and 0 <= row["memory_full_avg10"] <= 0.5, "Guest pressure or claim-adjusted headroom crossed the trial floor")
 
 
+def quota_chain(stock, path, cores):
+    ancestors = stock.cpu_bandwidth(path.parent)
+    quota, period = (path / "cpu.max").read_text().split()
+    require(cores in (1, 8) and quota.isdecimal() and period.isdecimal() and int(period) > 0
+            and int(quota) == cores * int(period), f"Transient workload requires the actual {100 * cores}% hard CPU quota")
+    leaf = dict(cpu_max=dict(quota_us=int(quota), period_us=int(period)),
+                delegates_cpu="cpu" in (path / "cgroup.subtree_control").read_text().split())
+    return [*ancestors, leaf]
+
+
 class Scope:
-    def __init__(self, stock, holder, unit):
+    def __init__(self, stock, holder, unit, cpu_quota):
         self.stock = stock
         self.group = stock.member_group(os.getpid())
         self.path = CGROUP / self.group.lstrip("/")
@@ -165,7 +175,8 @@ class Scope:
         self.pending = set()
         self.memory_events = stock.cgroup_events(self.path / "memory.events")
         require(not any(self.memory_events.get(key, 0) for key in stock.LIMIT_EVENTS), "The new scope has limit events")
-        self.cpu_chain = stock.cpu_bandwidth(self.path)
+        self.cpu_quota = cpu_quota
+        self.cpu_chain = quota_chain(stock, self.path, self.cpu_quota)
 
     def read_members(self):
         return {int(pid) for pid in (self.path / "cgroup.procs").read_text().split()}
@@ -180,10 +191,7 @@ class Scope:
             require(self.stock.member_group(self.holder.process.pid) != self.group, "Reservation holder joined the workload")
         require(self.holder.process.pid not in self.read_members(), "Holder PID appeared inside the workload scope")
         self.stock.verify_cpuset(path, self.stock.TASKSET_POLICY)
-        require(self.stock.cpu_bandwidth(path) == self.cpu_chain, "CPU quota chain changed")
-        leaf_cpu = self.cpu_chain[-1]["cpu_max"]
-        require(leaf_cpu is not None and leaf_cpu["quota_us"] == 8 * leaf_cpu["period_us"],
-                "Transient workload requires the actual 800% hard CPU quota")
+        require(quota_chain(self.stock, path, self.cpu_quota) == self.cpu_chain, "CPU quota chain changed")
         require(self.stock.integer(path / "memory.max") == MEMORY
                 and self.stock.integer(path / "memory.swap.max") == 0, "Scope hard memory or swap cap changed")
 
@@ -252,6 +260,7 @@ class Scope:
         return dict(processes=rows, members_before=first, members_after=second, new_at_tail=unsettled,
                     tail_absent_before_identification=departed,
                     memory_current_bytes=charged, memory_peak_bytes=self.stock.integer(self.path / "memory.peak"),
+                    cpu_quota_chain=self.cpu_chain, memory_max_bytes=MEMORY, swap_max_bytes=0,
                     swap_bytes=swap, memory_events=events, **capacity(work, backing, expected_claim, charged))
 
     def validate_sample(self, sample):
@@ -305,7 +314,7 @@ def run(args):
             == "ext4", "The workload directory requires ext4")
     holder = Holder(args.common, args.owner, args.holder_pid, args.holder_start_ticks)
     output.mkdir(mode=0o700)
-    scope = Scope(stock_module(), holder, args.unit)
+    scope = Scope(stock_module(), holder, args.unit, args.cpu_quota)
     require(scope.read_members() == {os.getpid()}, "Transient scope contains additional initial processes")
     claim = args.claim_mib * MIB
     interrupted = None
@@ -414,7 +423,7 @@ def run(args):
            invocation=scope.invocation, cgroup=scope.group, cgroup_id=scope.cgroup_id, hold=hold,
            holder_pid=args.holder_pid, holder_start_ticks=args.holder_start_ticks,
            process_generations=sorted(scope.seen | {(pid, child.ticks)}), original_pid=pid,
-           original_wait=original_wait, returncode=os.waitstatus_to_exitcode(original_wait),
+           original_wait=original_wait, returncode=os.waitstatus_to_exitcode(original_wait), cpu_quota=args.cpu_quota,
            retired_pidfds=scope.retired,
            observations_sha256=ledger_sha256))
     return int(hold is not None or original_wait != 0)
@@ -457,6 +466,8 @@ def main():
     for field in ("work", "backing"):
         inside.add_argument(f"--{field}", type=Path, required=True)
     inside.add_argument("--unit", required=True)
+    inside.add_argument("--cpu-quota", type=int, choices=(1, 8), default=8,
+                        help="Use eight CPU equivalents for the trial or one for the approved build only")
     inside.add_argument("command", nargs=argparse.REMAINDER)
     outside.add_argument("--unit-wait", type=int, required=True)
     args = parser.parse_args()
