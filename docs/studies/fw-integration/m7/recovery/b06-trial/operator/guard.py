@@ -85,6 +85,12 @@ class Process:
         current = identity(self.pid)
         return current is not None and current[0] == self.ticks
 
+    def fd_pid(self):
+        rows = Path(f"/proc/self/fdinfo/{self.fd}").read_text().splitlines()
+        values = [line.split()[1] for line in rows if line.startswith("Pid:")]
+        require(len(values) == 1 and values[0].lstrip("-").isdecimal(), "Original pidfd identity is unavailable")
+        return int(values[0])
+
     def close(self):
         os.close(self.fd)
 
@@ -171,6 +177,7 @@ class Scope:
         scope_owner = identity(os.getpid())[0]
         self.known = {os.getpid(): Process(os.getpid(), scope_owner)}
         self.seen = {(os.getpid(), scope_owner)}
+        self.owned_parents = {next(iter(self.seen)): None}
         self.retired = []
         self.pending = set()
         self.memory_events = stock.cgroup_events(self.path / "memory.events")
@@ -195,21 +202,53 @@ class Scope:
         require(self.stock.integer(path / "memory.max") == MEMORY
                 and self.stock.integer(path / "memory.swap.max") == 0, "Scope hard memory or swap cap changed")
 
+    def exited_generation(self, process, observed=None):
+        pid, ticks = process.pid, process.ticks
+        lineage = self.owned_parents.get((pid, ticks))
+        require(lineage is not None and process.exited(), f"Unproved owned whole-process exit for {pid}")
+        parent, parent_ticks = lineage
+        require(observed is None or observed[:2] == (ticks, parent),
+                f"Retiring numeric PID or parent was already observed to change for {pid}")
+        before_pid = process.fd_pid()
+        before = identity(pid)
+        if before is None:
+            require(before_pid == -1 and identity(pid) is None and process.fd_pid() == -1,
+                    f"Retiring scope member not consistently absent for {pid}")
+            return dict(pid=pid, start_ticks=ticks, parent_pid=parent, parent_start_ticks=parent_ticks,
+                        recorded_fd_pid=-1, proof="absent-after-group-pidfd-exit")
+        require(before_pid == pid and before == (ticks, parent, "Z"),
+                f"Retiring scope member changed pidfd, parent, generation or state for {pid}")
+        ancestor = self.known.get(parent)
+        require(ancestor is not None and ancestor.ticks == parent_ticks and ancestor.fd_pid() == parent
+                and not ancestor.exited(), f"Retiring member has no continuing live parent binding for {pid}")
+        parent_before = identity(parent)
+        require(parent_before is not None and parent_before[0] == parent_ticks and parent_before[2] != "Z"
+                and self.stock.member_group(parent) == self.group, f"Retiring member's original parent changed for {pid}")
+        group = self.stock.member_group(pid)
+        after, parent_after = identity(pid), identity(parent)
+        require(group == self.group and after == before and process.fd_pid() == pid and process.exited()
+                and parent_after is not None and parent_after[:2] == parent_before[:2] and parent_after[2] != "Z"
+                and ancestor.fd_pid() == parent and not ancestor.exited(),
+                f"Retiring member changed scope, lineage, generation or exit state for {pid}")
+        return dict(pid=pid, start_ticks=ticks, parent_pid=parent, parent_start_ticks=parent_ticks,
+                    recorded_fd_pid=pid, proof="group-pidfd-exited")
+
     def process_rows(self):
         first = self.read_members()
         rows = {}
+        exiting = {}
         for pid in sorted(first | self.known.keys() | self.pending):
             before = identity(pid)
             old = self.known.get(pid)
             if old is not None and old.exited():
-                self.retired.append([pid, old.ticks])
-                old.close()
-                del self.known[pid]
-                old = None
+                exiting[pid] = self.exited_generation(old, before)
+                continue
             if before is None:
                 continue
-            if before[2] == "Z" and old is None:
-                require(pid not in first, f"Unexpected unbound zombie scope member for {pid}")
+            if before[2] == "Z":
+                require(old is not None, f"Unexpected unbound zombie scope member for {pid}")
+                require(old.exited(), f"Zombie leader has an unready whole-process pidfd for {pid}")
+                exiting[pid] = self.exited_generation(old, before)
                 continue
             try:
                 group = self.stock.member_group(pid)
@@ -226,39 +265,58 @@ class Scope:
                     require(old.ticks == before[0], f"Observed live PID reuse for {pid}")
                 proof = self.stock.locked_threads(pid, CPU_MASK, self.filter_count, start_ticks=before[0])
                 final_group = self.stock.member_group(pid)
+                require(final_group == group, f"Scope generation changed for {pid}")
                 final = identity(pid)
                 if final is None:
                     raise ProcessLookupError(pid)
-                require(final_group == group and final[:2] == before[:2],
-                        f"Scope or process generation changed for {pid}")
+                require(final[:2] == before[:2], f"Process generation or parent changed for {pid}")
+                if final[2] == "Z":
+                    raise ProcessLookupError(pid)
                 rows[pid] = dict(start_ticks=before[0], ppid=before[1], **proof)
             except (FileNotFoundError, ProcessLookupError, TypeError):
                 proc = self.known.get(pid)
-                require(proc is None and identity(pid) is None or proc is not None and proc.exited(),
-                        f"Live generation could not be sampled for {pid}")
+                if proc is not None and proc.exited():
+                    exiting[pid] = self.exited_generation(proc, before)
+                else:
+                    require(proc is None and identity(pid) is None, f"Live generation could not be sampled for {pid}")
         second = self.read_members()
+        for pid, attempted in exiting.items():
+            require(pid not in second, f"Retired member still listed in second scope census for {pid}")
+            witnessed = self.exited_generation(self.known[pid])
+            require(attempted["recorded_fd_pid"] != -1 or witnessed["recorded_fd_pid"] == -1,
+                    f"Retiring scope member reappeared after absence for {pid}")
+            witnessed["proof_before_census"] = attempted["proof"]
+            witnessed["fd_pid_before_census"] = attempted["recorded_fd_pid"]
+            witnessed["listed_before"], witnessed["listed_after"] = pid in first, False
+            exiting[pid] = witnessed
         unexplained = second - rows.keys()
         # New tasks admitted by the kernel between the two reads can be bound on the next sample.
         require(not (unexplained & first), "A continuing scope member lacks an exact generation")
-        gone_tail = sorted(self.pending - first - second - rows.keys())
-        self.pending = unexplained
+        gone_tail = sorted(self.pending - first - second - rows.keys() - exiting.keys())
         for pid in rows:
             if pid != os.getpid():
                 ppid = rows[pid]["ppid"]
                 require(ppid in rows and rows[ppid]["start_ticks"] <= rows[pid]["start_ticks"]
-                        and self.known[ppid].matches(), f"Unproved scope member or parent lineage for {pid}")
-        return rows, sorted(first), sorted(second), sorted(unexplained), gone_tail
+                        and self.known[ppid].matches() and not self.known[ppid].exited(),
+                        f"Unproved scope member or parent lineage for {pid}")
+        self.pending = unexplained
+        self.owned_parents.update({(pid, row["start_ticks"]): (row["ppid"], rows[row["ppid"]]["start_ticks"])
+                                   for pid, row in rows.items() if pid != os.getpid()})
+        for pid, witness in exiting.items():
+            self.retired.append([pid, witness["start_ticks"]])
+            self.known.pop(pid).close()
+        return rows, sorted(first), sorted(second), sorted(unexplained), gone_tail, list(exiting.values())
 
     def sample(self, work, backing, expected_claim, *, check_holder=True):
         if check_holder:
             self.holder.check()
         self.validate(check_holder)
-        rows, first, second, unsettled, departed = self.process_rows()
+        rows, first, second, unsettled, departed, exits = self.process_rows()
         charged = self.stock.integer(self.path / "memory.current")
         swap = self.stock.integer(self.path / "memory.swap.current")
         events = self.stock.cgroup_events(self.path / "memory.events")
         return dict(processes=rows, members_before=first, members_after=second, new_at_tail=unsettled,
-                    tail_absent_before_identification=departed,
+                    tail_absent_before_identification=departed, verified_exits=exits,
                     memory_current_bytes=charged, memory_peak_bytes=self.stock.integer(self.path / "memory.peak"),
                     cpu_quota_chain=self.cpu_chain, memory_max_bytes=MEMORY, swap_max_bytes=0,
                     swap_bytes=swap, memory_events=events, **capacity(work, backing, expected_claim, charged))
@@ -288,15 +346,19 @@ def signal_original(child, group, stock):
     return True
 
 
-def reap_children():
+def record_adopted_waits(stream, hold):
     while True:
         try:
-            pid, status = os.waitpid(-1, os.WNOHANG)
+            adopted_pid, status = os.waitpid(-1, os.WNOHANG)
         except ChildProcessError:
-            return
-        if not pid:
-            return
-        yield pid, status
+            return hold, True
+        if not adopted_pid:
+            return hold, False
+        returncode = os.waitstatus_to_exitcode(status)
+        append(stream, "adopted_wait", pid=adopted_pid, wait_status=status, returncode=returncode)
+        if returncode and hold is None:
+            hold = f"Adopted process {adopted_pid} did not wait cleanly (exit {returncode})"
+            append(stream, "held", reason=hold)
 
 
 def run(args):
@@ -399,9 +461,8 @@ def run(args):
                 append(stream, "original_wait", pid=pid, start_ticks=child.ticks, wait_status=original_wait,
                        returncode=os.waitstatus_to_exitcode(original_wait))
             if original_wait is not None:
-                for adopted_pid, status in reap_children():
-                    append(stream, "adopted_wait", pid=adopted_pid, wait_status=status)
-                if scope.read_members() == {os.getpid()} and all(
+                hold, children_exhausted = record_adopted_waits(stream, hold)
+                if children_exhausted and scope.read_members() == {os.getpid()} and all(
                     proc.pid == os.getpid() or proc.exited() for proc in scope.known.values()
                 ):
                     try:
