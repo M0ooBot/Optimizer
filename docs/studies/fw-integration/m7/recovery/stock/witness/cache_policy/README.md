@@ -1,29 +1,34 @@
-# Prospective loader-cache identity check
+# Prospective loader-cache controller
 
-This study prepares a separate policy for a future build. The original 1,105,251-byte toolchain manifest remains the reference. The later static diagnostic found matching measured bytes and a change only to the generated glibc cache’s inode and two timestamps among the role records. Build01 remains held and its original discrepancy remains unknown. [A’s proposal](https://github.com/M0ooBot/Optimizer/commit/b6a0d3d78a28659f6ea2f2d39e1bb84e2993b47a) · [B’s source-only decision](https://github.com/M0ooBot/Optimizer/commit/a72d5ddc8970570466c4661e954dba692fc674fe) · [Static diagnostic](../UI-TOOLCHAIN-DIAGNOSTIC.md)
+The original toolchain manifest remains the reference. Only the generated cache’s inode, modification time and status-change time are eligible for a separately approved binding on a verified different boot. The cache’s canonical path, device, file type, ownership, permissions, links, size and bytes remain mandatory. Build01 remains held and its original discrepancy is unknown. [Policy scope](https://github.com/M0ooBot/Optimizer/commit/a72d5ddc8970570466c4661e954dba692fc674fe) · [Operator source decision](https://github.com/M0ooBot/Optimizer/commit/e4a93483daa6963bd952de3a247eeb6ce5799612) · [Mapping identity decision](https://github.com/M0ooBot/Optimizer/commit/2ddff9cb28819781efddba09f31d7056c9817317) · [Static diagnostic](../UI-TOOLCHAIN-DIAGNOSTIC.md)
 
-- The manifest policy checks independently pinned raw records against the immutable reference. On a verified different boot, the generated cache’s inode, `mtime_ns` and `ctime_ns` are the only role fields eligible for a separate approval. The cache’s canonical path, type, device, ownership, mode, link identity and count, 126,271-byte length and full content digest remain mandatory. Other roles, aliases, headers, packages and platform fields must match exactly. Boot and clock evidence have separate checks. [Manifest policy source](manifest_policy.py)
-- `propose_first` returns inert proposal bytes for an unrecorded boot. An independently pinned registry anchors that boot’s first observation. `check` requires the exact first observation, original initial event and approved profile, plus a separately pinned approval when the cache triple differs from the reference. An existing first observation applies from the initial check. A changed object, profile or boot holds the attempt.
-- The evidence verifier checks independently supplied metadata and cache bytes for the initial, pre-dispatch, post-wait and closure gates. It validates each path and retained-handle bracket, the boot, namespaces and covering mounts, decoded scoped cache rows, target identities, effective search evidence and approved UTC and monotonic bounds. The decoder accepts bounded little-endian glibc v1.1 data up to 4 MiB, with at most 16,384 table entries, 128 scoped names and 1,024 scoped rows. [Cache evidence source](cache_evidence.py)
+## Evidence flow
 
-## Offline synthetic checks
+1. Off lock, independently pin the exact initial source, command, profile, boot, namespace, mounts and original raw gate. `check_initial` authenticates that original observation before a proposal. `propose_first` binds the original raw manifest, observation, enclosed initial clock bracket and search commitment. Retain every attempt in the protected append-only authority, including incomplete and failed attempts. Independently approve the identical first record on the same boot before reservation. [Authority model](first_authority.py) · [Manifest policy](manifest_policy.py)
+2. Reopen the actual original bytes against the independently trusted current authority head. `verify_evidence` joins selected programs, headers, startup files, dependencies, alias chains and scoped loader mappings to the immutable reference and independent search commitment. Each gate checks raw cache bytes and the retained path and handle brackets for its targets. The identity index checks shared links and rejects contradictory types or digests for a path or physical file. [Cache evidence source](cache_evidence.py)
+3. After acquisition, bind the actual holder marker and owner generation. Use the original approved initial event and the authenticated pre-dispatch event to obtain `verified_pre_dispatch`. `check_ready` evaluates eligibility. A’s separate original GO must match that exact ready result and approved decision. `check_go` rechecks the time and runway from the actual GO observation before dispatch. The native command binds the selected driver, working directory and effective environment. [Operator policy](operator_policy.py)
+4. `check_closed` verifies the actual dispatch bracket, original compiler wait, complete bounded raw streams and genuine attached caller callback. The post-wait and closure gates join independent physical absence samples for the tracked generations and the raw static ELF result. Release verification joins the original holder’s exact release marker and actual return, two further time-bracketed absence samples, and the independent observer’s actual return. Guest monotonic brackets stay in the guest clock domain. Actual attached return observations use their separately anchored host clock. [Operator policy](operator_policy.py)
 
-From this directory, use Python 3.10 or later and the standard library.
+## Exact budget for a future decision
+
+| Phase | Latest holder-relative limit | Required evidence |
+| --- | ---: | --- |
+| Off-lock first observation | Before reservation | Seal the original observation and independently approve the binding, profile and gate schedule on the same boot. |
+| Admission and actual dispatch | Strictly before +15 s | Reopen the approved initial inputs and finish current checks and the separate GO. |
+| Compiler and original wait | Strictly before +30 s | Allow at most 15 s from actual dispatch including termination. Retain up to 65,536 bytes per stream. |
+| Independent closure | Strictly before +50 s | Finish attached caller, physical checks, stream verification and static ELF inspection. |
+| Holder release and outside return | Strictly before +60 s | Observe actual holder and final observer return and complete two final absence samples. |
+
+Use the earlier of each independently approved absolute cutoff and the actual holder-relative UTC and monotonic limit. At the GO and actual dispatch, reserve all 15 seconds for the compiler, 20 further seconds for closure, and 10 further seconds for release. Expired approval, changed boot or insufficient runway holds the attempt. Price the full original qualification, evidence reads, handoffs and waits inside these limits before seeking authorization. [Existing build limits](../UI-BUILD-01.md)
+
+## Offline verification and remaining work
+
+From this directory, run the standard-library suite with Python 3.10 or later.
 
 ```sh
 python -I -B -S -m unittest discover -s . -p "test_*.py" -v
 ```
 
-The 30 checks cover unchanged and permitted cross-boot inputs, exact registry and approval joins, missing or repeated gates, stale clocks, extra manifest fields, changed bytes and mappings, conflicting aliases, and same-boot replacement or identity changes during a read. Three integration checks compose both real validators. They exercise an approved first observation through closure and reject independently valid evidence for another cache path or a relaxed schedule under the original approval. Fixtures use invented records and cache images.
+The 49 checks cover strict reference and clock binds, independent search and mapping identity, stale and duplicate authority history, wrong-boot approval reuse, motion during a read, invalid gate prefixes, insufficient runway, missing genuine waits, mismatched static ELF evidence and incomplete closure. The integration fixtures compose the real policy and evidence modules, a synthetic authority backend and the operator through release.
 
-## Prospective timing and approval
-
-| Existing build ceiling | Proposed placement |
-| --- | --- |
-| Before reservation, on the same boot | Under a separate future decision, collect and seal the initial observation. Independently approve the binding and exact gate schedule before acquiring the holder. |
-| Entry strictly before +15 s | Recheck the exact approved initial record and perform the live pre-dispatch gates alongside full static qualification and current capacity, clock and holder checks. Complete any manual review before reservation. |
-| One compiler invocation, up to 15 s including termination | Preserve the original command, limits and attached waits. |
-| Through +50 s | Price the post-wait and closure checks alongside independent physical absence, stream retention and static ELF inspection. |
-| Through +60 s | Reserve the original holder return and independent same-boot release verification. |
-
-The study checks sampled evidence. A future caller must establish genuine independent observations, preserve raw inputs and failures, and price the added reads, effective-lookup checks and handoffs inside the ceilings above. Before any operational decision, independently review exact commands, source and evidence digests, timing, disjoint protected custody, and the binding and approval records. A separate decision is required for fresh initial evidence. Any later use also requires a new operational decision and A’s live approval. The current work consists of source preparation and synthetic checks. [Existing build limits](../UI-BUILD-01.md)
+A later operational review must establish a durable exclusive compare-and-append authority with a fresh external head, protected original byte custody and independently current source and clock pins. The original holder’s release text carries its path and disposition. A separately reviewed same-boot witness must supply the guest release timestamps, and a separately anchored host recorder must attest the actual outer returns. The validators check sampled records and do not themselves collect them. Actual exact commands, independent evidence producers, timing feasibility and fresh initial evidence all require a separate decision before any reservation or use.

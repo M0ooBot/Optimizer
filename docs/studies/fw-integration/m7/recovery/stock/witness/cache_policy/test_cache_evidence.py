@@ -2,11 +2,12 @@
 
 import copy
 import hashlib
+import posixpath
 import stat
 import struct
 import unittest
 
-from cache_evidence import EvidenceError, GATES, MAGIC, decode_scoped_cache, verify_evidence
+from cache_evidence import EvidenceError, GATES, MAGIC, decode_scoped_cache, verify_evidence as evaluate
 
 
 def image(rows):
@@ -89,6 +90,43 @@ def example():
     return approved, events, [raw] * 4
 
 
+def reference_inputs(approved):
+    """Make independent synthetic reference inputs for the positive fixture."""
+    def role(expected, elf=None):
+        identity = expected["identity"]
+        return {"canonical": identity["canonical"], "elf": elf,
+                "file": {"stamp": identity["stamp"], "sha256": expected["sha256"]},
+                "links": [{k: v for k, v in node.items() if k != "mount_id"} for node in identity["links"]]}
+
+    search = approved["search"]
+    roles = {expected["path"]: role(expected) for expected in [approved["cache"], *approved["targets"].values()]}
+    program_roles = {name: entry["path"] for name, entry in search["programs"].items()}
+    startup_roles = {name: entry["path"] for name, entry in search["startup_files"].items()}
+    for i, (name, entry) in enumerate((*search["programs"].items(), *search["startup_files"].items()), 300):
+        elf = ({"interpreter": [search["interpreter"]], "needed": list(search["dependencies"])} if name == "driver"
+               else None)
+        roles[entry["path"]] = role(file(entry["path"], i, 200, entry["sha256"]), elf)
+    header_records, header_sets = {}, {}
+    for i, (name, entry) in enumerate(search["headers"].items(), 400):
+        tree, leaf = posixpath.split(entry["path"])
+        header_records[name] = [tree, leaf]
+        header_sets.setdefault(tree, {})[leaf] = role(file(entry["path"], i, 60, entry["sha256"]))
+    aliases = {path: {"canonical": path, "links": [], "stamp": [13, i, stat.S_IFDIR | 0o755, 0, 0, 1, 40, 81, 83]}
+               for i, path in enumerate(search["untraversed_aliases"], 500)}
+    reference = {"roles": roles, "header_sets": header_sets, "include_directory_aliases_not_traversed": aliases}
+    commitment = {"search": search, "mappings": approved["mappings"], "program_roles": program_roles,
+                  "startup_roles": startup_roles, "header_records": header_records,
+                  "target_roles": {path: {"role": path, "links": row["identity"]["links"]}
+                                   for path, row in approved["targets"].items()}}
+    return copy.deepcopy(reference), copy.deepcopy(commitment)
+
+
+def verify_evidence(approved, events, raw, *, reference=None, search_reference=None, **options):
+    baseline, commitment = reference_inputs(example()[0])
+    return evaluate(approved, events, raw, reference=reference if reference is not None else baseline,
+                    search_reference=search_reference if search_reference is not None else commitment, **options)
+
+
 class CacheEvidenceTests(unittest.TestCase):
     def test_unchanged_and_initial_only(self):
         a, events, raw = example()
@@ -101,6 +139,16 @@ class CacheEvidenceTests(unittest.TestCase):
         self.assertEqual(whole["cache_stamp"], a["cache"]["identity"]["stamp"])
         for key in ("scope_sha256", "cache_sha256", "mapping_sha256", "search_sha256"):
             self.assertEqual(whole[key], first[key])
+
+    def test_explicit_pre_dispatch_prefix_is_not_first_or_closure(self):
+        a, events, raw = example()
+        pre = verify_evidence(a, events[:2], raw[:2], pre_dispatch_only=True)
+        self.assertEqual((pre["phase"], pre["gates"]), ("pre_dispatch", list(GATES[:2])))
+        for seq, images, options in ((events[:1], raw[:1], {"pre_dispatch_only": True}),
+                                     (events[:2], raw[:2], {}),
+                                     (events[:1], raw[:1], {"first_only": True, "pre_dispatch_only": True})):
+            with self.assertRaises(EvidenceError):
+                verify_evidence(a, seq, images, **options)
 
     def test_new_boot_requires_its_own_exact_sample_expectations(self):
         a, events, raw = example()
@@ -198,12 +246,74 @@ class CacheEvidenceTests(unittest.TestCase):
         for event in events:
             for key in (alias_path, direct_path):
                 event["targets"][key] = read(a["targets"][key])
-        self.assertEqual(verify_evidence(a, events, raw)["phase"], "through_close")
+        ref, expected = reference_inputs(a)
+        self.assertEqual(verify_evidence(a, events, raw, reference=ref, search_reference=expected)["phase"], "through_close")
         alias["links"][0]["stamp"][7] += 1
         for event in events:
             event["targets"][alias_path] = read(a["targets"][alias_path])
-        with self.assertRaises(EvidenceError):
-            verify_evidence(a, events, raw)
+        ref, expected = reference_inputs(a)
+        with self.assertRaisesRegex(EvidenceError, "conflicting object type or identity for a path"):
+            verify_evidence(a, events, raw, reference=ref, search_reference=expected)
+
+    def test_resealed_program_startup_and_header_do_not_replace_reference(self):
+        for section, name in (("programs", "driver"), ("startup_files", "startup"), ("headers", "header")):
+            with self.subTest(section=section):
+                approved, events, raw = example()
+                original, independent = reference_inputs(approved)
+                approved["search"][section][name]["sha256"] = "0" * 64
+                for event in events:
+                    event["search"] = copy.deepcopy(approved["search"])
+                with self.assertRaisesRegex(EvidenceError, "independent commitment"):
+                    verify_evidence(approved, events, raw, reference=original, search_reference=independent)
+                # Even a commitment with a consistent replacement cannot override the immutable file record.
+                independent["search"] = copy.deepcopy(approved["search"])
+                with self.assertRaisesRegex(EvidenceError, "immutable reference"):
+                    verify_evidence(approved, events, raw, reference=original, search_reference=independent)
+
+    def test_resealed_mapping_target_remains_bound_to_reference(self):
+        a, events, raw = example()
+        reference, commitment = reference_inputs(a)
+        target = a["targets"]["/sample/lib/alias.so"]
+        target["sha256"] = "0" * 64
+        for event in events:
+            event["targets"][target["path"]] = read(target)
+        with self.assertRaisesRegex(EvidenceError, "loader mapping target differs"):
+            verify_evidence(a, events, raw, reference=reference, search_reference=commitment)
+
+    def test_globally_conflicting_cache_path_and_link_fails_despite_consistent_receipts(self):
+        a, events, raw = example()
+        target = a["targets"]["/sample/lib/alias.so"]
+        first = target["identity"]["links"][0]
+        first["target"] = a["cache"]["path"]
+        target["identity"]["links"].append({
+            "path": a["cache"]["path"], "target": target["identity"]["canonical"], "mount_id": 5,
+            "stamp": [13, 216, stat.S_IFLNK | 0o777, 0, 0, 1, 20, 73, 79],
+        })
+        for event in events:
+            event["targets"][target["path"]] = read(target)
+        reference, commitment = reference_inputs(a)
+        with self.assertRaisesRegex(EvidenceError, "conflicting object type or identity for a path"):
+            verify_evidence(a, events, raw, reference=reference, search_reference=commitment)
+
+    def test_same_physical_target_requires_equal_digests_and_allows_consistent_shared_file(self):
+        a, events, raw = example()
+        library = a["targets"]["/sample/lib/core.so"]
+        alias = a["targets"]["/sample/lib/alias.so"]
+        loader = a["targets"]["/sample/lib/loader.so"]
+        library["identity"]["stamp"][5] = 2
+        alias["identity"]["stamp"] = copy.deepcopy(library["identity"]["stamp"])
+        loader["identity"]["stamp"] = copy.deepcopy(library["identity"]["stamp"])
+        for event in events:
+            event["targets"] = {path: read(value) for path, value in a["targets"].items()}
+        reference, commitment = reference_inputs(a)
+        with self.assertRaisesRegex(EvidenceError, "digest for a physical identity"):
+            verify_evidence(a, events, raw, reference=reference, search_reference=commitment)
+        loader["sha256"] = library["sha256"]
+        for event in events:
+            event["targets"][loader["path"]] = read(loader)
+        reference, commitment = reference_inputs(a)
+        self.assertEqual(verify_evidence(a, events, raw, reference=reference, search_reference=commitment)["phase"],
+                         "through_close")
     def test_missing_repeated_and_reordered_checks_fail(self):
         a, events, raw = example()
         for track, images in ((events[:-1], raw[:-1]), (events[:2] + [events[1]] + events[3:], raw),

@@ -1,93 +1,102 @@
-"""Exercise the actual policy-to-evidence join with synthetic inputs only."""
-
+"""Exercise the real cache, first authority and operator joins on synthetic bytes."""
 import copy
+import json
 import unittest
 from unittest.mock import patch
 
 import manifest_policy as policy
-from cache_evidence import EvidenceError, verify_evidence
-from test_cache_evidence import example, read
-from test_manifest_policy import DECISION, pinned, stamp, synthetic
+import operator_policy as operator
+from cache_evidence import verify_evidence
+from test_cache_evidence import example, read, reference_inputs
+from test_manifest_policy import OLD, pinned, retain_first, stamp, synthetic
+from test_operator_policy import clock, fixture, select
 
 
 class CachePolicyIntegrationTests(unittest.TestCase):
     def setUp(self):
-        self.profile, self.events, self.cache_reads = example()
-        self.boot = self.profile["boot_id"]
+        self.profile, self.gate_shapes, self.cache_reads = example()
+        self.profile["schedule"] = {
+            "not_before_utc_ns": clock(-8)["utc_ns"],
+            "gates": {gate: clock(at)["utc_ns"] for gate, at in zip(operator.GATES, (-4, 15, 28, 50))}}
         cache = self.profile["cache"]
-        cache["path"] = policy.CACHE_PATH
-        cache["identity"]["canonical"] = policy.CACHE_PATH
-        for event in self.events:
-            event["cache_read"] = read(cache)
-
-        self.current = synthetic(self.boot)
-        self.current["identity"].update(utc_before_ns=1001, utc_after_ns=1004)
-        stamp(self.current)[:] = cache["identity"]["stamp"]
-        self.current["roles"][policy.CACHE_PATH]["file"]["sha256"] = cache["sha256"]
+        cache["path"] = cache["identity"]["canonical"] = policy.CACHE_PATH
+        for gate in self.gate_shapes:
+            gate["cache_read"] = read(cache)
+        native_reference, search_reference = reference_inputs(self.profile)
+        self.current = synthetic(self.profile["boot_id"])
+        self.current.update(native_reference)
+        row = self.current["roles"][policy.CACHE_PATH]
+        row["package_matches"] = []
+        row["file"]["md5"] = "f" * 32
+        self.current["identity"].update(
+            utc_before_ns=clock(-6)["utc_ns"]+2, utc_after_ns=clock(-5)["utc_ns"]-1,
+            monotonic_before_ns=clock(-6)["monotonic_after_ns"]+1,
+            monotonic_after_ns=clock(-5)["monotonic_before_ns"]-1)
         reference = copy.deepcopy(self.current)
-        reference["identity"]["boot_id"] = synthetic()["identity"]["boot_id"]
-        stamp(reference)[1] -= 1
-        stamp(reference)[7] -= 1
-        stamp(reference)[8] -= 1
-        self.reference = policy.canonical(reference)
-        constants = patch.multiple(
-            policy,
-            REFERENCE_BYTES=len(self.reference),
-            REFERENCE_SHA256=policy._sha(self.reference),
-            CACHE_BYTES=len(self.cache_reads[0]),
-            CACHE_SHA256=cache["sha256"],
-        )
+        reference["identity"]["boot_id"] = OLD
+        for index in policy.STAMP_TRIPLE:
+            stamp(reference)[index] -= 1
+        self.reference = reference
+        self.reference_raw = policy.canonical(reference)
+        self.search_reference = pinned(search_reference)
+        constants = patch.multiple(policy, REFERENCE_BYTES=len(self.reference_raw),
+                                   REFERENCE_SHA256=policy._sha(self.reference_raw),
+                                   CACHE_BYTES=len(self.cache_reads[0]), CACHE_SHA256=cache["sha256"])
         constants.start()
         self.addCleanup(constants.stop)
-        self.registry = {"schema": policy.REGISTRY_SCHEMA, "reference_sha256": policy.REFERENCE_SHA256, "entries": []}
 
-    def inputs(self, profile, events, cache_reads):
-        manifest, evidence_profile, gates = pinned(self.current), pinned(profile), pinned(events)
-        observation = pinned({
-            "schema": policy.OBSERVATION_SCHEMA,
-            "boot_id": self.boot,
-            "collector_sha256": policy.COLLECTOR_SHA256,
-            "manifest_sha256": manifest.sha256,
-            "profile_sha256": evidence_profile.sha256,
-            "events_sha256": gates.sha256,
-        })
-        return dict(reference_raw=self.reference, manifest=manifest, observation=observation,
-                    evidence_profile=evidence_profile, events=gates, cache_reads=cache_reads,
-                    registry=pinned(self.registry), expected_boot=self.boot)
+    def inputs(self, profile, events):
+        manifest, expected_profile = pinned(self.current), pinned(profile)
+        observation = pinned({"schema": policy.OBSERVATION_SCHEMA, "boot_id": profile["boot_id"],
+                              "collector_sha256": policy.COLLECTOR_SHA256, "manifest_sha256": manifest.sha256,
+                              "profile_sha256": expected_profile.sha256, "initial_event_sha256": pinned(events[:1]).sha256})
+        return dict(reference_raw=self.reference_raw, manifest=manifest, observation=observation,
+                    evidence_profile=expected_profile, events=pinned(events),
+                    cache_reads=self.cache_reads[:len(events)], expected_boot=profile["boot_id"],
+                    search_reference=self.search_reference)
 
-    def approve_first(self):
-        raw = policy.propose_first(**self.inputs(self.profile, self.events[:1], self.cache_reads[:1]))
-        first = policy.Pinned(raw, policy._sha(raw))
-        approval = pinned({"schema": policy.APPROVAL_SCHEMA, "boot_id": self.boot,
-                           "first_observation_sha256": first.sha256, "decision_sha256": DECISION})
-        self.registry["entries"].append({"boot_id": self.boot, "first_observation_sha256": first.sha256,
-                                         "approval_sha256": approval.sha256})
-        return dict(first_observation=first, approval=approval, decision_sha256=DECISION)
+    def bind(self, profile, events, initial):
+        authenticated = operator.check_initial(initial[0], trusted_sha256=initial[1])
+        self.assertEqual(authenticated["initial_event_sha256"], pinned(events[:1]).sha256)
+        _, authority = retain_first(self.inputs(profile, events[:1]))
+        before = policy.check(**self.inputs(profile, events[:2]), **authority, pre_dispatch_only=True)
+        after = policy.check(**self.inputs(profile, events), **authority)
+        return before, after
 
-    def test_real_join_first_and_through_closure(self):
-        authority = self.approve_first()
-        initial = policy.check(**self.inputs(self.profile, self.events[:1], self.cache_reads[:1]),
-                               **authority, first_only=True)
-        closed = policy.check(**self.inputs(self.profile, self.events, self.cache_reads), **authority)
-        self.assertEqual(initial["status"], "verified_initial")
-        self.assertEqual(closed["status"], "verified_through_closure")
+    def test_real_first_authority_evidence_and_operator_through_release(self):
+        original, pins = fixture(original_evidence=(self.profile, self.gate_shapes), bind_authority=self.bind)
+        ready, ready_pins = select(original, pins, operator.READY)
+        self.assertEqual(operator.check_ready(ready, trusted_sha256=ready_pins)["status"],
+                         "eligible_for_separate_dispatch")
+        self.assertEqual(operator.check_closed(original, trusted_sha256=pins)["status"],
+                         "verified_sampled_through_release")
 
     def test_consistent_evidence_for_another_cache_path_cannot_bind(self):
-        profile, events = copy.deepcopy(self.profile), copy.deepcopy(self.events[:1])
+        profile, shapes = copy.deepcopy(self.profile), copy.deepcopy(self.gate_shapes)
         cache = profile["cache"]
         cache["path"] = cache["identity"]["canonical"] = "/sample/other-cache"
-        events[0]["cache_read"] = read(cache)
-        self.assertEqual(verify_evidence(profile, events, self.cache_reads[:1], first_only=True)["phase"], "first")
+        for shape in shapes:
+            shape["cache_read"] = read(cache)
+
+        def reject(other_profile, events, initial):
+            alternate_reference, commitment = reference_inputs(other_profile)
+            valid = verify_evidence(other_profile, events[:1], self.cache_reads[:1], reference=alternate_reference,
+                                    search_reference=commitment, first_only=True)
+            self.assertEqual(valid["phase"], "first")
+            retain_first(self.inputs(other_profile, events[:1]))
+
         with self.assertRaisesRegex(policy.PolicyError, "different cache path"):
-            policy.propose_first(**self.inputs(profile, events, self.cache_reads[:1]))
+            fixture(original_evidence=(profile, shapes), bind_authority=reject)
 
     def test_valid_relaxed_schedule_cannot_reuse_first_approval(self):
-        authority = self.approve_first()
-        profile, events = copy.deepcopy(self.profile), copy.deepcopy(self.events)
-        profile["schedule"]["gates"]["closure"] += 1000
-        events[-1]["after"]["utc_ns"] += 200
-        with self.assertRaises(EvidenceError):
-            verify_evidence(self.profile, events, self.cache_reads)
-        self.assertEqual(verify_evidence(profile, events, self.cache_reads)["phase"], "through_close")
-        with self.assertRaises(policy.PolicyError):
-            policy.check(**self.inputs(profile, events, self.cache_reads), **authority)
+        def reject(profile, events, initial):
+            _, authority = retain_first(self.inputs(profile, events[:1]))
+            changed = copy.deepcopy(profile)
+            changed["schedule"]["gates"]["closure"] += operator.NS
+            valid = verify_evidence(changed, events, self.cache_reads,
+                                    reference=self.reference, search_reference=json.loads(self.search_reference.raw))
+            self.assertEqual(valid["phase"], "through_close")
+            policy.check(**self.inputs(changed, events), **authority)
+
+        with self.assertRaisesRegex(policy.PolicyError, "bytes differ from protected first observation"):
+            fixture(original_evidence=(self.profile, self.gate_shapes), bind_authority=reject)

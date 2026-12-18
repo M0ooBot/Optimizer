@@ -233,37 +233,136 @@ def check_clock(row):
     return row["utc_ns"], row["monotonic_before_ns"], row["monotonic_after_ns"]
 
 
-def verify_evidence(approved, events, cache_reads, *, first_only=False):
-    """Verify explicit initial evidence, or every approved gate through closure."""
+def reference_file(record, requested, index, requests):
+    require(absolute(requested) and absolute(record["canonical"]), "invalid toolchain reference path")
+    original = record["file"]
+    require(is_sha(original["sha256"]), "missing reference file digest")
+    stamp(original["stamp"], stat.S_ISREG)
+    canonical = record["canonical"]
+    index.add(canonical, "file", original["stamp"], original["sha256"])
+    index.links(record["links"])
+    binding = (canonical, original["stamp"], original["sha256"])
+    require(requests.setdefault(requested, binding) == binding, "conflicting identity for a requested path")
+
+
+class IdentityIndex:
+    def __init__(self):
+        self.paths = {}
+        self.physical = {}
+
+    def add(self, path, kind, fields, content):
+        node = (kind, fields, content)
+        require(self.paths.setdefault(path, node) == node, "conflicting object type or identity for a path")
+        require(self.physical.setdefault(tuple(fields[:2]), node) == node,
+                "conflicting type, metadata or digest for a physical identity")
+
+    def links(self, rows):
+        for link in rows:
+            require(absolute(link["path"]) and type(link["target"]) is str and link["target"],
+                    "invalid reference link")
+            stamp(link["stamp"], stat.S_ISLNK)
+            self.add(link["path"], "link", link["stamp"], link["target"])
+
+
+def toolchain_reference(approved, reference, search_reference):
+    """Join evidence to already authenticated, independent reference inputs."""
+    keys(search_reference, "search mappings program_roles startup_roles header_records target_roles", "search reference")
+    search = approved["search"]
+    require(digest(search) == digest(search_reference["search"]) and
+            digest(approved["mappings"]) == digest(search_reference["mappings"]),
+            "search or mappings differ from independent commitment")
+    roles, headers = reference["roles"], reference["header_sets"]
+    cache = approved["cache"]
+    cache_role = roles[cache["path"]]
+    cache_file = cache_role["file"]
+    observed = cache["identity"]
+    require(observed["canonical"] == cache_role["canonical"] and cache["sha256"] == cache_file["sha256"] and
+            digest([fields for i, fields in enumerate(observed["stamp"]) if i not in (1, 7, 8)]) ==
+            digest([fields for i, fields in enumerate(cache_file["stamp"]) if i not in (1, 7, 8)]) and
+            digest([{k: v for k, v in link.items() if k != "mount_id"} for link in observed["links"]]) ==
+            digest(cache_role["links"]), "cache evidence changed outside the immutable three-field policy")
+
+    index, requests = IdentityIndex(), {}
+    for path, row in roles.items():
+        if row.get("absent") is True:
+            continue
+        if path == cache["path"]:
+            row = {"canonical": observed["canonical"], "links": observed["links"],
+                   "file": {"stamp": observed["stamp"], "sha256": cache["sha256"]}}
+        reference_file(row, path, index, requests)
+    for tree, leaves in headers.items():
+        require(absolute(tree), "invalid header tree in reference")
+        for name, row in leaves.items():
+            path = posixpath.join(tree, name)
+            require(path.startswith(tree.rstrip("/") + "/"), "header leaves its reference tree")
+            reference_file(row, path, index, requests)
+    aliases = reference["include_directory_aliases_not_traversed"]
+    require(set(aliases) == set(search["untraversed_aliases"]), "untraversed aliases differ from reference")
+    for row in aliases.values():
+        require(absolute(row["canonical"]), "invalid canonical directory in reference")
+        stamp(row["stamp"], stat.S_ISDIR)
+        index.add(row["canonical"], "directory", row["stamp"], None)
+        index.links(row["links"])
+
+    for actual, expected in ((search["programs"], search_reference["program_roles"]),
+                             (search["startup_files"], search_reference["startup_roles"])):
+        require(type(expected) is dict and actual.keys() == expected.keys(), "missing native role commitment")
+        for name, role in expected.items():
+            require(actual[name] == {"path": role, "sha256": roles[role]["file"]["sha256"]},
+                    "native program or startup file differs from immutable reference")
+    committed_headers = search_reference["header_records"]
+    require(type(committed_headers) is dict and search["headers"].keys() == committed_headers.keys(),
+            "missing selected header commitment")
+    for name, location in committed_headers.items():
+        require(type(location) is list and len(location) == 2, "invalid header commitment")
+        tree, leaf = location
+        require(search["headers"][name] == {"path": posixpath.join(tree, leaf),
+                                             "sha256": headers[tree][leaf]["file"]["sha256"]},
+                "selected header differs from immutable reference")
+    driver = roles[search_reference["program_roles"]["driver"]]["elf"]
+    require(driver and driver["interpreter"] == [search["interpreter"]], "interpreter differs from reference driver")
+    needed = {name for row in roles.values() for name in (row.get("elf") or {}).get("needed", [])}
+    require(needed <= search["dependencies"].keys(), "known reference dependency missing from search scope")
+
+    targets, target_roles = approved["targets"], search_reference["target_roles"]
+    require(type(target_roles) is dict and targets.keys() == target_roles.keys(), "missing independent mapping target commitment")
+    for path, target in targets.items():
+        commitment = target_roles[path]
+        keys(commitment, "role links", "mapping target commitment")
+        role = roles[commitment["role"]]
+        identity = target["identity"]
+        require(identity["canonical"] == role["canonical"] and identity["stamp"] == role["file"]["stamp"] and
+                target["sha256"] == role["file"]["sha256"] and digest(identity["links"]) == digest(commitment["links"]),
+                "loader mapping target differs from immutable reference or approved aliases")
+        reference_file({"canonical": identity["canonical"], "links": identity["links"],
+                        "file": {"stamp": identity["stamp"], "sha256": target["sha256"]}}, path, index, requests)
+
+
+def verify_evidence(approved, events, cache_reads, *, reference, search_reference,
+                    first_only=False, pre_dispatch_only=False):
+    """Verify a requested approved gate prefix or every gate through closure."""
     try:
-        return _verify(approved, events, cache_reads, first_only)
+        return _verify(approved, events, cache_reads, reference, search_reference, first_only, pre_dispatch_only)
     except EvidenceError:
         raise
     except (KeyError, TypeError, ValueError, UnicodeError, struct.error) as exc:
         raise EvidenceError("malformed cache evidence") from exc
 
 
-def _verify(approved, events, cache_reads, first_only):
+def _verify(approved, events, cache_reads, reference, search_reference, first_only, pre_dispatch_only):
     keys(approved, "boot_id namespaces mounts source_sha256 cache mappings targets search schedule", "approved evidence")
     expected_scope = scope(approved)
     source, cache, mappings, targets = (approved[key] for key in ("source_sha256", "cache", "mappings", "targets"))
     require(is_sha(source) and type(mappings) is dict and mappings and type(targets) is dict,
             "exact source or decoded mapping approval missing")
     expected_file(cache, approved["mounts"])
-    canonical_targets = {}
     for path, expected in targets.items():
         expected_file(expected, approved["mounts"])
         identity = expected["identity"]
         require(expected["path"] == path and path != cache["path"] and identity["canonical"] != cache["identity"]["canonical"],
                 "target identity does not bind its mapping path")
-        physical = (identity["mount_id"], identity["stamp"], expected["sha256"])
-        canonical = identity["canonical"]
-        require(canonical_targets.setdefault(canonical, physical) == physical, "conflicting identity for a canonical target")
-    aliases = {}
-    for expected in (cache, *targets.values()):
-        for link in expected["identity"]["links"]:
-            require(aliases.setdefault(link["path"], link) == link, "conflicting identity for a shared link")
     search_policy(approved["search"], targets, mappings)
+    toolchain_reference(approved, reference, search_reference)
     schedule = approved["schedule"]
     keys(schedule, "not_before_utc_ns gates", "approved schedule")
     keys(schedule["gates"], "initial pre_dispatch post_wait closure", "approved gate schedule")
@@ -271,8 +370,10 @@ def _verify(approved, events, cache_reads, first_only):
     require(scalar(schedule["not_before_utc_ns"], 1) and all(scalar(x, 1) for x in deadlines)
             and all(a < b for a, b in zip([schedule["not_before_utc_ns"], *deadlines], deadlines)),
             "invalid approved gate deadlines")
-    require(type(first_only) is bool, "explicit verification phase required")
-    gates = GATES[:1] if first_only else GATES
+    require(type(first_only) is bool and type(pre_dispatch_only) is bool and not (first_only and pre_dispatch_only),
+            "explicit verification phase required")
+    phase, count = ("first", 1) if first_only else ("pre_dispatch", 2) if pre_dispatch_only else ("through_close", 4)
+    gates = GATES[:count]
     require(isinstance(events, (list, tuple)) and isinstance(cache_reads, (list, tuple))
             and len(events) == len(cache_reads) == len(gates), "required cache checks missing, repeated or extra")
     last_utc, last_mono = schedule["not_before_utc_ns"], 0
@@ -308,4 +409,4 @@ def _verify(approved, events, cache_reads, first_only):
             "cache_sha256": cache["sha256"], "cache_stamp": list(cache["identity"]["stamp"]),
             "mapping_sha256": digest({"mappings": mappings, "targets": targets}),
             "search_sha256": digest(approved["search"]), "gates": list(gates),
-            "phase": "first" if first_only else "through_close"}
+            "phase": phase}

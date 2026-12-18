@@ -7,11 +7,11 @@ import unittest
 from unittest.mock import patch
 
 import manifest_policy as policy
+from test_first_authority import ATTEMPT, OWNER, FakeAuthority, at, digest, objects
 
 OLD = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
 NEW = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
 THIRD = "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
-DECISION = "d" * 64
 
 
 def pinned(value):
@@ -23,7 +23,7 @@ def synthetic(boot=OLD):
     return {"schema": policy.MANIFEST_SCHEMA, "status": "identified_static",
             "identity": {"arch": "x86_64", "kernel": "example", "os_release": "example",
                          "boot_id": boot, "utc_before_ns": 110, "utc_after_ns": 120,
-                         "monotonic_before_ns": 15, "monotonic_after_ns": 25},
+                         "monotonic_before_ns": 504, "monotonic_after_ns": 510},
             "driver_version_slot": "test", "package_status_file": {"bytes": 1},
             "roles": {policy.CACHE_PATH: {"canonical": policy.CACHE_PATH, "links": [], "elf": None,
                 "package_matches": [], "file": {"stamp": [42, 8, stat.S_IFREG | 0o644, 0, 0, 1,
@@ -39,15 +39,52 @@ def stamp(doc):
     return doc["roles"][policy.CACHE_PATH]["file"]["stamp"]
 
 
-def fake_evidence(profile, events, cache_reads, *, first_only):
-    gates = ["initial"] if first_only else ["initial", "pre_dispatch", "post_wait", "closure"]
+def fake_evidence(profile, events, cache_reads, *, reference, search_reference, first_only, pre_dispatch_only):
+    phase = "first" if first_only else "pre_dispatch" if pre_dispatch_only else "through_close"
+    gates = ["initial", "pre_dispatch", "post_wait", "closure"][:{"first": 1, "pre_dispatch": 2, "through_close": 4}[phase]]
     if [row["gate"] for row in events] != gates or len(cache_reads) != len(events) or not all(cache_reads):
         raise ValueError("synthetic missing or changed open-file evidence")
     digest = lambda data: policy._sha(policy.canonical(data))
     return {"boot_id": profile["boot_id"], "scope_sha256": digest(profile["namespaces"]),
             "cache_sha256": policy.CACHE_SHA256, "cache_stamp": profile["cache"]["identity"]["stamp"],
             "mapping_sha256": digest(profile["mappings"]), "search_sha256": digest(profile["search"]),
-            "gates": gates, "phase": "first" if first_only else "through_close"}
+            "gates": gates, "phase": phase}
+
+
+
+def journal_args(backend):
+    return {"history": backend.history, "trusted_head": backend.latest, "authority_id": OWNER}
+
+
+def claim_first(sample, backend=None):
+    backend = backend or FakeAuthority(policy.REFERENCE_SHA256)
+    low = json.loads(sample["events"].raw)[0]["before"]
+    backend.append("claimed", at(low["utc_ns"] - 1, low["monotonic_before_ns"] - 2),
+                   boot=sample["expected_boot"], search=sample["search_reference"].raw)
+    return backend
+
+
+def retain_first(sample, *, approve=True):
+    backend = claim_first(sample)
+    first_raw = policy.propose_first(**sample, **journal_args(backend))
+    raw_map = {key: sample[key].raw for key in ("manifest", "observation", "search_reference")}
+    raw_map.update(profile=sample["evidence_profile"].raw, initial_events=sample["events"].raw,
+                   initial_cache=sample["cache_reads"][0], first_observation=first_raw)
+    original = objects(ATTEMPT, raw_map)
+    high = json.loads(sample["events"].raw)[0]["after"]
+    keep_clock = at(high["utc_ns"] + 1, high["monotonic_after_ns"] + 1)
+    subject = {"boot": sample["expected_boot"], "search": sample["search_reference"].raw}
+    backend.append("retained", keep_clock, original, **subject)
+    decision = (f"synthetic independent decision for {sample['expected_boot']}").encode()
+    if approve:
+        approval_clock = at(keep_clock["utc_ns"] + 1, keep_clock["monotonic_after_ns"] + 1)
+        approval = pinned({"schema": policy.APPROVAL_SCHEMA, "boot_id": sample["expected_boot"],
+                           "first_observation_sha256": digest(first_raw), "decision_sha256": digest(decision),
+                           "approval_clock": approval_clock})
+        authorized = objects(ATTEMPT, {"approval": approval.raw, "decision": decision})
+        backend.append("approved", approval_clock, authorized, **subject)
+        original.update(authorized)
+    return backend, {"reopened": original, "decision_sha256": digest(decision), **journal_args(backend)}
 
 
 class PolicyTests(unittest.TestCase):
@@ -57,10 +94,7 @@ class PolicyTests(unittest.TestCase):
         patch.multiple(policy, REFERENCE_SHA256=self.history.sha256, REFERENCE_BYTES=len(self.history.raw),
                        _verify_evidence=fake_evidence).start()
 
-    def registry(self, *rows):
-        return pinned({"schema": policy.REGISTRY_SCHEMA, "reference_sha256": self.history.sha256, "entries": list(rows)})
-
-    def inputs(self, current, *, first=True, profile=None, gates=None):
+    def inputs(self, current, *, phase="first", profile=None, gates=None):
         observed = pinned(current)
         boot = current["identity"]["boot_id"]
         if profile is None:
@@ -72,28 +106,21 @@ class PolicyTests(unittest.TestCase):
                            "initial": 150, "pre_dispatch": 200, "post_wait": 300, "closure": 400}}}
         approved = pinned(profile)
         if gates is None:
-            gates = ["initial"] if first else ["initial", "pre_dispatch", "post_wait", "closure"]
-        events = pinned([{"gate": gate} for gate in gates])
+            gates = ["initial", "pre_dispatch", "post_wait", "closure"][:{"first": 1, "pre": 2, "all": 4}[phase]]
+        rows = [{"gate": gate, "before": at(109 + i*30, 501 + i*20),
+                 "after": at(121 + i*30, 512 + i*20)} for i, gate in enumerate(gates)]
+        events = pinned(rows)
         observation = pinned({"schema": policy.OBSERVATION_SCHEMA, "boot_id": boot,
                               "collector_sha256": policy.COLLECTOR_SHA256, "manifest_sha256": observed.sha256,
-                              "profile_sha256": approved.sha256, "events_sha256": events.sha256})
+                              "profile_sha256": approved.sha256, "initial_event_sha256": pinned(rows[:1]).sha256})
         return {"reference_raw": self.history.raw, "manifest": observed, "observation": observation,
                 "evidence_profile": approved, "events": events, "cache_reads": [b"synthetic"]*len(gates),
-                "expected_boot": boot}
+                "search_reference": pinned({"study": "synthetic independent commitment"}), "expected_boot": boot}
 
-    def establish(self, sample, *, approved=True):
-        args = self.inputs(sample)
-        first_raw = policy.propose_first(**args, registry=self.registry())
-        first = policy.Pinned(first_raw, policy._sha(first_raw))
-        boot = args["expected_boot"]
-        approval = None
-        if json.loads(first_raw)["exception_required"] and approved:
-            approval = pinned({"schema": policy.APPROVAL_SCHEMA, "boot_id": boot,
-                               "first_observation_sha256": first.sha256, "decision_sha256": DECISION})
-        row = {"boot_id": boot, "first_observation_sha256": first.sha256,
-               "approval_sha256": approval.sha256 if approval else None}
-        return row, {"first_observation": first, "registry": self.registry(row),
-                     "approval": approval, "decision_sha256": DECISION if approval else None}
+    def propose(self, inputs, backend=None):
+        if backend is None:
+            backend = claim_first(inputs)
+        return policy.propose_first(**inputs, **journal_args(backend))
 
     @staticmethod
     def replacement(boot=NEW):
@@ -103,143 +130,141 @@ class PolicyTests(unittest.TestCase):
         return data
 
 
-    def test_exact_input_and_repeated_first(self):
+    def test_exact_input_supported_in_each_explicit_phase(self):
         sample = synthetic()
-        _, binding = self.establish(sample)
-        self.assertEqual(policy.check(**self.inputs(sample, first=False), **binding)["status"],
-                         "verified_through_closure")
+        backend, binding = retain_first(self.inputs(sample))
+        for phase, options, status in (("first", {"first_only": True}, "verified_initial"),
+                                       ("pre", {"pre_dispatch_only": True}, "verified_pre_dispatch"),
+                                       ("all", {}, "verified_through_closure")):
+            with self.subTest(phase=phase):
+                result = policy.check(**self.inputs(sample, phase=phase), **binding, **options)
+                self.assertEqual(result["status"], status)
+                self.assertEqual(result["authority_state_sha256"], backend.latest.sha256)
         with self.assertRaisesRegex(policy.PolicyError, "already recorded"):
-            policy.propose_first(**self.inputs(sample), registry=binding["registry"])
+            self.propose(self.inputs(sample), backend)
 
-    def test_three_fields_on_distinct_boot_requires_independent_approval(self):
+    def test_three_fields_on_distinct_boot_require_retained_approval(self):
         sample = self.replacement()
-        _, pending = self.establish(sample, approved=False)
-        with self.assertRaisesRegex(policy.PolicyError, "approval missing"):
+        _, pending = retain_first(self.inputs(sample), approve=False)
+        with self.assertRaisesRegex(policy.PolicyError, "missing approved first observation"):
             policy.check(**self.inputs(sample), **pending, first_only=True)
-        row, approved = self.establish(sample)
-        result = policy.check(**self.inputs(sample), **approved, first_only=True)
-        self.assertEqual(result["approval_sha256"], row["approval_sha256"])
-        first = json.loads(approved["first_observation"].raw)
+        _, approved = retain_first(self.inputs(sample))
+        self.assertEqual(policy.check(**self.inputs(sample), **approved, first_only=True)["status"], "verified_initial")
+        first = json.loads(approved["reopened"]["first_observation"].raw)
         self.assertEqual(set(first["observed_triple"]), {"inode", "mtime_ns", "ctime_ns"})
+
+    def test_resealed_monotonic_999999_rejected_at_initial_and_close(self):
+        for phase, options in (("first", {"first_only": True}), ("all", {})):
+            with self.subTest(phase=phase):
+                original = self.replacement()
+                _, binding = retain_first(self.inputs(original))
+                replaced = copy.deepcopy(original)
+                replaced["identity"].update(monotonic_before_ns=999999, monotonic_after_ns=1000000)
+                with self.assertRaisesRegex(policy.PolicyError, "outside the original initial observation bracket"):
+                    policy.check(**self.inputs(replaced, phase=phase), **binding, **options)
+
+    def test_resealed_clocks_still_inside_original_bracket_cannot_replace_raw_bytes(self):
+        original = self.replacement()
+        _, binding = retain_first(self.inputs(original))
+        other = copy.deepcopy(original)
+        other["identity"]["monotonic_before_ns"] += 1
+        with self.assertRaisesRegex(policy.PolicyError, "original manifest, observation"):
+            policy.check(**self.inputs(other, phase="all"), **binding)
 
     def test_same_boot_replacement_at_first_and_after_recording(self):
         with self.assertRaisesRegex(policy.PolicyError, "same-boot cache replacement"):
-            policy.propose_first(**self.inputs(self.replacement(OLD)), registry=self.registry())
+            self.propose(self.inputs(self.replacement(OLD)))
         sample = self.replacement()
-        _, binding = self.establish(sample)
+        _, binding = retain_first(self.inputs(sample))
         stamp(sample)[1] += 1
-        with self.assertRaisesRegex(policy.PolicyError, "cache identity"):
+        with self.assertRaisesRegex(policy.PolicyError, "original manifest"):
             policy.check(**self.inputs(sample), **binding, first_only=True)
 
-    def test_changed_bytes_or_other_stat_fields(self):
-        sample = self.replacement()
-        sample["roles"][policy.CACHE_PATH]["file"]["sha256"] = "0"*64
-        with self.assertRaisesRegex(policy.PolicyError, "cache size, hash"):
-            policy.propose_first(**self.inputs(sample), registry=self.registry())
-        for idx in (0, 2, 4, 6):
-            with self.subTest(index=idx):
-                sample = self.replacement()
-                stamp(sample)[idx] += 1
-                with self.assertRaises(policy.PolicyError):
-                    policy.propose_first(**self.inputs(sample), registry=self.registry())
 
-    def test_role_alias_platform_and_typed_extra_drift(self):
-        for alter in (lambda row: row["roles"].update({"extra": {"absent": True}}),
+    def test_changed_content_metadata_or_non_cache_roles(self):
+        for alter in (lambda row: row["roles"][policy.CACHE_PATH]["file"].update(sha256="0"*64),
+                      lambda row: stamp(row).__setitem__(0, 43),
+                      lambda row: row["roles"].update(extra={"absent": True}),
                       lambda row: row["roles"]["test-tool"]["file"].update(uid=False),
                       lambda row: row["identity"].update(kernel="unexpected"),
                       lambda row: row["include_directory_aliases_not_traversed"].update({"alias-one": "different"})):
-            with self.subTest(alter=alter):
-                sample = synthetic(NEW)
+            with self.subTest(change=alter):
+                sample = self.replacement()
                 alter(sample)
-                with self.assertRaisesRegex(policy.PolicyError, "difference outside"):
-                    policy.propose_first(**self.inputs(sample), registry=self.registry())
+                with self.assertRaises(policy.PolicyError):
+                    self.propose(self.inputs(sample))
 
-    def test_missing_evidence_and_bad_registry(self):
-        sample = synthetic()
-        _, binding = self.establish(sample)
+    def test_missing_reopened_bytes_or_incomplete_gates(self):
+        sample = self.replacement()
+        _, binding = retain_first(self.inputs(sample))
+        broken = {**binding, "reopened": {k: v for k, v in binding["reopened"].items() if k != "manifest"}}
+        with self.assertRaisesRegex(policy.PolicyError, "missing original protected"):
+            policy.check(**self.inputs(sample), **broken, first_only=True)
         with self.assertRaisesRegex(policy.PolicyError, "missing or changed open-file"):
-            policy.check(**self.inputs(sample, first=False, gates=["initial"]), **binding)
-        binding["registry"] = self.registry()
-        with self.assertRaisesRegex(policy.PolicyError, "no independently recorded"):
+            policy.check(**self.inputs(sample), **binding)
+
+    def test_stale_or_substituted_decision_denied(self):
+        sample = self.replacement()
+        _, binding = retain_first(self.inputs(sample))
+        binding["decision_sha256"] = "e" * 64
+        with self.assertRaisesRegex(policy.PolicyError, "approval is stale"):
             policy.check(**self.inputs(sample), **binding, first_only=True)
 
-
-    def test_stale_cross_boot_approval_and_conflicting_entries(self):
-        old, earlier = self.establish(self.replacement())
-        row, current = self.establish(self.replacement(THIRD))
-        row["approval_sha256"] = earlier["approval"].sha256
-        current["approval"] = earlier["approval"]
-        current["registry"] = self.registry(row)
-        with self.assertRaisesRegex(policy.PolicyError, "stale, changed or bound to another boot"):
-            policy.check(**self.inputs(self.replacement(THIRD)), **current, first_only=True)
-        current["registry"] = self.registry(old, row)
-        with self.assertRaisesRegex(policy.PolicyError, "repeated, conflicting"):
-            policy.check(**self.inputs(self.replacement(THIRD)), **current, first_only=True)
-
-    def test_source_pin_and_aliased_cache_rejected(self):
+    def test_independent_search_pin_and_exact_cache_path(self):
         sample = self.replacement()
         args = self.inputs(sample)
-        envelope = json.loads(args["observation"].raw)
-        envelope["collector_sha256"] = "b"*64
-        args["observation"] = pinned(envelope)
-        with self.assertRaisesRegex(policy.PolicyError, "source or evidence join"):
-            policy.propose_first(**args, registry=self.registry())
+        backend = claim_first(args)
+        args["search_reference"] = pinned({"study": "injected profile commitment"})
+        with self.assertRaisesRegex(policy.PolicyError, "substituted independently anchored search"):
+            self.propose(args, backend)
         profile = json.loads(self.inputs(sample)["evidence_profile"].raw)
         profile["cache"]["path"] = "/synthetic/cache"
         with self.assertRaisesRegex(policy.PolicyError, "different cache path"):
-            policy.propose_first(**self.inputs(sample, profile=profile), registry=self.registry())
+            self.propose(self.inputs(sample, profile=profile))
 
-    def test_stale_manifest_and_relaxed_schedule(self):
+    def test_relaxed_deadline_or_independent_initial_event_cannot_replace_original(self):
         sample = self.replacement()
-        _, binding = self.establish(sample)
-        stale = copy.deepcopy(sample)
-        stale["identity"]["utc_before_ns"] -= 20
-        with self.assertRaisesRegex(policy.PolicyError, "initial clock window"):
-            policy.check(**self.inputs(stale), **binding, first_only=True)
+        _, binding = retain_first(self.inputs(sample))
         profile = json.loads(self.inputs(sample)["evidence_profile"].raw)
         profile["schedule"]["gates"]["closure"] += 10
-        with self.assertRaisesRegex(policy.PolicyError, "mapping or search changed"):
+        with self.assertRaisesRegex(policy.PolicyError, "original manifest, observation"):
             policy.check(**self.inputs(sample, profile=profile), **binding, first_only=True)
+        args = self.inputs(sample, phase="all")
+        rows = json.loads(args["events"].raw)
+        rows[0]["observation"] = "different same-boot event"
+        args["events"] = pinned(rows)
+        original = json.loads(args["observation"].raw)
+        original["initial_event_sha256"] = pinned(rows[:1]).sha256
+        args["observation"] = pinned(original)
+        with self.assertRaisesRegex(policy.PolicyError, "original manifest, observation or initial gate"):
+            policy.check(**args, **binding)
 
-    def test_cross_wired_file_identity_or_boot(self):
-        sample = self.replacement()
-        profile = json.loads(self.inputs(sample)["evidence_profile"].raw)
-        profile["cache"]["identity"]["stamp"][1] += 1
-        with self.assertRaisesRegex(policy.PolicyError, "boot, object or gate set"):
-            policy.propose_first(**self.inputs(sample, profile=profile), registry=self.registry())
-        profile["cache"]["identity"]["stamp"] = stamp(sample)
-        profile["boot_id"] = THIRD
-        with self.assertRaisesRegex(policy.PolicyError, "boot, object or gate set"):
-            policy.propose_first(**self.inputs(sample, profile=profile), registry=self.registry())
 
-    def test_available_bytes_fail_if_read_changes(self):
+    def test_manifest_and_observation_original_pin_required(self):
+        args = self.inputs(self.replacement())
+        raw = b'{"schema":"first","schema":"second"}'
+        with self.assertRaisesRegex(policy.PolicyError, "duplicate JSON key"):
+            self.propose({**args, "manifest": policy.Pinned(raw, digest(raw))})
+        with self.assertRaisesRegex(policy.PolicyError, "wrong raw input digest"):
+            self.propose({**args, "manifest": policy.Pinned(raw, "0"*64)})
+        original = json.loads(args["observation"].raw)
+        original["collector_sha256"] = "b"*64
+        with self.assertRaisesRegex(policy.PolicyError, "source or initial evidence join"):
+            self.propose({**args, "observation": pinned(original)})
+
+    def test_initial_observation_requires_earlier_exclusive_claim(self):
+        args = self.inputs(self.replacement())
+        backend = FakeAuthority(policy.REFERENCE_SHA256)
+        with self.assertRaisesRegex(policy.PolicyError, "missing exclusive claim"):
+            self.propose(args, backend)
+        backend.append("claimed", at(110, 510), boot=args["expected_boot"], search=args["search_reference"].raw)
+        with self.assertRaisesRegex(policy.PolicyError, "predates exclusive"):
+            self.propose(args, backend)
+
+    def test_preserved_cache_bytes_required_through_close(self):
         sample = self.replacement()
-        _, binding = self.establish(sample)
-        args = self.inputs(sample, first=False)
+        _, binding = retain_first(self.inputs(sample))
+        args = self.inputs(sample, phase="all")
         args["cache_reads"][-1] = b""
         with self.assertRaisesRegex(policy.PolicyError, "missing or changed open-file"):
             policy.check(**args, **binding)
-
-    def test_closure_cannot_replace_approved_initial_event(self):
-        sample = self.replacement()
-        _, binding = self.establish(sample)
-        args = self.inputs(sample, first=False)
-        events = json.loads(args["events"].raw)
-        events[0]["observation"] = "different initial event at same boot"
-        args["events"] = pinned(events)
-        original = json.loads(args["observation"].raw)
-        original["events_sha256"] = args["events"].sha256
-        args["observation"] = pinned(original)
-        with self.assertRaisesRegex(policy.PolicyError, "original initial event differs"):
-            policy.check(**args, **binding)
-
-    def test_duplicate_keys_and_false_pin(self):
-        sample = self.replacement()
-        args = self.inputs(sample)
-        duplicate = b'{"schema":"first","schema":"second"}'
-        args["manifest"] = policy.Pinned(duplicate, policy._sha(duplicate))
-        with self.assertRaisesRegex(policy.PolicyError, "duplicate JSON key"):
-            policy.propose_first(**args, registry=self.registry())
-        args["manifest"] = policy.Pinned(duplicate, "0"*64)
-        with self.assertRaisesRegex(policy.PolicyError, "wrong raw input digest"):
-            policy.propose_first(**args, registry=self.registry())
