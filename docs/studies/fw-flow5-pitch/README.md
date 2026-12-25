@@ -92,7 +92,7 @@ The FX flow5 rows are archived results. The FX model matches the published wing 
 
 ## Open
 
-- **Setting `CLAF` to 1 in the evaluator.** Nothing in `src` sets it, so the AeroSandbox rule reaches every aircraft. The [wing and tail tunnel check](../tailed-tunnel/README.md) supports it. Existing verdicts then need a rerun.
+- **`CLAF` 1 is now the evaluator's default,** after the [wing and tail tunnel check](../tailed-tunnel/README.md) supported it. "As archived" on this page means AeroSandbox's rule. [B06 and B19 verdicts under both settings](../claf-default/README.md)
 - CFD with deflected elevons, and on the current FW v1 design.
 - Roll and yaw derivatives against any measurement.
 

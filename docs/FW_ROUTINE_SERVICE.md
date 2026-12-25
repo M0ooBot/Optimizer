@@ -23,6 +23,8 @@ Configure the MCP client to start the installed module over stdio. Use absolute 
 
 Native execution uses Linux or WSL and an operator-reviewed stock AVL executable. The server checks its SHA-256 against the built-in pin or an operator-supplied `--routine-avl-sha256`. Both `--cpu-limit` and `--no-accelerators` require `--compute-mode custom`. Solver-free preview and saved reads can run without native bindings. Optional flow5 needs a qualified worker via `--routine-flow5` and all three pinned libraries via repeated `--routine-flow5-lib`. Its deck translation must also qualify for the bound geometry. Low-speed VSM evidence requires the qualified Python dependency. Known geometry and method gaps are reported in the preview. [Pinned VSM install commands](studies/fw-integration/m2/vsm.md#cost-and-replay)
 
+The AVL decks carry `CLAF` 1 on every section. Set `PLANEOPT_AVL_CLAF=thickness` in the server's environment to restore AeroSandbox's thickness rule, which every routine run before 25 December 2026 used. The setting is part of the configuration fingerprint. [Details](MVP_USAGE.md#section-lift-slope-in-avl)
+
 ## Preview and screen
 
 Call `screen_design` with `design_folder`, the exact `candidate_revision`, `engine: "fw-successor-routine-v1"`, `configuration: "stock-direct-v1"` and `preview: true`. Use `mission_declaration` with schema `fw-routine-declaration-v1` and the same `revision` to declare condition speeds with their source and rationale. Launch points also need stable, unique IDs. Bound export speeds apply when cruise or fast is omitted. Conflicting overrides are invalid. Missing required conditions appear as gaps and absent optional phases create no work.

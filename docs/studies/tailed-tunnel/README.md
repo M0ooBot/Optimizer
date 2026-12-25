@@ -48,6 +48,8 @@ No body in any of these predictions. flow5 uses the settled wake. The wing-alone
 
 ## What this means for the evaluator
 
+The evaluator has since moved to `CLAF` 1. "As written" on this page means AeroSandbox's rule, which it used before. [Verdicts under both settings](../claf-default/README.md)
+
 - **Flying wings:** AVL decides static margin and trim, so `CLAF` matters most here. This study supports `CLAF` 1 through the wing-alone case. The direct evidence is the [B19 CFD](../fw-flow5-pitch/README.md).
 - **Aircraft with a tail:** static margin and trim come from the lifting-line model and the Munk body term, not AVL. `CLAF` only changes their AVL roll and yaw checks. **This study did not test the lifting-line model**, which is what actually judges their pitch stability.
 - **AVL strips:** the tail is in a separate `COMPONENT` and its strips do not line up with the wing's. On Report 678 that setup moves dCm/dCL by about 0.02 when the tail is level with the wing. Its effect on our yaw check has not been measured.
