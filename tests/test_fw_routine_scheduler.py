@@ -111,14 +111,14 @@ def test_preview_and_dispatched_request_share_scheduler_selection(tmp_path, monk
     explicit = RoutineServerSettings(scheduler=STATIC_SCHEDULER)
     promoted = RoutineServerSettings(scheduler=PROMOTED_CG_SCHEDULER)
     unchanged, static, alternate = [asyncio.run(request(operator, preview=True)) for operator in (ordinary, explicit, promoted)]
-    expected = {"policy": POLICY, "stock_avl_sha256": ordinary.avl_sha256, "profile": models["profile"], "flow5": None}
+    expected = {"policy": {**POLICY, "avl_claf": "1"}, "stock_avl_sha256": ordinary.avl_sha256, "profile": models["profile"], "flow5": None}
     assert unchanged == static
     assert static["configuration"] == {"id": CONFIGURATION, "fingerprint": fingerprint(expected)}
     assert set(static["plan_fingerprint_input"]) == {"planner_sha256", "mission_sha256", "configuration",
                                                    "resource_policy", "cases", "work_bounds"}
     assert static["plan_fingerprint"] == fingerprint(static["plan_fingerprint_input"])
     assert alternate["configuration"] == {"id": CONFIGURATION, "fingerprint": fingerprint({
-        **expected, "policy": {**POLICY, "scheduler": PROMOTED_CG_SCHEDULER},
+        **expected, "policy": {**POLICY, "avl_claf": "1", "scheduler": PROMOTED_CG_SCHEDULER},
     })}
     assert alternate["plan_fingerprint_input"]["scheduler"] == PROMOTED_CG_SCHEDULER
     assert alternate["plan_fingerprint"] != static["plan_fingerprint"]

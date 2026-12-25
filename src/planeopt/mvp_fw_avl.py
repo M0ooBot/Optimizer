@@ -17,8 +17,8 @@ import aerosandbox as asb
 import numpy as np
 
 from .mvp_controls import (
-    AVL_CHORDWISE_PANELS, AVL_TIMEOUT_SECONDS, ControlSolveError, _CardAVL, _solver_surface, avl_strip_counts,
-    avl_work_directory, run_avl,
+    AVL_CHORDWISE_PANELS, AVL_TIMEOUT_SECONDS, ControlSolveError, _CardAVL, _solver_surface, avl_claf,
+    avl_strip_counts, avl_work_directory, run_avl,
 )
 from .mvp_runtime import (
     WorkDeadlineExceeded, active_runtime, check_work_deadline, infrastructure_failure, record_solver_call,
@@ -367,7 +367,8 @@ def avl_process_memory(airplane):
 class FlyingWingAVL:
     """Evaluate one candidate with both tip fins and controls on a continuous lattice."""
 
-    def __init__(self, candidate, executable="avl", *, fins=True):
+    def __init__(self, candidate, executable="avl", *, fins=True, claf=None):
+        self.claf = avl_claf(claf)
         self.airplane = candidate.airplane if fins else candidate.bare_airplane
         geometry = candidate.fw_geometry
         wing, = self.airplane.wings
@@ -427,7 +428,7 @@ class FlyingWingAVL:
         return _ElevonAVL(
             airplane=self.airplane, op_point=point, xyz_ref=cg, hinges=self.hinges,
             direction=self.direction, pitch=pitch, roll=roll, avl_command=self.executable,
-            timeout=AVL_TIMEOUT_SECONDS,
+            timeout=AVL_TIMEOUT_SECONDS, claf=self.claf,
         )
 
     def trim_coefficients(self, speed, atmosphere, cg, *, cl, cm):

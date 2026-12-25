@@ -10,6 +10,7 @@ import sys
 
 import psutil
 
+from .mvp_controls import avl_claf
 from .mvp_runtime import EvaluationRuntime
 
 ENGINE = "fw-successor-routine-v1"
@@ -36,6 +37,11 @@ POLICY = {
     "default_workers": 5, "ceiling_mib": 12288,
 }
 _DIGEST = re.compile(r"[0-9a-f]{64}")
+
+
+def routine_policy():
+    """The fixed policy with the CLAF setting that every AVL deck of this process carries."""
+    return {**POLICY, "avl_claf": avl_claf()}
 
 
 class RoutineUnavailable(ValueError):

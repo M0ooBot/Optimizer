@@ -24,7 +24,7 @@ from .mvp_candidate import (
 )
 from .mvp_controls import (
     AVL_CHORDWISE_PANELS, AVL_TAIL_TARGET_STRIPS, AVL_WING_TARGET_STRIPS,
-    CG_REUSE_MAC, CL_TOLERANCE, MOMENT_TOLERANCE,
+    CG_REUSE_MAC, CL_TOLERANCE, MOMENT_TOLERANCE, avl_claf,
 )
 from .mvp_flight import NOT_CHECKED, evaluate_flight_case
 from .mvp_inputs import Range, catalog_mass_centres, evaluate_mass, read_workbook
@@ -180,6 +180,7 @@ def _model_settings():
                   "ll_reliable_cl": aero.MVP_LL_RELIABLE_CL, "neuralfoil_model_size": NEURALFOIL_MODEL_SIZE},
         "avl": {
             "chordwise_panels": AVL_CHORDWISE_PANELS,
+            "claf": avl_claf(),
             "wing_target_strips_per_half": AVL_WING_TARGET_STRIPS,
             "tail_target_strips_per_half": AVL_TAIL_TARGET_STRIPS,
             "matched_lift_tolerance": CL_TOLERANCE,
@@ -834,7 +835,7 @@ def _evaluate(design, revision, cases, predicted_payload_lb, catalog_dir, light_
     comparison = dict(intent_sha256=hashes["intent.yaml"], flight_cases=flight_cases,
                       mass_cases=selected, model_digest=model_hash, solver_versions=versions, catalog_sha256=hashes["catalog"],
                       runway_friction=asdict(inputs.gear.rolling_friction) if inputs.gear and inputs.gear.rolling_friction else None,
-                      model_bands=BANDS, neuralfoil=NEURALFOIL_MODEL_SIZE,
+                      model_bands=BANDS, neuralfoil=NEURALFOIL_MODEL_SIZE, avl_claf=avl_claf(),
                       study_speeds={k: study_opts.get(k) for k in (
                           "cruise_speed_ms", "fast_speed_ms", "climb_speed_ms", "approach_s",
                           "avl_command", "full_roll_deg")})

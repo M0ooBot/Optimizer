@@ -11,9 +11,9 @@ from uuid import uuid4
 from . import fingerprint
 from .fw_successor_mission import fingerprint as identity
 from .fw_successor_routine_bindings import (
-    ENGINE, POLICY, STATIC_SCHEDULER, STOCK_AVL_METHOD, RoutineServerSettings, RoutineUnavailable,
+    ENGINE, STATIC_SCHEDULER, STOCK_AVL_METHOD, RoutineServerSettings, RoutineUnavailable,
     check_binaries, model_bindings,
-    native_bindings, require_configuration, resource_limits,
+    native_bindings, require_configuration, resource_limits, routine_policy,
 )
 from .fw_successor_routine_events import RoutineEvents
 from .fw_successor_routine_report import (
@@ -23,6 +23,7 @@ from .fw_successor_routine_report import (
 from .fw_successor_routine_store import RUN_PREFIX, materialize_prior, read_parent, save_routine_run
 from .fw_successor_service import _CommitHandoff, _Worker, _capture_snapshot, _run_to_commit
 from .fw_successor_worker import write_message
+from .mvp_controls import avl_claf
 from .mvp_fw_development_catalog import validate_selections
 from .mvp_runtime import ComputeSettings, EvaluationCancelled, WorkDeadline
 from .mvp_screen_service import _snapshot_hashes
@@ -50,7 +51,7 @@ def _not_started(events, revision, configuration, phases, deadline, code, messag
 
 def _configuration(config_id, operator, native, models, experiment=None):
     flow = native.get("flow5")
-    policy = POLICY if experiment is None else {**POLICY, **experiment.binding(), "native_method": STOCK_AVL_METHOD}
+    policy = routine_policy() if experiment is None else {**routine_policy(), **experiment.binding(), "native_method": STOCK_AVL_METHOD}
     if operator.scheduler != STATIC_SCHEDULER:
         policy = {**policy, "scheduler": operator.scheduler}
     binding = {
@@ -227,6 +228,7 @@ def _run_bound(design, revision, catalog_dir, compute, operator, server_compute,
             "mission_declaration_sha256": identity(declaration), "mission_sha256": identity(plan.mission),
             "methods": models,
             "solver": {"method": "stock AVL direct", "executable_sha256": native["avl"]["sha256"],
+                       "claf": avl_claf(),
                        "versions": models["versions"]},
         }
         if experiment is not None:

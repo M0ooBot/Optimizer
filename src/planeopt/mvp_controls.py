@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import asdict
 import math
+import os
 from pathlib import Path
 import shutil
 import signal
@@ -35,6 +36,14 @@ AVL_WING_TARGET_STRIPS = 24
 AVL_TAIL_TARGET_STRIPS = 16
 ROLL_RATE_PROBE = 0.05
 YAW_PROBE_DEG = 10.0
+# AVL's CLAF card on every wing section. AeroSandbox writes 1 + 0.77 t/c, which raises the lift slope of a
+# thick section. AVL applies it by moving each control point aft, so with several chordwise panels it also moves
+# the section's aerodynamic centre forward and raises a reflexed section's Cm0. The default therefore leaves the
+# lattice uncorrected. "thickness" restores AeroSandbox's rule, for sensitivity runs and replays of older evidence.
+# Evidence: docs/studies/fw-flow5-pitch, docs/studies/tailed-tunnel.
+AVL_CLAF_ENV = "PLANEOPT_AVL_CLAF"
+AVL_CLAF_UNIT = "1"
+AVL_CLAF_THICKNESS = "thickness"
 
 
 class ControlInputError(ValueError):
@@ -43,6 +52,15 @@ class ControlInputError(ValueError):
 
 class ControlSolveError(RuntimeError):
     """AVL did not produce usable evidence at the specified state."""
+
+
+def avl_claf(setting=None):
+    """Resolve the CLAF setting from an explicit choice, the environment or the default."""
+    setting = os.environ.get(AVL_CLAF_ENV, AVL_CLAF_UNIT) if setting is None else setting
+    if setting not in (AVL_CLAF_UNIT, AVL_CLAF_THICKNESS):
+        raise ValueError(f"The AVL CLAF setting ({AVL_CLAF_ENV}) must be {AVL_CLAF_UNIT!r} or "
+                         f"{AVL_CLAF_THICKNESS!r}, not {setting!r}")
+    return setting
 
 
 def _verdict(expected, worst, detail, *, expected_strict=False, worst_strict=False, **metrics):
@@ -235,7 +253,18 @@ def avl_work_directory(*, ignore_cleanup_errors=False):
 
 
 class _CardAVL(asb.AVL):
-    """Add explicit control cards to AeroSandbox geometry and airfoil exports."""
+    """Add explicit control cards and the CLAF setting to AeroSandbox geometry and airfoil exports."""
+
+    def __init__(self, *, claf=None, **kwargs):
+        super().__init__(**kwargs)
+        self.claf = avl_claf(claf)
+        # Analysis defaults reach every section, control sections included, without touching the airplane.
+        # AeroSandbox applies its thickness rule where the factor is None.
+        defaults = type(self).default_analysis_specific_options
+        self.default_analysis_specific_options = {
+            **defaults, asb.WingXSec: {**defaults[asb.WingXSec],
+                                       "cl_alpha_factor": 1 if self.claf == AVL_CLAF_UNIT else None},
+        }
 
     def run(self, run_command=None):
         """AeroSandbox 4.2.10's `AVL.run` in a fresh subprocess, telling no solution from a dead AVL.
@@ -376,8 +405,9 @@ class ControlEvaluator:
 
     def __init__(self, airplane, travel: Mapping[str, ControlTravel], *, avl_command="avl",
                  tail_type="v_tail", atmosphere=None, helix_min,
-                 sideslip_deg, Vv_min):
+                 sideslip_deg, Vv_min, claf=None):
         self.airplane = airplane
+        self.claf = avl_claf(claf)
         self.travel = dict(travel)
         self.avl_command = avl_command
         executable = shutil.which(avl_command)
@@ -408,7 +438,7 @@ class ControlEvaluator:
             )
             avl = _ExactControlAVL(airplane=self.airplane, gains=gains or {}, op_point=point,
                                    control_kind=control_kind, xyz_ref=cg, avl_command=self.executable,
-                                   timeout=AVL_TIMEOUT_SECONDS)
+                                   timeout=AVL_TIMEOUT_SECONDS, claf=self.claf)
             # Low-speed incompressible lattice, with alpha free to match CL in
             # every run. Mach is held at zero so speed changes at equal CL are
             # equivalent for these nondimensional coefficients.
@@ -459,7 +489,7 @@ class ControlEvaluator:
             requested_cg_xyz_m=list(cg), requested_density_kg_m3=float(atmosphere.density()),
             cg_displacement_mac=math.dist(cg, evidence["solved_cg_xyz_m"]) / self.airplane.c_ref,
             solver="AVL", mach=0.0, executable=self.executable,
-            chordwise_panels=AVL_CHORDWISE_PANELS,
+            chordwise_panels=AVL_CHORDWISE_PANELS, claf=self.claf,
             wing_target_strips_per_half=AVL_WING_TARGET_STRIPS,
             tail_target_strips_per_half=AVL_TAIL_TARGET_STRIPS,
             matched_lift_tolerance=CL_TOLERANCE, moment_residual_tolerance=MOMENT_TOLERANCE,

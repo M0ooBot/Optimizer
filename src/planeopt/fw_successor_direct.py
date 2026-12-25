@@ -71,12 +71,13 @@ class DirectEvaluator:
 
     @classmethod
     def from_revision(cls, design_folder, revision, *, catalog_dir=None, avl_command=None, fins=True,
-                      native_speed_ms=None, **options):
+                      native_speed_ms=None, claf=None, **options):
         design = Path(design_folder)
         catalog = Path(catalog_dir) if catalog_dir else design.parent.parent / "catalog"
         template = ({} if native_speed_ms is None else
                     dict(speed_ms=native_speed_ms, allow_static_template=native_speed_ms == 0.))
-        prepared = prepare_native(design, revision, catalog_dir=catalog, avl_command=avl_command, fins=fins, **template)
+        prepared = prepare_native(design, revision, catalog_dir=catalog, avl_command=avl_command, fins=fins,
+                                 claf=claf, **template)
         bound = _read_bound_inputs(design, revision, None, None, catalog, "auto")
         reserve = bound.quantities.get("cruise_endurance", {}).get("usable_energy_multiplier", 1.)
         factory, _, gap, motors = _power_installation(bound.inputs, bound.catalog, reserve, bound.table_policy)
