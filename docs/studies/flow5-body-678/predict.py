@@ -24,7 +24,8 @@ KEYS = ["CL", "CL_pressure", "Cm", "CDi"] + [f"{q}_{p}" for q in ("CL", "Cm") fo
 
 
 def settled(name):
-    """Wake directions of the bodiless flow5 runs: incidence less 2 CL / (pi A) of the wing."""
+    """Wake directions of the bodiless flow5 runs: incidence less 2 CL / (pi A) of the wing without a tail."""
+    name = name if "tail_off" in name else "mid_set4_tail_off_no_fillet"
     lift = {float(r["report_alpha_deg"]): float(r["CL_wing"]) for r in csv.DictReader(OLD.open())
             if (r["source"], r["configuration"], r["code"], r["wake"], r["mesh"]) == ("geometry.json", name, "flow5", "body axis", "24x16")}
     return {a: round(a - CASES[name] - np.degrees(2 * lift[a] / (np.pi * ASPECT)), 3) for a in ALPHAS}
