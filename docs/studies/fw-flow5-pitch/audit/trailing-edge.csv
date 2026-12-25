@@ -1,0 +1,21 @@
+trailing_edge,method,zero_lift_deg,cm0,lift_slope,dcm_dcl
+merged,"vortex panels, 480",-0.420475,0.00677121,6.91813,-0.00957064
+merged,"uniform panels, 6 per side",-0.660609,-0.00664171,6.8016,0.0102712
+merged,"uniform panels, 8 per side",-0.696333,-0.00528178,6.76431,0.00733226
+merged,"uniform panels, 12 per side",-0.69565,-0.00299181,6.74779,0.00280394
+merged,"uniform panels, 16 per side",-0.673973,-0.00149855,6.75253,0.000137139
+merged,"uniform panels, 24 per side",-0.62583,0.000599577,6.76063,-0.00230988
+merged,"uniform panels, 32 per side",-0.593844,0.00178836,6.75287,-0.00288609
+merged,"uniform panels, 48 per side",-0.581687,0.00235526,6.70478,-0.00186046
+merged,"uniform panels, 96 per side",-0.598586,0.00210255,6.60679,0.000980086
+merged,"uniform panels, 192 per side",-0.602618,0.00213375,6.56234,0.00210701
+wedge,"vortex panels, 480",-0.454951,0.00590888,6.90697,-0.00884047
+wedge,"uniform panels, 6 per side",-0.658092,-0.00653931,6.80646,0.0103104
+wedge,"uniform panels, 8 per side",-0.690898,-0.00508863,6.77154,0.00729574
+wedge,"uniform panels, 12 per side",-0.683859,-0.0026246,6.76122,0.00256468
+wedge,"uniform panels, 16 per side",-0.657073,-0.00101111,6.77383,-0.00036024
+wedge,"uniform panels, 24 per side",-0.60296,0.00120465,6.80299,-0.00350459
+wedge,"uniform panels, 32 per side",-0.564596,0.00254004,6.82477,-0.00506647
+wedge,"uniform panels, 48 per side",-0.520054,0.00397243,6.85131,-0.00654953
+wedge,"uniform panels, 96 per side",-0.476507,0.00528737,6.88088,-0.00788626
+wedge,"uniform panels, 192 per side",-0.465063,0.00562823,6.89569,-0.00845462

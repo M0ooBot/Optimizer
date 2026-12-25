@@ -1,0 +1,9 @@
+reynolds,method,dCm_dCL,mean_Cm_error_same_alpha,mean_Cm_error_same_CL
+80000,measured,0.0352,0.0,0.0
+80000,AVL CLAF deck,0.0535,-0.0692,-0.0905
+80000,AVL CLAF 1,0.0277,-0.0803,-0.0877
+80000,"flow5 thick + XFOIL, archived",0.0173,-0.0335,
+100000,measured,0.0537,0.0,0.0
+100000,AVL CLAF deck,0.0535,-0.0641,-0.0774
+100000,AVL CLAF 1,0.0277,-0.0752,-0.0786
+100000,"flow5 thick + XFOIL, archived",0.0173,-0.0283,
