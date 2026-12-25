@@ -51,7 +51,9 @@ def _not_started(events, revision, configuration, phases, deadline, code, messag
 
 def _configuration(config_id, operator, native, models, experiment=None):
     flow = native.get("flow5")
-    policy = routine_policy() if experiment is None else {**routine_policy(), **experiment.binding(), "native_method": STOCK_AVL_METHOD}
+    policy = routine_policy()
+    if experiment is not None:
+        policy = {**policy, **experiment.binding(), "native_method": STOCK_AVL_METHOD}
     if operator.scheduler != STATIC_SCHEDULER:
         policy = {**policy, "scheduler": operator.scheduler}
     binding = {

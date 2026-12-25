@@ -2,7 +2,7 @@
 
 from copy import copy
 from dataclasses import replace
-from math import atan2, cos, degrees, isfinite, radians, sin
+from math import cos, degrees, isfinite, radians, sin
 from pathlib import Path
 
 import numpy as np

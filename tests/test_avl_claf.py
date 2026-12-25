@@ -1,13 +1,12 @@
 """Every AVL deck the evaluators write carries one explicit CLAF setting, and results name it."""
 
-import asyncio
 from copy import copy
 from pathlib import Path
 
 import aerosandbox as asb
 import pytest
 
-from planeopt import fw_successor_native, fw_successor_service, fw_trial_client
+from planeopt import fw_successor_service, fw_trial_client
 from planeopt.cli import load_aircraft
 from planeopt.fw_successor_mission import fingerprint
 from planeopt.fw_successor_routine_bindings import CONFIGURATION, POLICY, RoutineServerSettings
