@@ -1,0 +1,28 @@
+gate,check,expected,found,tolerance,ok
+0,"wing alone at 8 deg: CL from the wake, against flow5's own task",0.657156,0.657209,0.0005,True
+0,"wing alone at 8 deg: Cm, against flow5's own task",-0.002528,-0.002522,5e-05,True
+0,"wing alone at 8 deg: induced drag, against flow5's own task",0.022746,0.022525,0.0005,True
+1,spheroid at 4 deg: Cm over the exact value,1.0,0.992853,0.02,True
+1,Report 678 body at 4 deg: Cm over slender-body theory with the spheroid's apparent mass,1.0,0.979743,0.1,True
+1,Report 678 body at 4 deg: CL,0.0,1.8e-05,0.0005,True
+1,Report 678 body at 4 deg: CD,0.0,-5.4e-05,0.0005,True
+2,joining sheet over the top or under the bottom: change of CL,0.0,2e-06,0.0001,True
+2,joining sheet over the top or under the bottom: change of Cm,0.0,0.0,0.0002,True
+2,"mid_set4_tail_off_no_fillet: pressure lift less wake lift, largest",0.0,-0.005945,0.02,True
+2,"mid_set4_tail_off_no_fillet: dCm/dCL, coarser body, 12 mm",0.018198,0.018109,0.003,True
+2,"mid_set4_tail_off_no_fillet: CL per degree, coarser body, 12 mm",0.08476,0.084737,0.002,True
+2,"mid_set4_tail_off_no_fillet: dCm/dCL, finer body, 6.5 mm",0.018198,0.018235,0.003,True
+2,"mid_set4_tail_off_no_fillet: CL per degree, finer body, 6.5 mm",0.08476,0.084784,0.002,True
+2,"mid_set4_tail_off_no_fillet: dCm/dCL, 24 panels along the chord",0.018198,0.017143,0.003,True
+2,"mid_set4_tail_off_no_fillet: CL per degree, 24 panels along the chord",0.08476,0.084959,0.002,True
+2,"mid_set4_tail_off_no_fillet: dCm/dCL, half the strip width",0.018198,0.020614,0.01,True
+2,"mid_set4_tail_off_no_fillet: CL per degree, half the strip width",0.08476,0.083873,0.002,True
+3,"mid_set4_tail_fin_-4_no_fillet: pressure lift less wake lift, largest",0.0,-0.005981,0.02,True
+3,"mid_set4_tail_fin_-4_no_fillet: dCm/dCL, coarser body, 12 mm",-0.138846,-0.139115,0.003,True
+3,"mid_set4_tail_fin_-4_no_fillet: CL per degree, coarser body, 12 mm",0.091277,0.091258,0.002,True
+3,"mid_set4_tail_fin_-4_no_fillet: dCm/dCL, finer body, 6.5 mm",-0.138846,-0.138509,0.003,True
+3,"mid_set4_tail_fin_-4_no_fillet: CL per degree, finer body, 6.5 mm",0.091277,0.091292,0.002,True
+3,"mid_set4_tail_fin_-4_no_fillet: dCm/dCL, 24 panels along the chord",-0.138846,-0.138851,0.003,True
+3,"mid_set4_tail_fin_-4_no_fillet: CL per degree, 24 panels along the chord",0.091277,0.091471,0.002,True
+3,"mid_set4_tail_fin_-4_no_fillet: dCm/dCL, half the strip width",-0.138846,-0.135678,0.01,True
+3,"mid_set4_tail_fin_-4_no_fillet: CL per degree, half the strip width",0.091277,0.090267,0.002,True

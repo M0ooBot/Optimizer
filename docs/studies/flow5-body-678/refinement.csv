@@ -1,0 +1,10 @@
+configuration,strips,chord_panels,dCm_dCL,measured,CL_per_degree,dCm_per_degree,pressure_less_wake_lift_at_8
+mid_set4_tail_off_no_fillet,1,16,0.01812,0.03738,0.08512,0.001542,-0.00594
+mid_set4_tail_off_no_fillet,2,32,0.01838,0.03738,0.08475,0.001558,-0.00814
+mid_set4_tail_off_no_fillet,4,16,0.02336,0.03738,0.08336,0.001947,-0.00583
+wing_alone,1,16,-0.0039,0.01967,0.08263,-0.000322,-0.00187
+wing_alone,2,32,-0.00389,0.01967,0.08235,-0.00032,-0.00418
+wing_alone,4,16,7e-05,0.01967,0.08101,5e-06,-0.00135
+mid_tail_off_no_fillet,1,16,0.0182,0.03406,0.08497,0.001546,-0.00668
+mid_tail_off_no_fillet,2,32,0.01842,0.03406,0.0846,0.001558,-0.00881
+mid_tail_off_no_fillet,4,16,0.02341,0.03406,0.08322,0.001948,-0.00637

@@ -1,0 +1,93 @@
+quantity,configuration,method,value,measured,error,error_percent
+dCm per degree,body_alone,"flow5, real body",0.00507,0.0035,0.00157,44.8
+dCm per degree,body_alone,Munk term,0.00536,0.0035,0.00186,53.2
+dCm/dCL,mid_tail_off_no_fillet,"flow5, real body",0.02322,0.03406,-0.01083,-31.8
+CL per degree,mid_tail_off_no_fillet,"flow5, real body",0.08327,0.07834,0.00493,6.3
+dCm per degree,mid_tail_off_no_fillet,"flow5, real body",0.00193,0.00267,-0.00073,-27.5
+dCm/dCL,mid_set4_tail_off_no_fillet,"flow5, real body",0.02324,0.03738,-0.01414,-37.8
+CL per degree,mid_set4_tail_off_no_fillet,"flow5, real body",0.08328,0.07787,0.0054,6.9
+dCm per degree,mid_set4_tail_off_no_fillet,"flow5, real body",0.00194,0.00291,-0.00098,-33.5
+dCm/dCL,mid_set4_tail_fin_0_no_fillet,"flow5, real body",-0.14471,-0.11272,-0.03199,28.4
+CL per degree,mid_set4_tail_fin_0_no_fillet,"flow5, real body",0.09014,0.08376,0.00638,7.6
+dCm per degree,mid_set4_tail_fin_0_no_fillet,"flow5, real body",-0.01304,-0.00944,-0.0036,38.2
+dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"flow5, real body",-0.14523,-0.12903,-0.0162,12.6
+CL per degree,mid_set4_tail_fin_-4_no_fillet,"flow5, real body",0.09013,0.08257,0.00757,9.2
+dCm per degree,mid_set4_tail_fin_-4_no_fillet,"flow5, real body",-0.01309,-0.01065,-0.00244,22.9
+tail share of dCm/dalpha,mid_set4_tail_fin_0_no_fillet,"flow5, real body",-0.01498,-0.01235,-0.00263,21.3
+tail share of dCm/dalpha,mid_set4_tail_fin_-4_no_fillet,"flow5, real body",-0.01503,-0.01356,-0.00146,10.8
+dCm per degree of tail setting,mid_set4_tail_fin_0_no_fillet less mid_set4_tail_fin_-4_no_fillet,"flow5, real body",-0.03361,-0.02608,-0.00753,28.9
+dCm/dCL,mid_tail_off_no_fillet,"flow5, real body (settled wake, coarse mesh)",0.01815,0.03406,-0.01591,-46.7
+CL per degree,mid_tail_off_no_fillet,"flow5, real body (settled wake, coarse mesh)",0.08504,0.07834,0.0067,8.6
+dCm per degree,mid_tail_off_no_fillet,"flow5, real body (settled wake, coarse mesh)",0.00154,0.00267,-0.00112,-42.2
+dCm/dCL,mid_set4_tail_off_no_fillet,"flow5, real body (settled wake, coarse mesh)",0.01831,0.03738,-0.01907,-51.0
+CL per degree,mid_set4_tail_off_no_fillet,"flow5, real body (settled wake, coarse mesh)",0.08506,0.07787,0.00718,9.2
+dCm per degree,mid_set4_tail_off_no_fillet,"flow5, real body (settled wake, coarse mesh)",0.00156,0.00291,-0.00135,-46.5
+dCm/dCL,mid_set4_tail_fin_0_no_fillet,"flow5, real body (settled wake, coarse mesh)",-0.15048,-0.11272,-0.03776,33.5
+CL per degree,mid_set4_tail_fin_0_no_fillet,"flow5, real body (settled wake, coarse mesh)",0.09214,0.08376,0.00838,10.0
+dCm per degree,mid_set4_tail_fin_0_no_fillet,"flow5, real body (settled wake, coarse mesh)",-0.01386,-0.00944,-0.00442,46.9
+dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"flow5, real body (settled wake, coarse mesh)",-0.15134,-0.12903,-0.0223,17.3
+CL per degree,mid_set4_tail_fin_-4_no_fillet,"flow5, real body (settled wake, coarse mesh)",0.09216,0.08257,0.00959,11.6
+dCm per degree,mid_set4_tail_fin_-4_no_fillet,"flow5, real body (settled wake, coarse mesh)",-0.01395,-0.01065,-0.00329,30.9
+tail share of dCm/dalpha,mid_set4_tail_fin_0_no_fillet,"flow5, real body (settled wake, coarse mesh)",-0.01542,-0.01235,-0.00307,24.9
+tail share of dCm/dalpha,mid_set4_tail_fin_-4_no_fillet,"flow5, real body (settled wake, coarse mesh)",-0.0155,-0.01356,-0.00194,14.3
+dCm per degree of tail setting,mid_set4_tail_fin_0_no_fillet less mid_set4_tail_fin_-4_no_fillet,"flow5, real body (settled wake, coarse mesh)",-0.03345,-0.02608,-0.00737,28.3
+dCm/dCL,mid_tail_off_no_fillet,"flow5, real body (body axis wake, extrapolated mesh)",0.02328,0.03406,-0.01078,-31.6
+CL per degree,mid_tail_off_no_fillet,"flow5, real body (body axis wake, extrapolated mesh)",0.0832,0.07834,0.00486,6.2
+dCm per degree,mid_tail_off_no_fillet,"flow5, real body (body axis wake, extrapolated mesh)",0.00194,0.00267,-0.00073,-27.4
+dCm/dCL,mid_set4_tail_off_no_fillet,"flow5, real body (body axis wake, extrapolated mesh)",0.02304,0.03738,-0.01434,-38.4
+CL per degree,mid_set4_tail_off_no_fillet,"flow5, real body (body axis wake, extrapolated mesh)",0.08334,0.07787,0.00547,7.0
+dCm per degree,mid_set4_tail_off_no_fillet,"flow5, real body (body axis wake, extrapolated mesh)",0.00192,0.00291,-0.00099,-34.0
+dCm/dCL,mid_set4_tail_fin_0_no_fillet,"flow5, real body (body axis wake, extrapolated mesh)",-0.13648,-0.11272,-0.02376,21.1
+CL per degree,mid_set4_tail_fin_0_no_fillet,"flow5, real body (body axis wake, extrapolated mesh)",0.08984,0.08376,0.00609,7.3
+dCm per degree,mid_set4_tail_fin_0_no_fillet,"flow5, real body (body axis wake, extrapolated mesh)",-0.01226,-0.00944,-0.00282,29.9
+dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"flow5, real body (body axis wake, extrapolated mesh)",-0.13499,-0.12903,-0.00595,4.6
+CL per degree,mid_set4_tail_fin_-4_no_fillet,"flow5, real body (body axis wake, extrapolated mesh)",0.08974,0.08257,0.00718,8.7
+dCm per degree,mid_set4_tail_fin_-4_no_fillet,"flow5, real body (body axis wake, extrapolated mesh)",-0.01211,-0.01065,-0.00146,13.7
+tail share of dCm/dalpha,mid_set4_tail_fin_0_no_fillet,"flow5, real body (body axis wake, extrapolated mesh)",-0.01418,-0.01235,-0.00183,14.8
+tail share of dCm/dalpha,mid_set4_tail_fin_-4_no_fillet,"flow5, real body (body axis wake, extrapolated mesh)",-0.01403,-0.01356,-0.00047,3.5
+dCm per degree of tail setting,mid_set4_tail_fin_0_no_fillet less mid_set4_tail_fin_-4_no_fillet,"flow5, real body (body axis wake, extrapolated mesh)",-0.03356,-0.02608,-0.00748,28.7
+dCm/dCL,mid_tail_off_no_fillet,"flow5, real body (body axis wake, coarse mesh)",0.0182,0.03406,-0.01586,-46.6
+CL per degree,mid_tail_off_no_fillet,"flow5, real body (body axis wake, coarse mesh)",0.08497,0.07834,0.00663,8.5
+dCm per degree,mid_tail_off_no_fillet,"flow5, real body (body axis wake, coarse mesh)",0.00155,0.00267,-0.00112,-42.0
+dCm/dCL,mid_set4_tail_off_no_fillet,"flow5, real body (body axis wake, coarse mesh)",0.01812,0.03738,-0.01926,-51.5
+CL per degree,mid_set4_tail_off_no_fillet,"flow5, real body (body axis wake, coarse mesh)",0.08512,0.07787,0.00725,9.3
+dCm per degree,mid_set4_tail_off_no_fillet,"flow5, real body (body axis wake, coarse mesh)",0.00154,0.00291,-0.00137,-47.0
+dCm/dCL,mid_set4_tail_fin_0_no_fillet,"flow5, real body (body axis wake, coarse mesh)",-0.14245,-0.11272,-0.02973,26.4
+CL per degree,mid_set4_tail_fin_0_no_fillet,"flow5, real body (body axis wake, coarse mesh)",0.09184,0.08376,0.00809,9.7
+dCm per degree,mid_set4_tail_fin_0_no_fillet,"flow5, real body (body axis wake, coarse mesh)",-0.01308,-0.00944,-0.00364,38.6
+dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"flow5, real body (body axis wake, coarse mesh)",-0.14134,-0.12903,-0.01231,9.5
+CL per degree,mid_set4_tail_fin_-4_no_fillet,"flow5, real body (body axis wake, coarse mesh)",0.09176,0.08257,0.0092,11.1
+dCm per degree,mid_set4_tail_fin_-4_no_fillet,"flow5, real body (body axis wake, coarse mesh)",-0.01297,-0.01065,-0.00232,21.7
+tail share of dCm/dalpha,mid_set4_tail_fin_0_no_fillet,"flow5, real body (body axis wake, coarse mesh)",-0.01463,-0.01235,-0.00227,18.4
+tail share of dCm/dalpha,mid_set4_tail_fin_-4_no_fillet,"flow5, real body (body axis wake, coarse mesh)",-0.01451,-0.01356,-0.00095,7.0
+dCm per degree of tail setting,mid_set4_tail_fin_0_no_fillet less mid_set4_tail_fin_-4_no_fillet,"flow5, real body (body axis wake, coarse mesh)",-0.03339,-0.02608,-0.00731,28.0
+CL per degree,mid_tail_off_no_fillet,"AVL CLAF 1, no body",0.07597,0.07834,-0.00237,-3.0
+dCm/dCL,mid_tail_off_no_fillet,"AVL CLAF 1, no body",0.0101,0.03406,-0.02396,-70.3
+dCm/dCL,mid_tail_off_no_fillet,"AVL CLAF 1, Munk term",0.08064,0.03406,0.04659,136.8
+CL per degree,mid_tail_off_no_fillet,"flow5, no body",0.08096,0.07834,0.00262,3.3
+dCm/dCL,mid_tail_off_no_fillet,"flow5, no body",-0.00035,0.03406,-0.03441,-101.0
+dCm/dCL,mid_tail_off_no_fillet,"flow5, Munk term",0.06584,0.03406,0.03179,93.3
+CL per degree,mid_set4_tail_off_no_fillet,"AVL CLAF 1, no body",0.07624,0.07787,-0.00164,-2.1
+dCm/dCL,mid_set4_tail_off_no_fillet,"AVL CLAF 1, no body",0.00973,0.03738,-0.02765,-74.0
+dCm/dCL,mid_set4_tail_off_no_fillet,"AVL CLAF 1, Munk term",0.08003,0.03738,0.04265,114.1
+CL per degree,mid_set4_tail_off_no_fillet,"flow5, no body",0.08111,0.07787,0.00324,4.2
+dCm/dCL,mid_set4_tail_off_no_fillet,"flow5, no body",-0.00055,0.03738,-0.03793,-101.5
+dCm/dCL,mid_set4_tail_off_no_fillet,"flow5, Munk term",0.06552,0.03738,0.02814,75.3
+CL per degree,mid_set4_tail_fin_0_no_fillet,"AVL CLAF 1, no body",0.0827,0.08376,-0.00105,-1.3
+dCm/dCL,mid_set4_tail_fin_0_no_fillet,"AVL CLAF 1, no body",-0.17331,-0.11272,-0.06059,53.8
+dCm/dCL,mid_set4_tail_fin_0_no_fillet,"AVL CLAF 1, Munk term",-0.10851,-0.11272,0.00421,-3.7
+CL per degree,mid_set4_tail_fin_0_no_fillet,"flow5, no body",0.08754,0.08376,0.00378,4.5
+dCm/dCL,mid_set4_tail_fin_0_no_fillet,"flow5, no body",-0.17201,-0.11272,-0.0593,52.6
+dCm/dCL,mid_set4_tail_fin_0_no_fillet,"flow5, Munk term",-0.11079,-0.11272,0.00193,-1.7
+CL per degree,mid_set4_tail_fin_-4_no_fillet,"AVL CLAF 1, no body",0.08267,0.08257,0.0001,0.1
+dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"AVL CLAF 1, no body",-0.17179,-0.12903,-0.04276,33.1
+dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"AVL CLAF 1, Munk term",-0.10696,-0.12903,0.02207,-17.1
+CL per degree,mid_set4_tail_fin_-4_no_fillet,"flow5, no body",0.08754,0.08257,0.00498,6.0
+dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"flow5, no body",-0.17243,-0.12903,-0.04339,33.6
+dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"flow5, Munk term",-0.11121,-0.12903,0.01782,-13.8
+tail share of dCm/dalpha,mid_set4_tail_fin_0_no_fillet,"AVL CLAF 1, no body",-0.01508,-0.01235,-0.00272,22.0
+tail share of dCm/dalpha,mid_set4_tail_fin_0_no_fillet,"flow5, no body",-0.01501,-0.01235,-0.00266,21.5
+tail share of dCm/dalpha,mid_set4_tail_fin_-4_no_fillet,"AVL CLAF 1, no body",-0.01494,-0.01356,-0.00138,10.2
+tail share of dCm/dalpha,mid_set4_tail_fin_-4_no_fillet,"flow5, no body",-0.01505,-0.01356,-0.00149,11.0
+dCm per degree of tail setting,mid_set4_tail_fin_0_no_fillet less mid_set4_tail_fin_-4_no_fillet,"AVL CLAF 1, no body",-0.03132,-0.02608,-0.00524,20.1
+dCm per degree of tail setting,mid_set4_tail_fin_0_no_fillet less mid_set4_tail_fin_-4_no_fillet,"flow5, no body",-0.03227,-0.02608,-0.00619,23.7
