@@ -48,7 +48,7 @@ The opt-in routine engine, which adds profile-drag moments, was run on B06 only.
 | Where the battery can put the CG | 238.9 to 246.2 | 306.5 to 309.9 |
 
 - The evaluator's search also requires these cases with power on, and W5. More conditions can only shrink a range, so "none" stands without them. The ranges that do exist are upper bounds.
-- **Every range is forward of where the battery can put the CG.** Neither wing has an allowed CG today under either setting.
+- **With the bands, every range is forward of where the battery can put the CG.** Neither wing has an allowed CG today under either setting. Without the bands, B19's range under `CLAF` 1 alone reaches the last station solved, 306 mm, so it may overlap the battery's travel.
 - The ranges miss each other because `CLAF` 1 also trims with 1.7° to 4.9° more up elevon. That moves the forward limit aft as well as the aft limit.
 - "Ignoring the bands" is there to show the gap comes from the bands. It is not a recommended CG.
 

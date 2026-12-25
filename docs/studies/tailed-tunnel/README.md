@@ -59,6 +59,7 @@ The evaluator has since moved to `CLAF` 1. "As written" on this page means AeroS
 - **Its pitching moment now settles with mesh.** The earlier trouble was cosine chordwise spacing. With `TANH` spacing, B19's dCm/dCL stays at −0.079 to −0.080 from 16 to 48 panels. Its Cm at CL 0.306 reaches +0.0064 and still rises slowly. The CFD gives +0.007 to +0.011.
 - **The writer handles any set of wings, tails, V-tails and fins that do not cross.** Bodies need a watertight mesh from another tool.
 - The wake must not run into the tail. Those runs are refused.
+- **The flow5 numbers here may be off by about 0.004 (added 25 December).** They refine only the strips and extrapolate. The [body study](../flow5-body-678/README.md) found that this does not converge without a tail. Refining strips and panels together moves the 678 wing alone from 0.000 to −0.004. The other cases were not rerun.
 
 ## Limits
 
