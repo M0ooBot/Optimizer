@@ -1,0 +1,6 @@
+method,static_margin_at_0,static_margin_at_2,static_margin_at_4,static_margin_at_6,swing
+"lifting line, NeuralFoil",0.11338,0.21321,0.1699,0.083973,0.12924
+"lifting line, straight lift",0.19315,0.16391,0.13989,0.14638,0.053267
+"lifting line, straight lift, drag and moment held",0.13598,0.14458,0.15389,0.164,0.028017
+"AVL, CLAF 1, 12x30 AeroSandbox strips",0.12146,0.13191,0.14198,0.15172,0.030259
+"AVL, CLAF as written, 12x30 AeroSandbox strips",0.096642,0.10764,0.11836,0.12882,0.032178

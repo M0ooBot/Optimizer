@@ -1,0 +1,29 @@
+{
+ "frozen": {
+  "predictions.csv": "10c77cda7589c1d7fc539f4290118b5dec9e11d6ed04b6ef8d7769fe1f14a180",
+  "upwash.csv": "44031de39eb108f455067b785691ee964ea40d173b80c5ab441cb522fe875213",
+  "checks.csv": "2d656189f5414223bee00aa56350a8e9a44fd139e79c06416bcc6d051590a66a",
+  "readback.csv": "42235812ee87c2e069e97e5088418a7954850185c0955a0f4f3436a9892eb1d5"
+ },
+ "source": {
+  "geometry.json": "dc1ce02a966e79f53224a8681b3821fdcee9fbfa840c8b8bedd5ffd04ab4e390",
+  "geometry-vtail.json": "cc328088d9c54b3716265a791a29e2e2a31e045c2450fe75f777b9d8f9988105"
+ },
+ "scripts": {
+  "model.py": "4529011976f774a52552647ceecf4bc6552b6693c2e8045033f9b9fbed031a1f",
+  "readback.py": "36253c2c12e9d7a34cd57a8f1fa423e16901c82ea2903b27fa6772da398732c2",
+  "predict.py": "0251ad885c766f8046476db9a8678c66e43bc005c3c656e1b886684adb8f3fdd"
+ },
+ "readback": {
+  "solves": 866,
+  "checks": 69247,
+  "failed_exact": 0,
+  "approximate": [
+   "vtail35_it-5",
+   "vtail47_it+4.5",
+   "vtail47_it-5",
+   "vtail47_it-9.5",
+   "vtail55_it-5"
+  ]
+ }
+}

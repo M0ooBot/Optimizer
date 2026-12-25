@@ -1,0 +1,50 @@
+cases,configuration,section,dCm_dCL_at_0,dCm_dCL_at_2,dCm_dCL_at_4,dCm_dCL_at_6,swing
+Report 678,mid_set4_tail_fin_0_no_fillet,NeuralFoil,-0.082485,-0.093451,-0.11439,-0.11837,0.035881
+Report 678,mid_set4_tail_fin_0_no_fillet,"straight lift, drag and moment held",-0.10436,-0.1051,-0.10636,-0.10814,0.0037756
+Report 678,mid_set4_tail_fin_-4_no_fillet,NeuralFoil,-0.10405,-0.091037,-0.087702,-0.11469,0.026983
+Report 678,mid_set4_tail_fin_-4_no_fillet,"straight lift, drag and moment held",-0.098376,-0.10254,-0.10728,-0.11264,0.014265
+Report 678,low_tail_-4_no_fillet,NeuralFoil,-0.12786,-0.11496,-0.11201,-0.1378,0.025791
+Report 678,low_tail_-4_no_fillet,"straight lift, drag and moment held",-0.12132,-0.1257,-0.1305,-0.13579,0.014469
+Report 678,mid_tail_0,NeuralFoil,-0.085206,-0.095772,-0.11621,-0.11957,0.034364
+Report 678,mid_tail_0,"straight lift, drag and moment held",-0.10708,-0.10733,-0.10806,-0.10926,0.0021782
+Report 678,mid_tail_fin_0,NeuralFoil,-0.085206,-0.095772,-0.11621,-0.11957,0.034364
+Report 678,mid_tail_fin_0,"straight lift, drag and moment held",-0.10708,-0.10733,-0.10806,-0.10926,0.0021782
+Report 678,mid_tail_fin_-4,NeuralFoil,-0.11005,-0.096607,-0.092881,-0.11937,0.026485
+Report 678,mid_tail_fin_-4,"straight lift, drag and moment held",-0.10451,-0.10823,-0.11248,-0.1173,0.012793
+Report 678,high_tail_0,NeuralFoil,-0.10449,-0.11398,-0.13335,-0.1347,0.03021
+Report 678,high_tail_0,"straight lift, drag and moment held",-0.12523,-0.12466,-0.12445,-0.12454,0.00078392
+Report 678,high_tail_-4,NeuralFoil,-0.13029,-0.11614,-0.11188,-0.13582,0.023936
+Report 678,high_tail_-4,"straight lift, drag and moment held",-0.12421,-0.12707,-0.13031,-0.13397,0.0097551
+Report 678,high_tail_+4,NeuralFoil,-0.12786,-0.11568,-0.079752,-0.045791,0.082072
+Report 678,high_tail_+4,"straight lift, drag and moment held",-0.12132,-0.11729,-0.11352,-0.10989,0.011426
+Report 678,low_tail_0,NeuralFoil,-0.10449,-0.11533,-0.13626,-0.13921,0.034718
+Report 678,low_tail_0,"straight lift, drag and moment held",-0.12523,-0.12617,-0.1275,-0.1292,0.0039727
+Report 678,low_tail_-4,NeuralFoil,-0.12786,-0.11496,-0.11201,-0.1378,0.025791
+Report 678,low_tail_-4,"straight lift, drag and moment held",-0.12132,-0.1257,-0.1305,-0.13579,0.014469
+Report 678,low_tail_+4,NeuralFoil,-0.13029,-0.11959,-0.085229,-0.052456,0.077836
+Report 678,low_tail_+4,straight lift,-0.12474,-0.12217,-0.11898,-0.11454,0.010205
+Report 678,low_tail_+4,"straight lift, drag and moment held",-0.12421,-0.1217,-0.11948,-0.11746,0.0067503
+V-tail,vtail35_it+0,NeuralFoil,-0.24139,-0.22193,-0.2119,-0.26103,0.049132
+V-tail,vtail35_it+0,straight lift,-0.22987,-0.23444,-0.24514,-0.25962,0.029748
+V-tail,vtail35_it+0,"straight lift, drag and moment held",-0.23527,-0.24627,-0.25676,-0.26683,0.031552
+V-tail,vtail35_it-5,NeuralFoil,-0.19087,-0.18004,-0.20391,-0.22806,0.048023
+V-tail,vtail35_it-5,straight lift,-0.18184,-0.19775,-0.22197,-0.25025,0.068417
+V-tail,vtail35_it-5,"straight lift, drag and moment held",-0.18601,-0.20892,-0.23166,-0.2545,0.068489
+V-tail,vtail47_it+4.5,NeuralFoil,-0.098872,-0.12663,-0.11847,-0.025325,0.10131
+V-tail,vtail47_it+4.5,straight lift,-0.1192,-0.11549,-0.12094,-0.12849,0.012999
+V-tail,vtail47_it+4.5,"straight lift, drag and moment held",-0.1291,-0.13161,-0.13311,-0.13352,0.0044224
+V-tail,vtail47_it+0,NeuralFoil,-0.14042,-0.11362,-0.10316,-0.14605,0.042882
+V-tail,vtail47_it+0,straight lift,-0.12744,-0.12981,-0.13915,-0.15117,0.02373
+V-tail,vtail47_it+0,"straight lift, drag and moment held",-0.13297,-0.14215,-0.15059,-0.15834,0.025371
+V-tail,vtail47_it-5,NeuralFoil,-0.074518,-0.072416,-0.10204,-0.11954,0.04712
+V-tail,vtail47_it-5,straight lift,-0.085566,-0.093823,-0.10981,-0.13038,0.044813
+V-tail,vtail47_it-5,"straight lift, drag and moment held",-0.089838,-0.10515,-0.11996,-0.13447,0.04463
+V-tail,vtail47_it-9.5,NeuralFoil,-0.036561,-0.067494,-0.063489,-0.062363,0.030932
+V-tail,vtail47_it-9.5,straight lift,-0.048789,-0.056103,-0.072727,-0.093885,0.045097
+V-tail,vtail47_it-9.5,"straight lift, drag and moment held",-0.051347,-0.067018,-0.082205,-0.097121,0.045774
+V-tail,vtail55_it+0,NeuralFoil,-0.057295,-0.032993,-0.021652,-0.051029,0.035642
+V-tail,vtail55_it+0,straight lift,-0.047379,-0.047432,-0.055202,-0.065077,0.017699
+V-tail,vtail55_it+0,"straight lift, drag and moment held",-0.053072,-0.060179,-0.066378,-0.071684,0.018612
+V-tail,vtail55_it-5,NeuralFoil,0.0070955,0.0052114,-0.02813,-0.043438,0.050534
+V-tail,vtail55_it-5,straight lift,-0.014045,-0.017457,-0.029141,-0.045606,0.031561
+V-tail,vtail55_it-5,"straight lift, drag and moment held",-0.018101,-0.029293,-0.039769,-0.049651,0.031551
