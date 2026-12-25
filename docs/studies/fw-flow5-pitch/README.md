@@ -88,13 +88,12 @@ The FX flow5 rows are archived results. The FX model matches the published wing 
 - The elevon blend is not the main cause. The offset is there with neutral elevons. The archived 2 mm transition run at 12 m/s has the wrong sign of elevon response.
 - With `CLAF` 1, AVL's static margin falls inside the 6.5 to 8.0% that flow5 gives across its chordwise meshes. The CFD gives 7.8%.
 - Do not use flow5's thin-mode Cm. On B19 its pressure lift misses its far-field lift by up to 0.070 in CL, so the thin-mode moment slopes quoted in the issue are doubtful.
-- flow5 should stay a diagnostic for pitch. Its Cm is not mesh-converged and it is not clearly closer to the CFD than AVL with `CLAF` 1.
+- flow5 should stay a diagnostic for pitch. It is not clearly closer to the CFD than AVL with `CLAF` 1. The mesh problem described here came from cosine chordwise spacing. [`TANH` spacing](../tailed-tunnel/solve/README.md) holds dCm/dCL at −0.079 to −0.080 and brings Cm at CL 0.306 to +0.0064 at 48 panels, still rising slowly.
 
 ## Open
 
-- **Setting `CLAF` to 1 in the evaluator.** Nothing in `src` sets it, so the AeroSandbox rule reaches every aircraft. Check a design with a separate tail first, because the tail's lift slope falls too. Existing verdicts then need a rerun.
+- **Setting `CLAF` to 1 in the evaluator.** Nothing in `src` sets it, so the AeroSandbox rule reaches every aircraft. The [wing and tail tunnel check](../tailed-tunnel/README.md) supports it. Existing verdicts then need a rerun.
 - CFD with deflected elevons, and on the current FW v1 design.
-- A chordwise mesh or element that gives flow5 a converged pitching moment.
 - Roll and yaw derivatives against any measurement.
 
 ## Replay
