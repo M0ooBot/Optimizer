@@ -32,35 +32,46 @@ def turned(name):
     return any(p.strip().startswith("vtail") and not p.strip().endswith("it+0") for p in name.split(" less "))
 
 
-def quantities(solver, seen):
-    """Rows of (quantity, configuration, body, value, measured, wall spread). solver(name) gives incidence, CL, Cm without
-    body, the body's Cm and the change of CL and Cm per degree of upwash at the tail."""
-    def points(name, shared=None):
-        return np.array([seen[name][a] for a in sorted(seen[name]) if old.FIT[0] <= a <= old.FIT[1] and (shared is None or a in shared)])
+def measured_points(seen, name, shared=None):
+    return np.array([seen[name][a] for a in sorted(seen[name]) if old.FIT[0] <= a <= old.FIT[1] and (shared is None or a in shared)])
 
-    def solve(name, p, upwash, body=False):
-        a, cl, cm, term, tail = solver(name)
-        free, lift = p[:, 0], p[:, 1]
-        assert a[0] - .3 <= free.min() and free.max() <= a[-1], name
-        out = np.array([old.line(free, a, cl), old.line(free, a, cm)])
-        if is_v(name):
-            out *= old.MACH_FACTOR
-        elif name in old.PAIRS:
-            out += np.outer(tail, upwash * lift)
-        if body:
-            out[1] += old.line(free, a, term)
-        return out
 
+def at_points(solver, name, p, upwash, body=False):
+    """CL and Cm at the measured incidences. solver(name) gives incidence, CL, Cm without body, the body's Cm and the
+    change of CL and Cm per degree of upwash at the tail."""
+    a, cl, cm, term, tail = solver(name)
+    free, lift = p[:, 0], p[:, 1]
+    assert a[0] - .3 <= free.min() and free.max() <= a[-1], name
+    out = np.array([old.line(free, a, cl), old.line(free, a, cm)])
+    if is_v(name):
+        out *= old.MACH_FACTOR
+    elif name in old.PAIRS:
+        out += np.outer(tail, upwash * lift)
+    if body:
+        out[1] += old.line(free, a, term)
+    return out
+
+
+def lines(solver, seen):
+    """Lift slope and dCm/dCL of each configuration."""
     rows, slope = [], old.slope
     for name in seen:
-        p = points(name)
+        p = measured_points(seen, name)
         if name == "body_alone" or len(p) < 2:
             continue
         for body in ("none", "Munk") if name != "wing_alone" else ("none",):
-            q = solve(name, p, old.UPWASH[1], body == "Munk")
+            q = at_points(solver, name, p, old.UPWASH[1], body == "Munk")
             if body == "none":
                 rows.append(("CL per degree", name, body, slope(p[:, 0], q[0]), slope(p[:, 0], p[:, 1]), ""))
             rows.append(("dCm/dCL", name, body, slope(q[0], q[1]), slope(p[:, 1], p[:, 2]), ""))
+    return rows
+
+
+def quantities(solver, seen):
+    """Rows of (quantity, configuration, body, value, measured, wall spread)."""
+    rows, slope = lines(solver, seen), old.slope
+    points = lambda name, shared: measured_points(seen, name, shared)
+    solve = lambda name, p, upwash: at_points(solver, name, p, upwash)
     for on, off in old.PAIRS.items():
         shared = [a for a in seen[on] if a in seen[off] and old.FIT[0] <= a <= old.FIT[1]]
         if len(shared) < 2:
