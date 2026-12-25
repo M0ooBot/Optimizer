@@ -1,0 +1,2469 @@
+{
+ "b06": {
+  "evaluation": {
+   "thickness": {
+    "claf": "thickness",
+    "source": {
+     "commit": "f862778a2444489cab2a14dcedec66ea66188e3f",
+     "package_dirty": false
+    },
+    "avl_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+    "requirements": {
+     "W1": {
+      "status": "open",
+      "reason": "Sampled outer panel fits in 2 upright segments per half. CAD orientation remains open for tip_fin_left, tip_fin_right",
+      "cases": {}
+     },
+     "W2": {
+      "status": "fails",
+      "reason": "cold pack_aft fast power off: AVL static margin -12.01% MAC with \u00b13% MAC model band",
+      "margin": -0.19014980470771298,
+      "case": "cold pack_aft fast power off",
+      "static_margin": -0.12014980470771297,
+      "cases": {
+       "fail": 16
+      }
+     },
+     "W3": {
+      "status": "fails",
+      "reason": "warm pack_aft cruise power off: AVL symmetric elevon +13.28\u00b0 with \u00b12\u00b0 model band",
+      "margin": -8.612663333333334,
+      "case": "warm pack_aft cruise power off",
+      "deflection_deg": 13.27933,
+      "cases": {
+       "fail": 16
+      }
+     },
+     "W4": {
+      "status": "passes",
+      "reason": "warm pack_aft cruise power off: elevon_left reaches +20.00\u00b0 at the model-band edge (+18.00\u00b0 nominal)",
+      "margin": 0.0,
+      "case": "warm pack_aft cruise power off",
+      "full_roll_deg": 4.72067,
+      "cases": {
+       "pass": 16
+      }
+     },
+     "W5": {
+      "status": "fails",
+      "reason": "warm pack_forward launch power off: AVL roll travel margin -2.15\u00b0 at |pb/(2V)|=0.07. W4 caps the full-roll command at 4.72\u00b0 because of warm pack_aft cruise power off, which trims at +13.28\u00b0 with a \u00b12\u00b0 band",
+      "margin": -2.1530353308608237,
+      "case": "warm pack_forward launch power off",
+      "full_roll_deg": 4.72067,
+      "cases": {
+       "fail": 4
+      }
+     },
+     "W6": {
+      "status": "fails",
+      "reason": "warm pack_forward cruise: AVL Cn_beta +0.0124/rad (minimum 0.0400/rad), Cl_beta -0.1550/rad (must be negative). Cruise limit missed by Cn_beta",
+      "margin": null,
+      "case": "warm pack_forward cruise",
+      "Cn_beta_per_rad": 0.012399,
+      "Cl_beta_per_rad": -0.155041,
+      "expected_status": "fail",
+      "cases": {
+       "fail": 4
+      }
+     },
+     "W7": {
+      "status": "fails",
+      "reason": "warm: First stall at 368.7 mm (79.1% semispan, 50% 1% wing, 99% wing, 50% wing); elevon midspan lift fraction 97.3%",
+      "margin": -0.24324752404208594,
+      "case": "warm",
+      "v_stall_ms": 8.788984748259258,
+      "cases": {
+       "fail": 2
+      }
+     },
+     "W8": {
+      "status": "open",
+      "reason": "Pending full CAD export. Sampled sections found a concern for the trial spar axis",
+      "cases": {}
+     },
+     "W9": {
+      "status": "open",
+      "reason": "Pending full CAD export",
+      "cases": {}
+     },
+     "W10": {
+      "status": "open",
+      "reason": "warm: Hand-launch screening requires designer approval",
+      "margin": null,
+      "case": "warm",
+      "cases": {
+       "open": 2
+      }
+     },
+     "W11": {
+      "status": "passes",
+      "reason": "warm pack_aft cruise: Estimated cruise endurance 2.63e+03 s; minimum 480 s",
+      "margin": 2147.297344237974,
+      "case": "warm pack_aft cruise",
+      "duration_s": 2627.297344237974,
+      "cases": {
+       "pass": 4
+      }
+     },
+     "W12": {
+      "status": "fails",
+      "reason": "warm pack_forward cruise: AVL cruise modes miss: Dutch roll damping",
+      "margin": null,
+      "case": "warm pack_forward cruise",
+      "expected_status": "fail",
+      "cases": {
+       "fail": 4
+      }
+     }
+    },
+    "W10_screens": {
+     "launch_speed": {
+      "status": "fail",
+      "value": 10.54678169791111,
+      "limit": 10
+     },
+     "thrust_to_weight": {
+      "status": "pass",
+      "value": 1.089732948325727,
+      "limit": 0.5
+     },
+     "climb_rate": {
+      "status": "pass",
+      "value": 2.729707967958096,
+      "limit": 1.5
+     }
+    },
+    "library_checks": {
+     "cruise_lift_margin": "passes",
+     "tip_reynolds": "passes"
+    },
+    "flight": {
+     "warm pack_forward launch off": {
+      "speed_ms": 10.54678169791111,
+      "aircraft_cl": 0.54984,
+      "alpha_deg": 3.20269,
+      "deflection_deg": 12.64666,
+      "static_margin": -0.08273343032498627
+     },
+     "warm pack_forward launch on": {
+      "speed_ms": 10.54678169791111,
+      "aircraft_cl": 0.54749,
+      "alpha_deg": 3.280606142220433,
+      "deflection_deg": 12.255717126007267,
+      "static_margin": -0.08207590525369095
+     },
+     "warm pack_forward launch full": {
+      "speed_ms": 10.54678169791111,
+      "aircraft_cl": 0.51954,
+      "alpha_deg": 3.987988863156465,
+      "deflection_deg": 8.432344000099413,
+      "static_margin": -0.07621954929676585
+     },
+     "warm pack_forward cruise off": {
+      "speed_ms": 12.0,
+      "aircraft_cl": 0.42473,
+      "alpha_deg": 2.29998,
+      "deflection_deg": 10.84749,
+      "static_margin": -0.0842377623158516
+     },
+     "warm pack_forward cruise on": {
+      "speed_ms": 12.0,
+      "aircraft_cl": 0.42344,
+      "alpha_deg": 2.3631129140036506,
+      "deflection_deg": 10.555830091265646,
+      "static_margin": -0.08373482967857776
+     },
+     "warm pack_forward cruise full": {
+      "speed_ms": 12.0,
+      "aircraft_cl": 0.40901,
+      "alpha_deg": 2.901484497371945,
+      "deflection_deg": 7.928166357928428,
+      "static_margin": -0.07944708047574889
+     },
+     "warm pack_aft cruise off": {
+      "speed_ms": 12.0,
+      "aircraft_cl": 0.42473,
+      "alpha_deg": 1.6545,
+      "deflection_deg": 13.27933,
+      "static_margin": -0.11760451028539883
+     },
+     "warm pack_aft cruise on": {
+      "speed_ms": 12.0,
+      "aircraft_cl": 0.4237,
+      "alpha_deg": 1.7273718045171647,
+      "deflection_deg": 12.962020252891477,
+      "static_margin": -0.1168391637819632
+     },
+     "warm pack_aft cruise full": {
+      "speed_ms": 12.0,
+      "aircraft_cl": 0.41228,
+      "alpha_deg": 2.2979307501801385,
+      "deflection_deg": 10.3376030389031,
+      "static_margin": -0.11097305669827037
+     },
+     "warm pack_aft fast off": {
+      "speed_ms": 16.0,
+      "aircraft_cl": 0.23891,
+      "alpha_deg": 0.6122,
+      "deflection_deg": 9.48167,
+      "static_margin": -0.11993171575720557
+     },
+     "warm pack_aft fast on": {
+      "speed_ms": 16.0,
+      "aircraft_cl": 0.23869,
+      "alpha_deg": 0.6564526058923716,
+      "deflection_deg": 9.30542747098081,
+      "static_margin": -0.11948177016368261
+     },
+     "warm pack_aft fast full": {
+      "speed_ms": 16.0,
+      "aircraft_cl": 0.23681,
+      "alpha_deg": 0.9056259495314338,
+      "deflection_deg": 8.287710741144856,
+      "static_margin": -0.11694992848824447
+     },
+     "cold pack_forward launch off": {
+      "speed_ms": 10.205229647593438,
+      "aircraft_cl": 0.5472,
+      "alpha_deg": 3.18351,
+      "deflection_deg": 12.60894,
+      "static_margin": -0.0827642154227389
+     },
+     "cold pack_forward launch on": {
+      "speed_ms": 10.205229647593438,
+      "aircraft_cl": 0.54492,
+      "alpha_deg": 3.259216443760617,
+      "deflection_deg": 12.229497465875927,
+      "static_margin": -0.08212533405786522
+     },
+     "cold pack_forward launch full": {
+      "speed_ms": 10.205229647593438,
+      "aircraft_cl": 0.51473,
+      "alpha_deg": 4.017159583620691,
+      "deflection_deg": 8.122307637597702,
+      "static_margin": -0.07586441357959964
+     },
+     "cold pack_forward cruise off": {
+      "speed_ms": 12.0,
+      "aircraft_cl": 0.39576,
+      "alpha_deg": 2.09216,
+      "deflection_deg": 10.42619,
+      "static_margin": -0.08459996931156444
+     },
+     "cold pack_forward cruise on": {
+      "speed_ms": 12.0,
+      "aircraft_cl": 0.39469,
+      "alpha_deg": 2.1498715061012,
+      "deflection_deg": 10.16422967389126,
+      "static_margin": -0.08414378762896857
+     },
+     "cold pack_forward cruise full": {
+      "speed_ms": 12.0,
+      "aircraft_cl": 0.38156,
+      "alpha_deg": 2.6871057067944446,
+      "deflection_deg": 7.5942386529959816,
+      "static_margin": -0.0799068033211594
+     },
+     "cold pack_aft cruise off": {
+      "speed_ms": 12.0,
+      "aircraft_cl": 0.39576,
+      "alpha_deg": 1.49087,
+      "deflection_deg": 12.69204,
+      "static_margin": -0.11794864788307415
+     },
+     "cold pack_aft cruise on": {
+      "speed_ms": 12.0,
+      "aircraft_cl": 0.39492,
+      "alpha_deg": 1.556638586860427,
+      "deflection_deg": 12.409282269361912,
+      "static_margin": -0.11725770819221105
+     },
+     "cold pack_aft cruise full": {
+      "speed_ms": 12.0,
+      "aircraft_cl": 0.38453,
+      "alpha_deg": 2.1235809597411786,
+      "deflection_deg": 9.840987770658565,
+      "static_margin": -0.11145568608732574
+     },
+     "cold pack_aft fast off": {
+      "speed_ms": 16.0,
+      "aircraft_cl": 0.22261,
+      "alpha_deg": 0.52154,
+      "deflection_deg": 9.14486,
+      "static_margin": -0.12014980470771297
+     },
+     "cold pack_aft fast on": {
+      "speed_ms": 16.0,
+      "aircraft_cl": 0.22244,
+      "alpha_deg": 0.5625348154011789,
+      "deflection_deg": 8.982886410497606,
+      "static_margin": -0.11973346782821005
+     },
+     "cold pack_aft fast full": {
+      "speed_ms": 16.0,
+      "aircraft_cl": 0.2208,
+      "alpha_deg": 0.8063505059124404,
+      "deflection_deg": 7.995361437777138,
+      "static_margin": -0.1172616771114718
+     }
+    },
+    "lateral": {
+     "warm pack_forward cruise": {
+      "Cn_beta": 0.012399,
+      "Cl_beta": -0.155041,
+      "W6": "fail",
+      "W12": "fail",
+      "W12_failures": [
+       "Dutch roll damping"
+      ],
+      "dutch_roll_damping": -0.0018441126947912631,
+      "roll_time_constant_s": 0.07427971086365674,
+      "spiral_time_to_double_s": null
+     },
+     "warm pack_aft cruise": {
+      "Cn_beta": 0.011715,
+      "Cl_beta": -0.158075,
+      "W6": "fail",
+      "W12": "fail",
+      "W12_failures": [
+       "Dutch roll damping"
+      ],
+      "dutch_roll_damping": -0.005913781665492197,
+      "roll_time_constant_s": 0.07399992847972453,
+      "spiral_time_to_double_s": null
+     },
+     "cold pack_forward cruise": {
+      "Cn_beta": 0.0126,
+      "Cl_beta": -0.150581,
+      "W6": "fail",
+      "W12": "fail",
+      "W12_failures": [
+       "Dutch roll damping"
+      ],
+      "dutch_roll_damping": 0.0064737248873906915,
+      "roll_time_constant_s": 0.06999166787194383,
+      "spiral_time_to_double_s": 335.65375003510786
+     },
+     "cold pack_aft cruise": {
+      "Cn_beta": 0.011918,
+      "Cl_beta": -0.153411,
+      "W6": "fail",
+      "W12": "fail",
+      "W12_failures": [
+       "Dutch roll damping"
+      ],
+      "dutch_roll_damping": 0.0026425084775845,
+      "roll_time_constant_s": 0.06975726528221979,
+      "spiral_time_to_double_s": null
+     }
+    },
+    "battery_travel_mm": [
+     238.85058420872,
+     246.17749923317115
+    ],
+    "stations": []
+   },
+   "1": {
+    "claf": "1",
+    "source": {
+     "commit": "f862778a2444489cab2a14dcedec66ea66188e3f",
+     "package_dirty": false
+    },
+    "avl_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+    "requirements": {
+     "W1": {
+      "status": "open",
+      "reason": "Sampled outer panel fits in 2 upright segments per half. CAD orientation remains open for tip_fin_left, tip_fin_right",
+      "cases": {}
+     },
+     "W2": {
+      "status": "fails",
+      "reason": "cold pack_aft fast power off: AVL static margin -9.66% MAC with \u00b13% MAC model band",
+      "margin": -0.166632473519336,
+      "case": "cold pack_aft fast power off",
+      "static_margin": -0.09663247351933599,
+      "cases": {
+       "fail": 16
+      }
+     },
+     "W3": {
+      "status": "fails",
+      "reason": "warm pack_aft cruise power off: AVL symmetric elevon +10.86\u00b0 with \u00b12\u00b0 model band",
+      "margin": -6.193433333333333,
+      "case": "warm pack_aft cruise power off",
+      "deflection_deg": 10.8601,
+      "cases": {
+       "fail": 8,
+       "open": 8
+      }
+     },
+     "W4": {
+      "status": "passes",
+      "reason": "warm pack_aft cruise power off: elevon_left reaches +20.00\u00b0 at the model-band edge (+18.00\u00b0 nominal)",
+      "margin": 0.0,
+      "case": "warm pack_aft cruise power off",
+      "full_roll_deg": 7.139900000000001,
+      "cases": {
+       "pass": 16
+      }
+     },
+     "W5": {
+      "status": "fails",
+      "reason": "warm pack_forward launch power off: AVL roll travel margin -0.08\u00b0 at |pb/(2V)|=0.07. W4 caps the full-roll command at 7.14\u00b0 because of warm pack_aft cruise power off, which trims at +10.86\u00b0 with a \u00b12\u00b0 band",
+      "margin": -0.08187890540831717,
+      "case": "warm pack_forward launch power off",
+      "full_roll_deg": 7.139900000000001,
+      "cases": {
+       "fail": 4
+      }
+     },
+     "W6": {
+      "status": "fails",
+      "reason": "warm pack_forward cruise: AVL Cn_beta +0.0120/rad (minimum 0.0400/rad), Cl_beta -0.1447/rad (must be negative). Cruise limit missed by Cn_beta",
+      "margin": null,
+      "case": "warm pack_forward cruise",
+      "Cn_beta_per_rad": 0.011999,
+      "Cl_beta_per_rad": -0.144681,
+      "expected_status": "fail",
+      "cases": {
+       "fail": 4
+      }
+     },
+     "W7": {
+      "status": "fails",
+      "reason": "warm: First stall at 368.7 mm (79.1% semispan, 50% 1% wing, 99% wing, 50% wing); elevon midspan lift fraction 97.3%",
+      "margin": -0.24324752404208594,
+      "case": "warm",
+      "v_stall_ms": 8.788984748259258,
+      "cases": {
+       "fail": 2
+      }
+     },
+     "W8": {
+      "status": "open",
+      "reason": "Pending full CAD export. Sampled sections found a concern for the trial spar axis",
+      "cases": {}
+     },
+     "W9": {
+      "status": "open",
+      "reason": "Pending full CAD export",
+      "cases": {}
+     },
+     "W10": {
+      "status": "open",
+      "reason": "warm: Hand-launch screening requires designer approval",
+      "margin": null,
+      "case": "warm",
+      "cases": {
+       "open": 2
+      }
+     },
+     "W11": {
+      "status": "passes",
+      "reason": "warm pack_aft cruise: Estimated cruise endurance 2.71e+03 s; minimum 480 s",
+      "margin": 2225.899920081876,
+      "case": "warm pack_aft cruise",
+      "duration_s": 2705.899920081876,
+      "cases": {
+       "pass": 4
+      }
+     },
+     "W12": {
+      "status": "fails",
+      "reason": "warm pack_forward cruise: AVL cruise modes miss: Dutch roll damping",
+      "margin": null,
+      "case": "warm pack_forward cruise",
+      "expected_status": "fail",
+      "cases": {
+       "fail": 4
+      }
+     }
+    },
+    "W10_screens": {
+     "launch_speed": {
+      "status": "fail",
+      "value": 10.54678169791111,
+      "limit": 10
+     },
+     "thrust_to_weight": {
+      "status": "pass",
+      "value": 1.089732948325727,
+      "limit": 0.5
+     },
+     "climb_rate": {
+      "status": "pass",
+      "value": 2.729707967958096,
+      "limit": 1.5
+     }
+    },
+    "library_checks": {
+     "cruise_lift_margin": "passes",
+     "tip_reynolds": "passes"
+    },
+    "flight": {
+     "warm pack_forward launch off": {
+      "speed_ms": 10.54678169791111,
+      "aircraft_cl": 0.54984,
+      "alpha_deg": 4.38794,
+      "deflection_deg": 9.65899,
+      "static_margin": -0.05958597538232003
+     },
+     "warm pack_forward launch on": {
+      "speed_ms": 10.54678169791111,
+      "aircraft_cl": 0.54679,
+      "alpha_deg": 4.45109676185004,
+      "deflection_deg": 9.264049751617586,
+      "static_margin": -0.05908661976757312
+     },
+     "warm pack_forward launch full": {
+      "speed_ms": 10.54678169791111,
+      "aircraft_cl": 0.51149,
+      "alpha_deg": 5.050395973437312,
+      "deflection_deg": 5.216441053118518,
+      "static_margin": -0.05441978039474661
+     },
+     "warm pack_forward cruise off": {
+      "speed_ms": 12.0,
+      "aircraft_cl": 0.42473,
+      "alpha_deg": 3.25734,
+      "deflection_deg": 8.27828,
+      "static_margin": -0.06095971716460399
+     },
+     "warm pack_forward cruise on": {
+      "speed_ms": 12.0,
+      "aircraft_cl": 0.42303,
+      "alpha_deg": 3.309996458741161,
+      "deflection_deg": 7.988126411353807,
+      "static_margin": -0.0605816330887583
+     },
+     "warm pack_forward cruise full": {
+      "speed_ms": 12.0,
+      "aircraft_cl": 0.4042,
+      "alpha_deg": 3.7905833047062036,
+      "deflection_deg": 5.187320441207179,
+      "static_margin": -0.057176167832047695
+     },
+     "warm pack_aft cruise off": {
+      "speed_ms": 12.0,
+      "aircraft_cl": 0.42473,
+      "alpha_deg": 2.60952,
+      "deflection_deg": 10.8601,
+      "static_margin": -0.09438028765284245
+     },
+     "warm pack_aft cruise on": {
+      "speed_ms": 12.0,
+      "aircraft_cl": 0.42322,
+      "alpha_deg": 2.6730279775064067,
+      "deflection_deg": 10.535712604145028,
+      "static_margin": -0.09374767427934615
+     },
+     "warm pack_aft cruise full": {
+      "speed_ms": 12.0,
+      "aircraft_cl": 0.40741,
+      "alpha_deg": 3.196966962906465,
+      "deflection_deg": 7.704331905283363,
+      "static_margin": -0.08862746529214999
+     },
+     "warm pack_aft fast off": {
+      "speed_ms": 16.0,
+      "aircraft_cl": 0.23891,
+      "alpha_deg": 1.23072,
+      "deflection_deg": 7.62179,
+      "static_margin": -0.09643888512672101
+     },
+     "warm pack_aft fast on": {
+      "speed_ms": 16.0,
+      "aircraft_cl": 0.2385,
+      "alpha_deg": 1.2706901869706562,
+      "deflection_deg": 7.442951154296608,
+      "static_margin": -0.09607250246728385
+     },
+     "warm pack_aft fast full": {
+      "speed_ms": 16.0,
+      "aircraft_cl": 0.2354,
+      "alpha_deg": 1.5108898607567147,
+      "deflection_deg": 6.338899692157353,
+      "static_margin": -0.09386627462361277
+     },
+     "cold pack_forward launch off": {
+      "speed_ms": 10.205229647593438,
+      "aircraft_cl": 0.5472,
+      "alpha_deg": 4.36393,
+      "deflection_deg": 9.6301,
+      "static_margin": -0.05961424366624061
+     },
+     "cold pack_forward launch on": {
+      "speed_ms": 10.205229647593438,
+      "aircraft_cl": 0.54425,
+      "alpha_deg": 4.4258485032065815,
+      "deflection_deg": 9.244669636430435,
+      "static_margin": -0.05912783001990866
+     },
+     "cold pack_forward launch full": {
+      "speed_ms": 10.205229647593438,
+      "aircraft_cl": 0.50626,
+      "alpha_deg": 5.067586875426824,
+      "deflection_deg": 4.90166741696309,
+      "static_margin": -0.054143584680563045
+     },
+     "cold pack_forward cruise off": {
+      "speed_ms": 12.0,
+      "aircraft_cl": 0.39576,
+      "alpha_deg": 2.99683,
+      "deflection_deg": 7.95422,
+      "static_margin": -0.06128879325163086
+     },
+     "cold pack_forward cruise on": {
+      "speed_ms": 12.0,
+      "aircraft_cl": 0.39434,
+      "alpha_deg": 3.0459522272736987,
+      "deflection_deg": 7.691688919826263,
+      "static_margin": -0.06094536857276979
+     },
+     "cold pack_forward cruise full": {
+      "speed_ms": 12.0,
+      "aircraft_cl": 0.37711,
+      "alpha_deg": 3.5291235635244202,
+      "deflection_deg": 4.955498082003812,
+      "static_margin": -0.05758631602918922
+     },
+     "cold pack_aft cruise off": {
+      "speed_ms": 12.0,
+      "aircraft_cl": 0.39576,
+      "alpha_deg": 2.39342,
+      "deflection_deg": 10.35959,
+      "static_margin": -0.09468367850037739
+     },
+     "cold pack_aft cruise on": {
+      "speed_ms": 12.0,
+      "aircraft_cl": 0.39451,
+      "alpha_deg": 2.451612572796037,
+      "deflection_deg": 10.068964598453272,
+      "static_margin": -0.0941127849403959
+     },
+     "cold pack_aft cruise full": {
+      "speed_ms": 12.0,
+      "aircraft_cl": 0.38004,
+      "alpha_deg": 2.97504449597076,
+      "deflection_deg": 7.301980326236816,
+      "static_margin": -0.08905715620166094
+     },
+     "cold pack_aft fast off": {
+      "speed_ms": 16.0,
+      "aircraft_cl": 0.22261,
+      "alpha_deg": 1.11052,
+      "deflection_deg": 7.33433,
+      "static_margin": -0.09663247351933599
+     },
+     "cold pack_aft fast on": {
+      "speed_ms": 16.0,
+      "aircraft_cl": 0.22227,
+      "alpha_deg": 1.1475868806417144,
+      "deflection_deg": 7.170366418197374,
+      "static_margin": -0.09629451814001644
+     },
+     "cold pack_aft fast full": {
+      "speed_ms": 16.0,
+      "aircraft_cl": 0.21951,
+      "alpha_deg": 1.3834837320112674,
+      "deflection_deg": 6.099209473291991,
+      "static_margin": -0.09414198595995976
+     }
+    },
+    "lateral": {
+     "warm pack_forward cruise": {
+      "Cn_beta": 0.011999,
+      "Cl_beta": -0.144681,
+      "W6": "fail",
+      "W12": "fail",
+      "W12_failures": [
+       "Dutch roll damping"
+      ],
+      "dutch_roll_damping": -0.0032593630378483377,
+      "roll_time_constant_s": 0.07792710878504516,
+      "spiral_time_to_double_s": 236.88170610373285
+     },
+     "warm pack_aft cruise": {
+      "Cn_beta": 0.011281,
+      "Cl_beta": -0.147577,
+      "W6": "fail",
+      "W12": "fail",
+      "W12_failures": [
+       "Dutch roll damping"
+      ],
+      "dutch_roll_damping": -0.008032261630480425,
+      "roll_time_constant_s": 0.07763428124894046,
+      "spiral_time_to_double_s": null
+     },
+     "cold pack_forward cruise": {
+      "Cn_beta": 0.012178,
+      "Cl_beta": -0.140468,
+      "W6": "fail",
+      "W12": "fail",
+      "W12_failures": [
+       "Dutch roll damping"
+      ],
+      "dutch_roll_damping": 0.005169652551808507,
+      "roll_time_constant_s": 0.0734253046767119,
+      "spiral_time_to_double_s": 113.57901527815794
+     },
+     "cold pack_aft cruise": {
+      "Cn_beta": 0.011472,
+      "Cl_beta": -0.143171,
+      "W6": "fail",
+      "W12": "fail",
+      "W12_failures": [
+       "Dutch roll damping"
+      ],
+      "dutch_roll_damping": 0.0006859643858964295,
+      "roll_time_constant_s": 0.07318067424348505,
+      "spiral_time_to_double_s": 348.1463555129883
+     }
+    },
+    "battery_travel_mm": [
+     238.85058420872,
+     246.17749923317115
+    ],
+    "stations": []
+   }
+  },
+  "cg_power_off": {
+   "with_bands": {
+    "thickness": {
+     "low_mm": 193.2,
+     "low_limit": "W3 up elevon, warm launch expected",
+     "high_mm": 199.2,
+     "high_limit": "W2 minimum, cold fast low",
+     "exists": true
+    },
+    "1": {
+     "low_mm": 203.2,
+     "low_limit": "W3 up elevon, warm launch expected",
+     "high_mm": 205.0,
+     "high_limit": "W2 minimum, cold fast low",
+     "exists": true
+    },
+    "both": null
+   },
+   "nominal": {
+    "thickness": {
+     "low_mm": 188.1,
+     "low_limit": "W3 up elevon, warm launch expected",
+     "high_mm": 206.6,
+     "high_limit": "W2 minimum, cold fast low",
+     "exists": true
+    },
+    "1": {
+     "low_mm": 198.3,
+     "low_limit": "W3 up elevon, warm launch expected",
+     "high_mm": 212.5,
+     "high_limit": "W2 minimum, cold fast low",
+     "exists": true
+    },
+    "both": {
+     "low_mm": 198.3,
+     "high_mm": 206.6
+    }
+   }
+  },
+  "routine": {
+   "thickness": {
+    "run_id": "fw_routine-be6d40b421804f17af189a45a8393194",
+    "solver": {
+     "method": "stock AVL direct",
+     "executable_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+     "claf": "thickness",
+     "versions": {
+      "aerosandbox": "4.2.10",
+      "numpy": "2.4.6",
+      "scipy": "1.18.0",
+      "neuralfoil": "0.3.3"
+     }
+    },
+    "verdicts": {
+     "W3": {
+      "fail": 75,
+      "marginal": 6,
+      "unresolved": 4
+     },
+     "W2": {
+      "fail": 41
+     },
+     "W6": {
+      "fail": 24
+     },
+     "W12": {
+      "fail": 24
+     },
+     "W11": {
+      "pass": 12
+     }
+    },
+    "cruise": {
+     "warm-expected.cruise.pack_forward.off": {
+      "alpha_deg": 2.29998,
+      "elevon_deg": 10.84749,
+      "static_margin": -0.0842377623158516,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.011834549358141827,
+      "Cl_beta": -0.15558872995010975,
+      "dutch_roll_damping": 0.017097572934877372
+     },
+     "warm-expected.cruise.pack_forward.level": {
+      "alpha_deg": 2.35726,
+      "elevon_deg": 10.58079,
+      "static_margin": -0.08423663682674865,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.011837944515752026,
+      "Cl_beta": -0.15509157975576385,
+      "dutch_roll_damping": 0.017088952514618377
+     },
+     "warm-expected.cruise.pack_aft.off": {
+      "alpha_deg": 1.6545,
+      "elevon_deg": 13.27933,
+      "static_margin": -0.11760451028539883,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.011106781751455727,
+      "Cl_beta": -0.1586128066184229,
+      "dutch_roll_damping": 0.015555186022313318
+     },
+     "warm-expected.cruise.pack_aft.level": {
+      "alpha_deg": 1.72515,
+      "elevon_deg": 12.97074,
+      "static_margin": -0.11760771091348583,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.011069510099820557,
+      "Cl_beta": -0.1580929921341919,
+      "dutch_roll_damping": 0.015349305320126908
+     },
+     "warm-low.cruise.pack_forward.off": {
+      "alpha_deg": 1.66332,
+      "elevon_deg": 9.76978,
+      "static_margin": -0.08777751356700904,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.012804084561223303,
+      "Cl_beta": -0.1426820918431782,
+      "dutch_roll_damping": 0.04249430404374125
+     },
+     "warm-low.cruise.pack_forward.level": {
+      "alpha_deg": 1.71446,
+      "elevon_deg": 9.54505,
+      "static_margin": -0.08777861708074168,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.01278505797204119,
+      "Cl_beta": -0.14229879171996637,
+      "dutch_roll_damping": 0.04241935358045147
+     },
+     "warm-low.cruise.pack_aft.off": {
+      "alpha_deg": 1.10474,
+      "elevon_deg": 11.87549,
+      "static_margin": -0.12370621294941873,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.01208556633799482,
+      "Cl_beta": -0.14530206703270185,
+      "dutch_roll_damping": 0.041792541804121786
+     },
+     "warm-low.cruise.pack_aft.level": {
+      "alpha_deg": 1.16638,
+      "elevon_deg": 11.61835,
+      "static_margin": -0.12371112986721769,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.012043393417071637,
+      "Cl_beta": -0.144904024524057,
+      "dutch_roll_damping": 0.04157962108670244
+     },
+     "warm-high.cruise.pack_forward.off": {
+      "alpha_deg": 3.01908,
+      "elevon_deg": 12.52585,
+      "static_margin": -0.08465674924293899,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.010914436105204697,
+      "Cl_beta": -0.17229468079510815,
+      "dutch_roll_damping": -0.011570167011323788
+     },
+     "warm-high.cruise.pack_forward.level": {
+      "alpha_deg": 3.08739,
+      "elevon_deg": 12.18774,
+      "static_margin": -0.08465118555162719,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.01093187488358378,
+      "Cl_beta": -0.17160973480968503,
+      "dutch_roll_damping": -0.011476498406820098
+     },
+     "warm-high.cruise.pack_aft.off": {
+      "alpha_deg": 2.28614,
+      "elevon_deg": 15.28432,
+      "static_margin": -0.11503499444751045,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.01010797863221458,
+      "Cl_beta": -0.17571830726025625,
+      "dutch_roll_damping": -0.014035258121698946
+     },
+     "warm-high.cruise.pack_aft.level": {
+      "alpha_deg": 2.37388,
+      "elevon_deg": 14.88079,
+      "static_margin": -0.11503533767539854,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.010077406566267173,
+      "Cl_beta": -0.17497891486218092,
+      "dutch_roll_damping": -0.014171930726045844
+     },
+     "design-expected.cruise.pack_forward.off": {
+      "alpha_deg": 2.09216,
+      "elevon_deg": 10.42619,
+      "static_margin": -0.08459996931156444,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.012090427332196797,
+      "Cl_beta": -0.1510632246018909,
+      "dutch_roll_damping": 0.025075480666677665
+     },
+     "design-expected.cruise.pack_forward.level": {
+      "alpha_deg": 2.14419,
+      "elevon_deg": 10.18863,
+      "static_margin": -0.08459946360256532,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.012070982938440248,
+      "Cl_beta": -0.15063191894356207,
+      "dutch_roll_damping": 0.02508301771345105
+     },
+     "design-expected.cruise.pack_aft.off": {
+      "alpha_deg": 1.49087,
+      "elevon_deg": 12.69204,
+      "static_margin": -0.11794864788307415,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.011339460278791527,
+      "Cl_beta": -0.15388162164634475,
+      "dutch_roll_damping": 0.023457233497624734
+     },
+     "design-expected.cruise.pack_aft.level": {
+      "alpha_deg": 1.55442,
+      "elevon_deg": 12.41817,
+      "static_margin": -0.1179518010150315,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.011305762964428086,
+      "Cl_beta": -0.15343158180665573,
+      "dutch_roll_damping": 0.02333621388406581
+     },
+     "design-low.cruise.pack_forward.off": {
+      "alpha_deg": 1.50003,
+      "elevon_deg": 9.41755,
+      "static_margin": -0.08807645010604591,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.013020178698086278,
+      "Cl_beta": -0.13903470785872474,
+      "dutch_roll_damping": 0.04910545650059725
+     },
+     "design-low.cruise.pack_forward.level": {
+      "alpha_deg": 1.54607,
+      "elevon_deg": 9.2177,
+      "static_margin": -0.08807780987097098,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.013008626040155112,
+      "Cl_beta": -0.13870127499959184,
+      "dutch_roll_damping": 0.0490706632247856
+     },
+     "design-low.cruise.pack_aft.off": {
+      "alpha_deg": 0.97962,
+      "elevon_deg": 11.37959,
+      "static_margin": -0.12399404546139685,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.012231290108004719,
+      "Cl_beta": -0.14147801090188758,
+      "dutch_roll_damping": 0.04819343155815149
+     },
+     "design-low.cruise.pack_aft.level": {
+      "alpha_deg": 1.03476,
+      "elevon_deg": 11.15181,
+      "static_margin": -0.1239983597973233,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.012207477670904892,
+      "Cl_beta": -0.14113182536091867,
+      "dutch_roll_damping": 0.048004997834324034
+     },
+     "design-high.cruise.pack_forward.off": {
+      "alpha_deg": 2.76037,
+      "elevon_deg": 11.99671,
+      "static_margin": -0.08508901318514846,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.011120312345661269,
+      "Cl_beta": -0.16663097679896313,
+      "dutch_roll_damping": -0.002297539330739225
+     },
+     "design-high.cruise.pack_forward.level": {
+      "alpha_deg": 2.82197,
+      "elevon_deg": 11.69845,
+      "static_margin": -0.08508534458318438,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.011125015830873724,
+      "Cl_beta": -0.1660428560123456,
+      "dutch_roll_damping": -0.002231461715443233
+     },
+     "design-high.cruise.pack_aft.off": {
+      "alpha_deg": 2.07776,
+      "elevon_deg": 14.56678,
+      "static_margin": -0.11544006461867647,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.010295043097969223,
+      "Cl_beta": -0.16982201952992004,
+      "dutch_roll_damping": -0.004729715641694564
+     },
+     "design-high.cruise.pack_aft.level": {
+      "alpha_deg": 2.15437,
+      "elevon_deg": 14.22026,
+      "static_margin": -0.11544129803854922,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.010298424326610621,
+      "Cl_beta": -0.1692033159582307,
+      "dutch_roll_damping": -0.00479713167003789
+     }
+    }
+   },
+   "1": {
+    "run_id": "fw_routine-13d006f22b474253a037bd9bdf923227",
+    "solver": {
+     "method": "stock AVL direct",
+     "executable_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+     "claf": "1",
+     "versions": {
+      "aerosandbox": "4.2.10",
+      "numpy": "2.4.6",
+      "scipy": "1.18.0",
+      "neuralfoil": "0.3.3"
+     }
+    },
+    "verdicts": {
+     "W3": {
+      "marginal": 27,
+      "fail": 52,
+      "pass": 2,
+      "unresolved": 4
+     },
+     "W2": {
+      "fail": 41
+     },
+     "W6": {
+      "fail": 24
+     },
+     "W12": {
+      "fail": 24
+     },
+     "W11": {
+      "pass": 12
+     }
+    },
+    "cruise": {
+     "warm-expected.cruise.pack_forward.off": {
+      "alpha_deg": 3.25361,
+      "elevon_deg": 8.29325,
+      "static_margin": -0.06096120124829406,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.011471595173759497,
+      "Cl_beta": -0.14526879862534012,
+      "dutch_roll_damping": 0.014491721227547015
+     },
+     "warm-expected.cruise.pack_forward.level": {
+      "alpha_deg": 3.29959,
+      "elevon_deg": 8.03971,
+      "static_margin": -0.06095256254818368,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.011480746967214558,
+      "Cl_beta": -0.14478548216468878,
+      "dutch_roll_damping": 0.014606860717906789
+     },
+     "warm-expected.cruise.pack_aft.off": {
+      "alpha_deg": 2.60626,
+      "elevon_deg": 10.8732,
+      "static_margin": -0.09438128941900921,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.010635033871422239,
+      "Cl_beta": -0.1481706959107224,
+      "dutch_roll_damping": 0.011636508387577928
+     },
+     "warm-expected.cruise.pack_aft.level": {
+      "alpha_deg": 2.66351,
+      "elevon_deg": 10.58045,
+      "static_margin": -0.09437574570565133,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.010627884205548277,
+      "Cl_beta": -0.14766167389876172,
+      "dutch_roll_damping": 0.011592864393903645
+     },
+     "warm-low.cruise.pack_forward.off": {
+      "alpha_deg": 2.46503,
+      "elevon_deg": 7.50448,
+      "static_margin": -0.06441555800872109,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.012330709283986718,
+      "Cl_beta": -0.13306407541934884,
+      "dutch_roll_damping": 0.03999253017830894
+     },
+     "warm-low.cruise.pack_forward.level": {
+      "alpha_deg": 2.50739,
+      "elevon_deg": 7.28874,
+      "static_margin": -0.06441161858245457,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.012329256931640827,
+      "Cl_beta": -0.1326896367315308,
+      "dutch_roll_damping": 0.04005103351273925
+     },
+     "warm-low.cruise.pack_aft.off": {
+      "alpha_deg": 1.90788,
+      "elevon_deg": 9.7261,
+      "static_margin": -0.1003798130622693,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.011497234755435045,
+      "Cl_beta": -0.1355669114156685,
+      "dutch_roll_damping": 0.037991243247713705
+     },
+     "warm-low.cruise.pack_aft.level": {
+      "alpha_deg": 1.95634,
+      "elevon_deg": 9.49191,
+      "static_margin": -0.10037912572090363,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.011483249366872183,
+      "Cl_beta": -0.13518969690274332,
+      "dutch_roll_damping": 0.03788106529094503
+     },
+     "warm-high.cruise.pack_forward.off": {
+      "alpha_deg": 4.16473,
+      "elevon_deg": 9.62827,
+      "static_margin": -0.061481540443085465,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.010814527532885126,
+      "Cl_beta": -0.1610812943114659,
+      "dutch_roll_damping": -0.013982626484782145
+     },
+     "warm-high.cruise.pack_forward.level": {
+      "alpha_deg": 4.21744,
+      "elevon_deg": 9.3095,
+      "static_margin": -0.06146483864288949,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.010838910105056805,
+      "Cl_beta": -0.1604152011018526,
+      "dutch_roll_damping": -0.013783782029883293
+     },
+     "warm-high.cruise.pack_aft.off": {
+      "alpha_deg": 3.4293,
+      "elevon_deg": 12.55603,
+      "static_margin": -0.09193805871221684,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.00986938431534039,
+      "Cl_beta": -0.16436519645341788,
+      "dutch_roll_damping": -0.01787302725616581
+     },
+     "warm-high.cruise.pack_aft.level": {
+      "alpha_deg": 3.49656,
+      "elevon_deg": 12.18535,
+      "static_margin": -0.09192454450809016,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.009883948689709562,
+      "Cl_beta": -0.16365937106275724,
+      "dutch_roll_damping": -0.01780611537589483
+     },
+     "design-expected.cruise.pack_forward.off": {
+      "alpha_deg": 2.99303,
+      "elevon_deg": 7.96946,
+      "static_margin": -0.061290288713694636,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.011717311868348141,
+      "Cl_beta": -0.14098611765590943,
+      "dutch_roll_damping": 0.02298207610561376
+     },
+     "design-expected.cruise.pack_forward.level": {
+      "alpha_deg": 3.03559,
+      "elevon_deg": 7.74159,
+      "static_margin": -0.06128341288230081,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.011737357495761665,
+      "Cl_beta": -0.14056564239055575,
+      "dutch_roll_damping": 0.02314237614543683
+     },
+     "design-expected.cruise.pack_aft.off": {
+      "alpha_deg": 2.39,
+      "elevon_deg": 10.37332,
+      "static_margin": -0.09468447357114283,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.010875792616033421,
+      "Cl_beta": -0.1436934133367554,
+      "dutch_roll_damping": 0.019970912147412753
+     },
+     "design-expected.cruise.pack_aft.level": {
+      "alpha_deg": 2.44234,
+      "elevon_deg": 10.11176,
+      "static_margin": -0.09468038630256115,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.010862017003645214,
+      "Cl_beta": -0.1432522173514025,
+      "dutch_roll_damping": 0.019954449969297974
+     },
+     "design-low.cruise.pack_forward.off": {
+      "alpha_deg": 2.25929,
+      "elevon_deg": 7.23032,
+      "static_margin": -0.06468457136600884,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.012574540846313766,
+      "Cl_beta": -0.12961465387749735,
+      "dutch_roll_damping": 0.047216146357809345
+     },
+     "design-low.cruise.pack_forward.level": {
+      "alpha_deg": 2.29852,
+      "elevon_deg": 7.0354,
+      "static_margin": -0.06468149474431599,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.012576222779383585,
+      "Cl_beta": -0.129287072004508,
+      "dutch_roll_damping": 0.047313995350278776
+     },
+     "design-low.cruise.pack_aft.off": {
+      "alpha_deg": 1.73758,
+      "elevon_deg": 9.31128,
+      "static_margin": -0.10063298874133463,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.011711771360936636,
+      "Cl_beta": -0.1319628845868443,
+      "dutch_roll_damping": 0.044911834580460865
+     },
+     "design-low.cruise.pack_aft.level": {
+      "alpha_deg": 1.78445,
+      "elevon_deg": 9.09103,
+      "static_margin": -0.10063243113788224,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.011705202941461513,
+      "Cl_beta": -0.13162256209042467,
+      "dutch_roll_damping": 0.04484703201727947
+     },
+     "design-high.cruise.pack_forward.off": {
+      "alpha_deg": 3.84004,
+      "elevon_deg": 9.21955,
+      "static_margin": -0.06187748729446042,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.010963965239755078,
+      "Cl_beta": -0.15571939345942595,
+      "dutch_roll_damping": -0.0044407291193344625
+     },
+     "design-high.cruise.pack_forward.level": {
+      "alpha_deg": 3.88847,
+      "elevon_deg": 8.93697,
+      "static_margin": -0.06186420470833456,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.010992140385807161,
+      "Cl_beta": -0.15514809549446193,
+      "dutch_roll_damping": -0.004226849671178223
+     },
+     "design-high.cruise.pack_aft.off": {
+      "alpha_deg": 3.15526,
+      "elevon_deg": 11.94707,
+      "static_margin": -0.09229556610475008,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.01003635143232947,
+      "Cl_beta": -0.1587824832455625,
+      "dutch_roll_damping": -0.008271683826157113
+     },
+     "design-high.cruise.pack_aft.level": {
+      "alpha_deg": 3.21636,
+      "elevon_deg": 11.61892,
+      "static_margin": -0.09228527351481834,
+      "W6": "fail",
+      "W12": "fail",
+      "Cn_beta": 0.01005852030045119,
+      "Cl_beta": -0.15817547781213692,
+      "dutch_roll_damping": -0.00820530426220387
+     }
+    }
+   }
+  }
+ },
+ "b19": {
+  "evaluation": {
+   "thickness": {
+    "claf": "thickness",
+    "source": {
+     "commit": "f862778a2444489cab2a14dcedec66ea66188e3f",
+     "package_dirty": false
+    },
+    "avl_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+    "requirements": {
+     "W1": {
+      "status": "open",
+      "reason": "Sampled outer panel fits in 2 upright segments per half. CAD orientation remains open for tip_fin_left, tip_fin_right",
+      "cases": {}
+     },
+     "W2": {
+      "status": "open",
+      "reason": "cold pack_aft fast power on: AVL static margin +3.69% MAC with \u00b13% MAC model band",
+      "margin": -0.03308286546692831,
+      "case": "cold pack_aft fast power on",
+      "static_margin": 0.03691713453307169,
+      "cases": {
+       "open": 16
+      }
+     },
+     "W3": {
+      "status": "open",
+      "reason": "cold pack_aft fast power off: AVL symmetric elevon +7.73\u00b0 with \u00b12\u00b0 model band",
+      "margin": -3.0586333333333338,
+      "case": "cold pack_aft fast power off",
+      "deflection_deg": 7.7253,
+      "cases": {
+       "pass": 4,
+       "open": 12
+      }
+     },
+     "W4": {
+      "status": "passes",
+      "reason": "cold pack_aft fast power off: elevon_left reaches +20.00\u00b0 at the model-band edge (+18.00\u00b0 nominal)",
+      "margin": 0.0,
+      "case": "cold pack_aft fast power off",
+      "full_roll_deg": 10.2747,
+      "cases": {
+       "pass": 16
+      }
+     },
+     "W5": {
+      "status": "passes",
+      "reason": "warm pack_forward launch power off: AVL roll travel margin +2.82\u00b0 at |pb/(2V)|=0.07",
+      "margin": 2.8156008281155316,
+      "case": "warm pack_forward launch power off",
+      "full_roll_deg": 10.2747,
+      "cases": {
+       "pass": 4
+      }
+     },
+     "W6": {
+      "status": "fails",
+      "reason": "warm pack_forward cruise: AVL Cn_beta +0.0238/rad (minimum 0.0400/rad), Cl_beta -0.1619/rad (must be negative). Cruise limit missed by Cn_beta",
+      "margin": null,
+      "case": "warm pack_forward cruise",
+      "Cn_beta_per_rad": 0.023805,
+      "Cl_beta_per_rad": -0.161916,
+      "expected_status": "fail",
+      "cases": {
+       "fail": 4
+      }
+     },
+     "W7": {
+      "status": "fails",
+      "reason": "cold: First stall at 84.4 mm (17.8% semispan, 50% 1% wing, 99% wing, 50% wing); elevon midspan lift fraction 94.7%",
+      "margin": -0.05533252315309911,
+      "case": "cold",
+      "v_stall_ms": 8.764220763034864,
+      "cases": {
+       "fail": 2
+      }
+     },
+     "W8": {
+      "status": "open",
+      "reason": "Pending full CAD export. Sampled sections found a concern for the trial spar axis",
+      "cases": {}
+     },
+     "W9": {
+      "status": "open",
+      "reason": "Pending full CAD export",
+      "cases": {}
+     },
+     "W10": {
+      "status": "open",
+      "reason": "warm: Hand-launch screening requires designer approval",
+      "margin": null,
+      "case": "warm",
+      "cases": {
+       "open": 2
+      }
+     },
+     "W11": {
+      "status": "passes",
+      "reason": "cold pack_aft cruise: Estimated cruise endurance 2.88e+03 s; minimum 480 s",
+      "margin": 2404.7549079287514,
+      "case": "cold pack_aft cruise",
+      "duration_s": 2884.7549079287514,
+      "cases": {
+       "pass": 4
+      }
+     },
+     "W12": {
+      "status": "fails",
+      "reason": "warm pack_forward cruise: AVL cruise modes miss: Dutch roll damping",
+      "margin": null,
+      "case": "warm pack_forward cruise",
+      "expected_status": "fail",
+      "cases": {
+       "fail": 4
+      }
+     }
+    },
+    "W10_screens": {
+     "launch_speed": {
+      "status": "fail",
+      "value": 10.864830147747208,
+      "limit": 10
+     },
+     "thrust_to_weight": {
+      "status": "pass",
+      "value": 0.9657808726526902,
+      "limit": 0.5
+     },
+     "climb_rate": {
+      "status": "pass",
+      "value": 2.8120249640410115,
+      "limit": 1.5
+     }
+    },
+    "library_checks": {
+     "cruise_lift_margin": "passes",
+     "tip_reynolds": "passes"
+    },
+    "flight": {
+     "warm pack_forward launch off": {
+      "speed_ms": 10.864830147747208,
+      "aircraft_cl": 0.50482,
+      "alpha_deg": 7.14048,
+      "deflection_deg": 3.79621,
+      "static_margin": 0.05552974830118966
+     },
+     "warm pack_forward launch on": {
+      "speed_ms": 10.864830147747208,
+      "aircraft_cl": 0.50139,
+      "alpha_deg": 7.136277477808063,
+      "deflection_deg": 3.663887011402526,
+      "static_margin": 0.055211376992094385
+     },
+     "warm pack_forward launch full": {
+      "speed_ms": 10.864830147747208,
+      "aircraft_cl": 0.46177,
+      "alpha_deg": 7.093867888215426,
+      "deflection_deg": 2.113363222839685,
+      "static_margin": 0.05174969539684608
+     },
+     "warm pack_forward cruise off": {
+      "speed_ms": 12,
+      "aircraft_cl": 0.41383,
+      "alpha_deg": 5.89444,
+      "deflection_deg": 4.86756,
+      "static_margin": 0.05404507569611909
+     },
+     "warm pack_forward cruise on": {
+      "speed_ms": 12,
+      "aircraft_cl": 0.41135,
+      "alpha_deg": 5.898073981858765,
+      "deflection_deg": 4.745071513281053,
+      "static_margin": 0.05377926187172311
+     },
+     "warm pack_forward cruise full": {
+      "speed_ms": 12,
+      "aircraft_cl": 0.38611,
+      "alpha_deg": 5.933203317861471,
+      "deflection_deg": 3.5058196105381625,
+      "static_margin": 0.05119872091358348
+     },
+     "warm pack_aft cruise off": {
+      "speed_ms": 12,
+      "aircraft_cl": 0.41383,
+      "alpha_deg": 5.5884,
+      "deflection_deg": 6.10313,
+      "static_margin": 0.040062857997761145
+     },
+     "warm pack_aft cruise on": {
+      "speed_ms": 12,
+      "aircraft_cl": 0.41141,
+      "alpha_deg": 5.595883274578999,
+      "deflection_deg": 5.967509906219892,
+      "static_margin": 0.03985299690408899
+     },
+     "warm pack_aft cruise full": {
+      "speed_ms": 12,
+      "aircraft_cl": 0.38737,
+      "alpha_deg": 5.663423615409031,
+      "deflection_deg": 4.649388089625058,
+      "static_margin": 0.03789672164482163
+     },
+     "warm pack_aft fast off": {
+      "speed_ms": 16,
+      "aircraft_cl": 0.23278,
+      "alpha_deg": 3.26804,
+      "deflection_deg": 7.59933,
+      "static_margin": 0.03728496499154423
+     },
+     "warm pack_aft fast on": {
+      "speed_ms": 16,
+      "aircraft_cl": 0.23175,
+      "alpha_deg": 3.2826187010699064,
+      "deflection_deg": 7.49537525123255,
+      "static_margin": 0.03714602418769545
+     },
+     "warm pack_aft fast full": {
+      "speed_ms": 16,
+      "aircraft_cl": 0.22606,
+      "alpha_deg": 3.359259928789692,
+      "deflection_deg": 6.936975773323388,
+      "static_margin": 0.036409134564929634
+     },
+     "cold pack_forward launch off": {
+      "speed_ms": 10.517064915641836,
+      "aircraft_cl": 0.502,
+      "alpha_deg": 7.10174,
+      "deflection_deg": 3.82991,
+      "static_margin": 0.05548296547565629
+     },
+     "cold pack_forward launch on": {
+      "speed_ms": 10.517064915641836,
+      "aircraft_cl": 0.49867,
+      "alpha_deg": 7.09823252899544,
+      "deflection_deg": 3.6993272780867543,
+      "static_margin": 0.05517366633860831
+     },
+     "cold pack_forward launch full": {
+      "speed_ms": 10.517064915641836,
+      "aircraft_cl": 0.45647,
+      "alpha_deg": 7.055606982295102,
+      "deflection_deg": 2.0374781744013815,
+      "static_margin": 0.05148393667857374
+     },
+     "cold pack_forward cruise off": {
+      "speed_ms": 12,
+      "aircraft_cl": 0.3856,
+      "alpha_deg": 5.50965,
+      "deflection_deg": 5.1933,
+      "static_margin": 0.053594715705219
+     },
+     "cold pack_forward cruise on": {
+      "speed_ms": 12,
+      "aircraft_cl": 0.38346,
+      "alpha_deg": 5.514909253674354,
+      "deflection_deg": 5.078997919573695,
+      "static_margin": 0.053350042934223754
+     },
+     "cold pack_forward cruise full": {
+      "speed_ms": 12,
+      "aircraft_cl": 0.36021,
+      "alpha_deg": 5.570075081416971,
+      "deflection_deg": 3.845110794792134,
+      "static_margin": 0.05084471999998122
+     },
+     "cold pack_aft cruise off": {
+      "speed_ms": 12,
+      "aircraft_cl": 0.3856,
+      "alpha_deg": 5.22475,
+      "deflection_deg": 6.34396,
+      "static_margin": 0.039621429807826215
+     },
+     "cold pack_aft cruise on": {
+      "speed_ms": 12,
+      "aircraft_cl": 0.38349,
+      "alpha_deg": 5.233572612975182,
+      "deflection_deg": 6.216532876516202,
+      "static_margin": 0.039428648622155386
+     },
+     "cold pack_aft cruise full": {
+      "speed_ms": 12,
+      "aircraft_cl": 0.36135,
+      "alpha_deg": 5.318080928253826,
+      "deflection_deg": 4.912066100604329,
+      "static_margin": 0.03753384057592527
+     },
+     "cold pack_aft fast off": {
+      "speed_ms": 16,
+      "aircraft_cl": 0.2169,
+      "alpha_deg": 3.06568,
+      "deflection_deg": 7.7253,
+      "static_margin": 0.03704647507710213
+     },
+     "cold pack_aft fast on": {
+      "speed_ms": 16,
+      "aircraft_cl": 0.21599,
+      "alpha_deg": 3.080099186753242,
+      "deflection_deg": 7.627293386503748,
+      "static_margin": 0.03691713453307169
+     },
+     "cold pack_aft fast full": {
+      "speed_ms": 16,
+      "aircraft_cl": 0.21079,
+      "alpha_deg": 3.1589541187564065,
+      "deflection_deg": 7.081250318303466,
+      "static_margin": 0.036206052076356805
+     }
+    },
+    "lateral": {
+     "warm pack_forward cruise": {
+      "Cn_beta": 0.023805,
+      "Cl_beta": -0.161916,
+      "W6": "fail",
+      "W12": "fail",
+      "W12_failures": [
+       "Dutch roll damping"
+      ],
+      "dutch_roll_damping": 0.037220889968874765,
+      "roll_time_constant_s": 0.07683509525410896,
+      "spiral_time_to_double_s": 47.02611848691413
+     },
+     "warm pack_aft cruise": {
+      "Cn_beta": 0.02332,
+      "Cl_beta": -0.163001,
+      "W6": "fail",
+      "W12": "fail",
+      "W12_failures": [
+       "Dutch roll damping"
+      ],
+      "dutch_roll_damping": 0.03446110805464954,
+      "roll_time_constant_s": 0.07667614377203516,
+      "spiral_time_to_double_s": 46.114702401297606
+     },
+     "cold pack_forward cruise": {
+      "Cn_beta": 0.024199,
+      "Cl_beta": -0.158171,
+      "W6": "fail",
+      "W12": "fail",
+      "W12_failures": [
+       "Dutch roll damping"
+      ],
+      "dutch_roll_damping": 0.044821001769341104,
+      "roll_time_constant_s": 0.07235849935064335,
+      "spiral_time_to_double_s": 44.599036074816155
+     },
+     "cold pack_aft cruise": {
+      "Cn_beta": 0.023727,
+      "Cl_beta": -0.15918,
+      "W6": "fail",
+      "W12": "fail",
+      "W12_failures": [
+       "Dutch roll damping"
+      ],
+      "dutch_roll_damping": 0.04226250206965561,
+      "roll_time_constant_s": 0.07222430690993697,
+      "spiral_time_to_double_s": 43.33496106017848
+     }
+    },
+    "battery_travel_mm": [
+     306.49361940801526,
+     309.94499710195595
+    ],
+    "stations": []
+   },
+   "1": {
+    "claf": "1",
+    "source": {
+     "commit": "f862778a2444489cab2a14dcedec66ea66188e3f",
+     "package_dirty": false
+    },
+    "avl_sha256": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+    "requirements": {
+     "W1": {
+      "status": "open",
+      "reason": "Sampled outer panel fits in 2 upright segments per half. CAD orientation remains open for tip_fin_left, tip_fin_right",
+      "cases": {}
+     },
+     "W2": {
+      "status": "open",
+      "reason": "cold pack_aft fast power on: AVL static margin +5.98% MAC with \u00b13% MAC model band",
+      "margin": -0.010225313821122683,
+      "case": "cold pack_aft fast power on",
+      "static_margin": 0.059774686178877316,
+      "cases": {
+       "pass": 8,
+       "open": 8
+      }
+     },
+     "W3": {
+      "status": "open",
+      "reason": "cold pack_aft fast power off: AVL symmetric elevon +5.14\u00b0 with \u00b12\u00b0 model band",
+      "margin": -0.47762333333333373,
+      "case": "cold pack_aft fast power off",
+      "deflection_deg": 5.14429,
+      "cases": {
+       "pass": 12,
+       "open": 4
+      }
+     },
+     "W4": {
+      "status": "passes",
+      "reason": "cold pack_aft fast power off: elevon_left reaches +20.00\u00b0 at the model-band edge (+18.00\u00b0 nominal)",
+      "margin": 0.0,
+      "case": "cold pack_aft fast power off",
+      "full_roll_deg": 12.85571,
+      "cases": {
+       "pass": 16
+      }
+     },
+     "W5": {
+      "status": "passes",
+      "reason": "warm pack_forward launch power off: AVL roll travel margin +5.10\u00b0 at |pb/(2V)|=0.07",
+      "margin": 5.097241016278046,
+      "case": "warm pack_forward launch power off",
+      "full_roll_deg": 12.85571,
+      "cases": {
+       "pass": 4
+      }
+     },
+     "W6": {
+      "status": "fails",
+      "reason": "warm pack_forward cruise: AVL Cn_beta +0.0231/rad (minimum 0.0400/rad), Cl_beta -0.1511/rad (must be negative). Cruise limit missed by Cn_beta",
+      "margin": null,
+      "case": "warm pack_forward cruise",
+      "Cn_beta_per_rad": 0.023083,
+      "Cl_beta_per_rad": -0.151148,
+      "expected_status": "fail",
+      "cases": {
+       "fail": 4
+      }
+     },
+     "W7": {
+      "status": "fails",
+      "reason": "cold: First stall at 84.4 mm (17.8% semispan, 50% 1% wing, 99% wing, 50% wing); elevon midspan lift fraction 94.7%",
+      "margin": -0.05533252315309911,
+      "case": "cold",
+      "v_stall_ms": 8.764220763034864,
+      "cases": {
+       "fail": 2
+      }
+     },
+     "W8": {
+      "status": "open",
+      "reason": "Pending full CAD export. Sampled sections found a concern for the trial spar axis",
+      "cases": {}
+     },
+     "W9": {
+      "status": "open",
+      "reason": "Pending full CAD export",
+      "cases": {}
+     },
+     "W10": {
+      "status": "open",
+      "reason": "warm: Hand-launch screening requires designer approval",
+      "margin": null,
+      "case": "warm",
+      "cases": {
+       "open": 2
+      }
+     },
+     "W11": {
+      "status": "passes",
+      "reason": "cold pack_aft cruise: Estimated cruise endurance 3e+03 s; minimum 480 s",
+      "margin": 2522.1890799928206,
+      "case": "cold pack_aft cruise",
+      "duration_s": 3002.1890799928206,
+      "cases": {
+       "pass": 4
+      }
+     },
+     "W12": {
+      "status": "fails",
+      "reason": "warm pack_forward cruise: AVL cruise modes miss: Dutch roll damping",
+      "margin": null,
+      "case": "warm pack_forward cruise",
+      "expected_status": "fail",
+      "cases": {
+       "fail": 4
+      }
+     }
+    },
+    "W10_screens": {
+     "launch_speed": {
+      "status": "fail",
+      "value": 10.864830147747208,
+      "limit": 10
+     },
+     "thrust_to_weight": {
+      "status": "pass",
+      "value": 0.9657808726526902,
+      "limit": 0.5
+     },
+     "climb_rate": {
+      "status": "pass",
+      "value": 2.8120249640410115,
+      "limit": 1.5
+     }
+    },
+    "library_checks": {
+     "cruise_lift_margin": "passes",
+     "tip_reynolds": "passes"
+    },
+    "flight": {
+     "warm pack_forward launch off": {
+      "speed_ms": 10.864830147747208,
+      "aircraft_cl": 0.50482,
+      "alpha_deg": 8.41275,
+      "deflection_deg": -0.48391,
+      "static_margin": 0.07808805062874884
+     },
+     "warm pack_forward launch on": {
+      "speed_ms": 10.864830147747208,
+      "aircraft_cl": 0.50097,
+      "alpha_deg": 8.393555444202663,
+      "deflection_deg": -0.5902889095615023,
+      "static_margin": 0.07764998075717039
+     },
+     "warm pack_forward launch full": {
+      "speed_ms": 10.864830147747208,
+      "aircraft_cl": 0.4552,
+      "alpha_deg": 8.183546119488572,
+      "deflection_deg": -1.929770737607233,
+      "static_margin": 0.07265686353343832
+     },
+     "warm pack_forward cruise off": {
+      "speed_ms": 12,
+      "aircraft_cl": 0.41383,
+      "alpha_deg": 6.98263,
+      "deflection_deg": 1.11834,
+      "static_margin": 0.07668388069545294
+     },
+     "warm pack_forward cruise on": {
+      "speed_ms": 12,
+      "aircraft_cl": 0.4111,
+      "alpha_deg": 6.975447637122281,
+      "deflection_deg": 1.0157980280864174,
+      "static_margin": 0.07631913840282141
+     },
+     "warm pack_forward cruise full": {
+      "speed_ms": 12,
+      "aircraft_cl": 0.38161,
+      "alpha_deg": 6.900609406236055,
+      "deflection_deg": -0.10120131775840767,
+      "static_margin": 0.07254669501541085
+     },
+     "warm pack_aft cruise off": {
+      "speed_ms": 12,
+      "aircraft_cl": 0.41383,
+      "alpha_deg": 6.67328,
+      "deflection_deg": 2.42233,
+      "static_margin": 0.06269823262190853
+     },
+     "warm pack_aft cruise on": {
+      "speed_ms": 12,
+      "aircraft_cl": 0.41115,
+      "alpha_deg": 6.669657590131227,
+      "deflection_deg": 2.307322651317099,
+      "static_margin": 0.06238939036903229
+     },
+     "warm pack_aft cruise full": {
+      "speed_ms": 12,
+      "aircraft_cl": 0.38285,
+      "alpha_deg": 6.633307824225217,
+      "deflection_deg": 1.0855947227963476,
+      "static_margin": 0.05928437592900158
+     },
+     "warm pack_aft fast off": {
+      "speed_ms": 16,
+      "aircraft_cl": 0.23278,
+      "alpha_deg": 3.99328,
+      "deflection_deg": 4.9298,
+      "static_margin": 0.06017995069067055
+     },
+     "warm pack_aft fast on": {
+      "speed_ms": 16,
+      "aircraft_cl": 0.23163,
+      "alpha_deg": 4.001948784476934,
+      "deflection_deg": 4.837119144376325,
+      "static_margin": 0.05997101094258228
+     },
+     "warm pack_aft fast full": {
+      "speed_ms": 16,
+      "aircraft_cl": 0.22467,
+      "alpha_deg": 4.052540001893756,
+      "deflection_deg": 4.284359639753906,
+      "static_margin": 0.05874473535081398
+     },
+     "cold pack_forward launch off": {
+      "speed_ms": 10.517064915641836,
+      "aircraft_cl": 0.502,
+      "alpha_deg": 8.36826,
+      "deflection_deg": -0.43366,
+      "static_margin": 0.07804329815150324
+     },
+     "cold pack_forward launch on": {
+      "speed_ms": 10.517064915641836,
+      "aircraft_cl": 0.49829,
+      "alpha_deg": 8.350504691204346,
+      "deflection_deg": -0.539482624673327,
+      "static_margin": 0.07761820462840992
+     },
+     "cold pack_forward launch full": {
+      "speed_ms": 10.517064915641836,
+      "aircraft_cl": 0.44958,
+      "alpha_deg": 8.129863728437513,
+      "deflection_deg": -1.9764998819545159,
+      "static_margin": 0.07229726523773654
+     },
+     "cold pack_forward cruise off": {
+      "speed_ms": 12,
+      "aircraft_cl": 0.3856,
+      "alpha_deg": 6.54113,
+      "deflection_deg": 1.60763,
+      "static_margin": 0.076265203176349
+     },
+     "cold pack_forward cruise on": {
+      "speed_ms": 12,
+      "aircraft_cl": 0.3832,
+      "alpha_deg": 6.5366815250254735,
+      "deflection_deg": 1.5099486832123352,
+      "static_margin": 0.07592910872179291
+     },
+     "cold pack_forward cruise full": {
+      "speed_ms": 12,
+      "aircraft_cl": 0.35603,
+      "alpha_deg": 6.490163314691656,
+      "deflection_deg": 0.3857148233661233,
+      "static_margin": 0.07225335385898728
+     },
+     "cold pack_aft cruise off": {
+      "speed_ms": 12,
+      "aircraft_cl": 0.3856,
+      "alpha_deg": 6.25329,
+      "deflection_deg": 2.82142,
+      "static_margin": 0.06228988628696629
+     },
+     "cold pack_aft cruise on": {
+      "speed_ms": 12,
+      "aircraft_cl": 0.38326,
+      "alpha_deg": 6.252230648122082,
+      "deflection_deg": 2.712461660797226,
+      "static_margin": 0.062005893767623166
+     },
+     "cold pack_aft cruise full": {
+      "speed_ms": 12,
+      "aircraft_cl": 0.35716,
+      "alpha_deg": 6.240534479710558,
+      "deflection_deg": 1.4931639309719433,
+      "static_margin": 0.05898233191053139
+     },
+     "cold pack_aft fast off": {
+      "speed_ms": 16,
+      "aircraft_cl": 0.2169,
+      "alpha_deg": 3.75949,
+      "deflection_deg": 5.14429,
+      "static_margin": 0.05996958940465566
+     },
+     "cold pack_aft fast on": {
+      "speed_ms": 16,
+      "aircraft_cl": 0.21588,
+      "alpha_deg": 3.768506262677828,
+      "deflection_deg": 5.056692428000473,
+      "static_margin": 0.059774686178877316
+     },
+     "cold pack_aft fast full": {
+      "speed_ms": 16,
+      "aircraft_cl": 0.20951,
+      "alpha_deg": 3.822902384600535,
+      "deflection_deg": 4.516269464574341,
+      "static_margin": 0.05858707911709477
+     }
+    },
+    "lateral": {
+     "warm pack_forward cruise": {
+      "Cn_beta": 0.023083,
+      "Cl_beta": -0.151148,
+      "W6": "fail",
+      "W12": "fail",
+      "W12_failures": [
+       "Dutch roll damping"
+      ],
+      "dutch_roll_damping": 0.03723527304774619,
+      "roll_time_constant_s": 0.08059727687870247,
+      "spiral_time_to_double_s": 49.20044640885193
+     },
+     "warm pack_aft cruise": {
+      "Cn_beta": 0.02258,
+      "Cl_beta": -0.152196,
+      "W6": "fail",
+      "W12": "fail",
+      "W12_failures": [
+       "Dutch roll damping"
+      ],
+      "dutch_roll_damping": 0.03411694417591851,
+      "roll_time_constant_s": 0.08042577991815077,
+      "spiral_time_to_double_s": 46.59751347070453
+     },
+     "cold pack_forward cruise": {
+      "Cn_beta": 0.023431,
+      "Cl_beta": -0.14759,
+      "W6": "fail",
+      "W12": "fail",
+      "W12_failures": [
+       "Dutch roll damping"
+      ],
+      "dutch_roll_damping": 0.04486031215055202,
+      "roll_time_constant_s": 0.07589617767687283,
+      "spiral_time_to_double_s": 47.46984513966446
+     },
+     "cold pack_aft cruise": {
+      "Cn_beta": 0.022945,
+      "Cl_beta": -0.148571,
+      "W6": "fail",
+      "W12": "fail",
+      "W12_failures": [
+       "Dutch roll damping"
+      ],
+      "dutch_roll_damping": 0.04196411899807958,
+      "roll_time_constant_s": 0.075751216720663,
+      "spiral_time_to_double_s": 44.67838943815064
+     }
+    },
+    "battery_travel_mm": [
+     306.49361940801526,
+     309.94499710195595
+    ],
+    "stations": []
+   }
+  },
+  "cg_power_off": {
+   "with_bands": {
+    "thickness": {
+     "low_mm": 287.9,
+     "low_limit": "W2 maximum, warm cruise high",
+     "high_mm": 285.0,
+     "high_limit": "W3 down elevon, missed at every station, cold fast low",
+     "exists": false
+    },
+    "1": {
+     "low_mm": 296.7,
+     "low_limit": "W3 up elevon, warm cruise high",
+     "high_mm": 302.7,
+     "high_limit": "W3 down elevon, cold fast low",
+     "exists": true
+    },
+    "both": null
+   },
+   "nominal": {
+    "thickness": {
+     "low_mm": 285.0,
+     "low_limit": "none within the stations",
+     "high_mm": 299.6,
+     "high_limit": "W3 down elevon, cold fast low",
+     "exists": true
+    },
+    "1": {
+     "low_mm": 291.7,
+     "low_limit": "W3 up elevon, warm cruise high",
+     "high_mm": 306.0,
+     "high_limit": "none within the stations",
+     "exists": true
+    },
+    "both": {
+     "low_mm": 291.7,
+     "high_mm": 299.6
+    }
+   }
+  },
+  "screen": {
+   "thickness": {
+    "run_id": "development_screen-24f4145e1d7f46bf85f881b658d714cd",
+    "cg_status": "inconclusive",
+    "evidence": {
+     "- installed_geometry_mass all": {
+      "outcome": "open",
+      "reason": "Bound span and installed mass/CG tracks from the light export and workbook"
+     },
+     "W1 print_fit all": {
+      "outcome": "open",
+      "reason": "Sampled outer panel fits in 2 upright segments per half. CAD orientation remains open for tip_fin_left, tip_fin_right"
+     },
+     "W1 print_fit projected-span": {
+      "outcome": "pass",
+      "reason": "Projected span against the declared range"
+     },
+     "- tip_reynolds warm/reynolds/wing_tip": {
+      "outcome": "pass",
+      "reason": "warm cruise: wing tip Reynolds number 1.66e+05 ratio; minimum 90000 ratio"
+     },
+     "- tip_reynolds warm/reynolds/tip_fin": {
+      "outcome": "pass",
+      "reason": "warm cruise: tip fin mean chord Reynolds number 1.32e+05 ratio; minimum 60000 ratio"
+     },
+     "- tip_reynolds cold/reynolds/wing_tip": {
+      "outcome": "pass",
+      "reason": "cold cruise: wing tip Reynolds number 1.88e+05 ratio; minimum 90000 ratio"
+     },
+     "- tip_reynolds cold/reynolds/tip_fin": {
+      "outcome": "pass",
+      "reason": "cold cruise: tip fin mean chord Reynolds number 1.5e+05 ratio; minimum 60000 ratio"
+     },
+     "W2 static_margin_window warm/cruise/pack_forward/off": {
+      "outcome": "open",
+      "reason": "AVL static margin +5.40% MAC with \u00b13% MAC model band"
+     },
+     "W2 static_margin_window warm/cruise/pack_forward/on": {
+      "outcome": "open",
+      "reason": "AVL static margin +5.38% MAC with \u00b13% MAC model band"
+     },
+     "W3 pitch_trim_throw warm/cruise/pack_forward/off": {
+      "outcome": "open",
+      "reason": "AVL symmetric elevon +4.87\u00b0 with \u00b12\u00b0 model band"
+     },
+     "W3 pitch_trim_throw warm/cruise/pack_forward/on": {
+      "outcome": "open",
+      "reason": "AVL symmetric elevon +4.75\u00b0 with \u00b12\u00b0 model band"
+     },
+     "W4 control_mixing_travel warm/cruise/pack_forward/off": {
+      "outcome": "open",
+      "reason": "Local differential travel across both pitch-band edges"
+     },
+     "W4 control_mixing_travel warm/cruise/pack_forward/on": {
+      "outcome": "open",
+      "reason": "Local differential travel across both pitch-band edges"
+     },
+     "W4 control_mixing_travel warm/launch/pack_forward/off": {
+      "outcome": "open",
+      "reason": "Local differential travel across both pitch-band edges"
+     },
+     "W5 helix_angle warm/launch/pack_forward/off/probe/-1": {
+      "outcome": "open",
+      "reason": "Local zero-command roll response at matched launch lift"
+     },
+     "W5 helix_angle warm/launch/pack_forward/off/probe/1": {
+      "outcome": "open",
+      "reason": "Local zero-command roll response at matched launch lift"
+     },
+     "W6 lateral_directional warm/cruise/pack_forward/on": {
+      "outcome": "fail",
+      "reason": "AVL Cn_beta +0.0238/rad (minimum 0.0400/rad), Cl_beta -0.1619/rad (must be negative). Cruise limit missed by Cn_beta"
+     },
+     "W7 stall_speed warm/expected": {
+      "outcome": "fail",
+      "reason": "First-section stall speed 9.05 m/s; maximum 8 m/s"
+     },
+     "W7 stall_location warm/expected": {
+      "outcome": "fail",
+      "reason": "First stall location and elevon section loading for the selected mass"
+     },
+     "P1 stall_speed_measure warm/expected": {
+      "outcome": "open",
+      "reason": "First-section speed for the selected atmosphere and mass"
+     },
+     "W8 spar all": {
+      "outcome": "open",
+      "reason": "Pending full CAD export. Sampled sections found a concern for the trial spar axis"
+     },
+     "W9 envelope_fit all": {
+      "outcome": "open",
+      "reason": "Pending full CAD export"
+     },
+     "W10 hand_launch_screen warm/thrust_to_weight": {
+      "outcome": "pass",
+      "reason": "Static thrust-to-weight 0.966 ratio; minimum 0.5 ratio"
+     },
+     "W10 hand_launch_screen warm/launch_speed": {
+      "outcome": "fail",
+      "reason": "Launch speed 10.9 m/s; maximum 10 m/s"
+     },
+     "W10 hand_launch_screen warm/climb_rate": {
+      "outcome": "open",
+      "reason": "Climb is available as a follow-up investigation"
+     },
+     "W11 cruise_endurance warm/cruise/pack_forward/on": {
+      "outcome": "pass",
+      "reason": "Estimated cruise endurance 2.95e+03 s; minimum 480 s"
+     },
+     "- cruise_lift_margin warm/cruise/pack_forward/on": {
+      "outcome": "open",
+      "reason": "The low and high W7 mass roster is required for the cruise lift band"
+     },
+     "W12 lateral_modes warm/cruise/pack_forward/on": {
+      "outcome": "fail",
+      "reason": "AVL cruise modes miss: Dutch roll damping"
+     },
+     "- cg_grid all": {
+      "outcome": "open",
+      "reason": "No passing point and some points remain open"
+     }
+    },
+    "grid": [
+     {
+      "station_mm": 306.49361940801526,
+      "outcome": "unresolved",
+      "static_margin": 0.05404507569611909,
+      "deflection_deg": 4.86756,
+      "alpha_deg": 5.89444
+     },
+     {
+      "station_mm": 306.92504161975785,
+      "outcome": "unresolved",
+      "static_margin": 0.052561347452865066,
+      "deflection_deg": 4.99872,
+      "alpha_deg": 5.86195
+     },
+     {
+      "station_mm": 307.35646383150043,
+      "outcome": "unresolved",
+      "static_margin": 0.051077695517131046,
+      "deflection_deg": 5.12986,
+      "alpha_deg": 5.82946
+     },
+     {
+      "station_mm": 307.787886043243,
+      "outcome": "unresolved",
+      "static_margin": 0.04959413936490988,
+      "deflection_deg": 5.26099,
+      "alpha_deg": 5.79698
+     },
+     {
+      "station_mm": 308.2193082549856,
+      "outcome": "unresolved",
+      "static_margin": 0.04811047208356086,
+      "deflection_deg": 5.3921,
+      "alpha_deg": 5.7645
+     },
+     {
+      "station_mm": 308.6507304667282,
+      "outcome": "unresolved",
+      "static_margin": 0.04662707046843805,
+      "deflection_deg": 5.5232,
+      "alpha_deg": 5.73203
+     },
+     {
+      "station_mm": 309.0821526784708,
+      "outcome": "unresolved",
+      "static_margin": 0.045143379911417744,
+      "deflection_deg": 5.65429,
+      "alpha_deg": 5.69956
+     },
+     {
+      "station_mm": 309.51357489021336,
+      "outcome": "unresolved",
+      "static_margin": 0.04365996432829473,
+      "deflection_deg": 5.78536,
+      "alpha_deg": 5.6671
+     },
+     {
+      "station_mm": 309.94499710195595,
+      "outcome": "unresolved",
+      "static_margin": 0.042176439851588435,
+      "deflection_deg": 5.91642,
+      "alpha_deg": 5.63464
+     }
+    ]
+   },
+   "1": {
+    "run_id": "development_screen-126ecafb74ff41168691642112e3bd1a",
+    "cg_status": "candidate",
+    "evidence": {
+     "- installed_geometry_mass all": {
+      "outcome": "open",
+      "reason": "Bound span and installed mass/CG tracks from the light export and workbook"
+     },
+     "W1 print_fit all": {
+      "outcome": "open",
+      "reason": "Sampled outer panel fits in 2 upright segments per half. CAD orientation remains open for tip_fin_left, tip_fin_right"
+     },
+     "W1 print_fit projected-span": {
+      "outcome": "pass",
+      "reason": "Projected span against the declared range"
+     },
+     "- tip_reynolds warm/reynolds/wing_tip": {
+      "outcome": "pass",
+      "reason": "warm cruise: wing tip Reynolds number 1.66e+05 ratio; minimum 90000 ratio"
+     },
+     "- tip_reynolds warm/reynolds/tip_fin": {
+      "outcome": "pass",
+      "reason": "warm cruise: tip fin mean chord Reynolds number 1.32e+05 ratio; minimum 60000 ratio"
+     },
+     "- tip_reynolds cold/reynolds/wing_tip": {
+      "outcome": "pass",
+      "reason": "cold cruise: wing tip Reynolds number 1.88e+05 ratio; minimum 90000 ratio"
+     },
+     "- tip_reynolds cold/reynolds/tip_fin": {
+      "outcome": "pass",
+      "reason": "cold cruise: tip fin mean chord Reynolds number 1.5e+05 ratio; minimum 60000 ratio"
+     },
+     "W2 static_margin_window warm/cruise/pack_forward/off": {
+      "outcome": "pass",
+      "reason": "AVL static margin +7.67% MAC with \u00b13% MAC model band"
+     },
+     "W2 static_margin_window warm/cruise/pack_forward/on": {
+      "outcome": "pass",
+      "reason": "AVL static margin +7.63% MAC with \u00b13% MAC model band"
+     },
+     "W3 pitch_trim_throw warm/cruise/pack_forward/off": {
+      "outcome": "pass",
+      "reason": "AVL symmetric elevon +1.12\u00b0 with \u00b12\u00b0 model band"
+     },
+     "W3 pitch_trim_throw warm/cruise/pack_forward/on": {
+      "outcome": "pass",
+      "reason": "AVL symmetric elevon +1.02\u00b0 with \u00b12\u00b0 model band"
+     },
+     "W4 control_mixing_travel warm/cruise/pack_forward/off": {
+      "outcome": "open",
+      "reason": "Local differential travel across both pitch-band edges"
+     },
+     "W4 control_mixing_travel warm/cruise/pack_forward/on": {
+      "outcome": "open",
+      "reason": "Local differential travel across both pitch-band edges"
+     },
+     "W4 control_mixing_travel warm/launch/pack_forward/off": {
+      "outcome": "open",
+      "reason": "Local differential travel across both pitch-band edges"
+     },
+     "W5 helix_angle warm/launch/pack_forward/off/probe/-1": {
+      "outcome": "open",
+      "reason": "Local zero-command roll response at matched launch lift"
+     },
+     "W5 helix_angle warm/launch/pack_forward/off/probe/1": {
+      "outcome": "open",
+      "reason": "Local zero-command roll response at matched launch lift"
+     },
+     "W6 lateral_directional warm/cruise/pack_forward/on": {
+      "outcome": "fail",
+      "reason": "AVL Cn_beta +0.0231/rad (minimum 0.0400/rad), Cl_beta -0.1511/rad (must be negative). Cruise limit missed by Cn_beta"
+     },
+     "W7 stall_speed warm/expected": {
+      "outcome": "fail",
+      "reason": "First-section stall speed 9.05 m/s; maximum 8 m/s"
+     },
+     "W7 stall_location warm/expected": {
+      "outcome": "fail",
+      "reason": "First stall location and elevon section loading for the selected mass"
+     },
+     "P1 stall_speed_measure warm/expected": {
+      "outcome": "open",
+      "reason": "First-section speed for the selected atmosphere and mass"
+     },
+     "W8 spar all": {
+      "outcome": "open",
+      "reason": "Pending full CAD export. Sampled sections found a concern for the trial spar axis"
+     },
+     "W9 envelope_fit all": {
+      "outcome": "open",
+      "reason": "Pending full CAD export"
+     },
+     "W10 hand_launch_screen warm/thrust_to_weight": {
+      "outcome": "pass",
+      "reason": "Static thrust-to-weight 0.966 ratio; minimum 0.5 ratio"
+     },
+     "W10 hand_launch_screen warm/launch_speed": {
+      "outcome": "fail",
+      "reason": "Launch speed 10.9 m/s; maximum 10 m/s"
+     },
+     "W10 hand_launch_screen warm/climb_rate": {
+      "outcome": "open",
+      "reason": "Climb is available as a follow-up investigation"
+     },
+     "W11 cruise_endurance warm/cruise/pack_forward/on": {
+      "outcome": "pass",
+      "reason": "Estimated cruise endurance 3.04e+03 s; minimum 480 s"
+     },
+     "- cruise_lift_margin warm/cruise/pack_forward/on": {
+      "outcome": "open",
+      "reason": "The low and high W7 mass roster is required for the cruise lift band"
+     },
+     "W12 lateral_modes warm/cruise/pack_forward/on": {
+      "outcome": "fail",
+      "reason": "AVL cruise modes miss: Dutch roll damping"
+     },
+     "- cg_grid all": {
+      "outcome": "pass",
+      "reason": "At least one sampled station passed both checks in the tested cruise condition"
+     }
+    },
+    "grid": [
+     {
+      "station_mm": 306.49361940801526,
+      "outcome": "survivor",
+      "static_margin": 0.07668388069545294,
+      "deflection_deg": 1.11834,
+      "alpha_deg": 6.98263
+     },
+     {
+      "station_mm": 306.92504161975785,
+      "outcome": "survivor",
+      "static_margin": 0.07519982681139827,
+      "deflection_deg": 1.2568,
+      "alpha_deg": 6.94978
+     },
+     {
+      "station_mm": 307.35646383150043,
+      "outcome": "survivor",
+      "static_margin": 0.0737158671794587,
+      "deflection_deg": 1.39523,
+      "alpha_deg": 6.91693
+     },
+     {
+      "station_mm": 307.787886043243,
+      "outcome": "survivor",
+      "static_margin": 0.07223197183260106,
+      "deflection_deg": 1.53364,
+      "alpha_deg": 6.88409
+     },
+     {
+      "station_mm": 308.2193082549856,
+      "outcome": "survivor",
+      "static_margin": 0.07074794048246294,
+      "deflection_deg": 1.67203,
+      "alpha_deg": 6.85126
+     },
+     {
+      "station_mm": 308.6507304667282,
+      "outcome": "unresolved",
+      "static_margin": 0.06926400307714839,
+      "deflection_deg": 1.81039,
+      "alpha_deg": 6.81843
+     },
+     {
+      "station_mm": 309.0821526784708,
+      "outcome": "unresolved",
+      "static_margin": 0.06778013144315898,
+      "deflection_deg": 1.94873,
+      "alpha_deg": 6.78562
+     },
+     {
+      "station_mm": 309.51357489021336,
+      "outcome": "unresolved",
+      "static_margin": 0.06629612530815583,
+      "deflection_deg": 2.08704,
+      "alpha_deg": 6.75281
+     },
+     {
+      "station_mm": 309.94499710195595,
+      "outcome": "unresolved",
+      "static_margin": 0.06481241396762458,
+      "deflection_deg": 2.22534,
+      "alpha_deg": 6.72
+     }
+    ]
+   }
+  }
+ }
+}

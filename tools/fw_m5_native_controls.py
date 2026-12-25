@@ -9,6 +9,7 @@ from planeopt.fw_m5_pool import RequestPool
 from planeopt.fw_successor_direct import DirectEvaluator
 from planeopt.fw_successor_direct_avl import ATTEMPT_TRACE
 from planeopt.fw_successor_profile import PRIMARY_WINDOW, SENSITIVITY_WINDOW
+from planeopt.mvp_controls import AVL_CLAF_THICKNESS
 from tools.fw_m3_benchmark_evidence import atomic, encoded
 from tools.fw_m4_benchmark import DEFAULT_MISSION
 
@@ -32,6 +33,7 @@ def _solve(label):
         evaluator = DirectEvaluator.from_revision(
             args.inputs / "designs/flying-wing-1", _CONTEXT["revision"],
             catalog_dir=args.inputs / "catalog", avl_command=str(args.avl),
+            claf=AVL_CLAF_THICKNESS,
             profile_window=SENSITIVITY_WINDOW if variant == "changed-polar" else PRIMARY_WINDOW,
         )
         if variant == "same-size-geometry":

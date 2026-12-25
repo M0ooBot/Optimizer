@@ -1,0 +1,10 @@
+aircraft,wrong,refused,first reasons
+"right aircraft, tail on",False,False,
+"right aircraft, tail off",False,False,
+tail setting 0.1 deg out,True,True,htail starboard: 23 points on the leading edge and 0 on the trailing edge
+wing setting 0.1 deg out,True,True,wing_mid starboard: 22 points on the leading edge and 0 on the trailing edge
+tail 0.5 mm aft,True,True,htail starboard: 0 points on the leading edge and 15 on the trailing edge
+wing root section 9% thick,True,True,"body radius at 0.1524: expected 0.043307, solved 0.0427276, allowed 0.0001; body radius at 0.2032: expected 0.043688, solved 0.0649082, allowed 0.0001; body points against straight lines between stations: expected 0, solved 0.0490062, allowed 0.001"
+body 1% too wide,True,True,"body radius at 0.1524: expected 0.043307, solved 0.0435094"
+one body station 2% too wide,True,True,"body radius at 0.4064: expected 0.0319532, solved 0.0322276"
+moment point 1 mm out,True,True,"moment point x: expected 0.127, solved 0.128, allowed 1e-09"

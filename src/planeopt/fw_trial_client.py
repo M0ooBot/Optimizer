@@ -104,7 +104,8 @@ def server_command(args):
 
 
 def server_environment():
-    env = {name: os.environ[name] for name in ("HOME", "TMPDIR", "TEMP", "TMP", "XDG_CACHE_HOME", "LANG")
+    env = {name: os.environ[name] for name in ("HOME", "TMPDIR", "TEMP", "TMP", "XDG_CACHE_HOME", "LANG",
+                                               "PLANEOPT_AVL_CLAF")
            if name in os.environ}
     return {**env, **dict.fromkeys(THREADS, "1"), "PATH": os.defpath, "QT_QPA_PLATFORM": "offscreen"}
 

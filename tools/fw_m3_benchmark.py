@@ -52,6 +52,7 @@ def sparse(value):
 def init_worker(args, mission, events):
     from planeopt.fw_successor_direct import DirectEvaluator
     from planeopt.fw_successor_profile import PRIMARY_WINDOW, SENSITIVITY_WINDOW
+    from planeopt.mvp_controls import AVL_CLAF_THICKNESS
 
     begin = perf_counter()
     worker = mp.current_process().name
@@ -80,6 +81,7 @@ def init_worker(args, mission, events):
     evaluator = BenchmarkEvaluator.from_revision(
         args.inputs / "designs/flying-wing-1", mission["revision"],
         catalog_dir=args.inputs / "catalog", avl_command=str(args.avl), chords=args.chords,
+        claf=AVL_CLAF_THICKNESS,
         profile_window=PRIMARY_WINDOW if args.polar == "primary" else SENSITIVITY_WINDOW,
         work_dir=work_dir, artifact_sink=save_native,
     )

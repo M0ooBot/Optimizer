@@ -1,0 +1,433 @@
+cases,configuration,points,method,body,body_term_per_deg,error
+Report 678,mid_set4_tail_fin_0_no_fillet,2,"lifting line, evaluator's mesh",evaluator's term,0.0053592,0.013117
+Report 678,mid_set4_tail_fin_0_no_fillet,2,"lifting line, evaluator's mesh",measured moment of the body alone,0.0034991,-0.0076762
+Report 678,mid_set4_tail_fin_0_no_fillet,2,"lifting line, evaluator's mesh",term that makes the method's own tail-off slope exact,0.0029022,-0.014348
+Report 678,mid_set4_tail_fin_0_no_fillet,2,"lifting line, evaluator's mesh",no body,0,-0.046791
+Report 678,mid_set4_tail_fin_-4_no_fillet,2,"lifting line, evaluator's mesh",evaluator's term,0.0053592,0.032751
+Report 678,mid_set4_tail_fin_-4_no_fillet,2,"lifting line, evaluator's mesh",measured moment of the body alone,0.0034991,0.011935
+Report 678,mid_set4_tail_fin_-4_no_fillet,2,"lifting line, evaluator's mesh",term that makes the method's own tail-off slope exact,0.0029022,0.0052558
+Report 678,mid_set4_tail_fin_-4_no_fillet,2,"lifting line, evaluator's mesh",no body,0,-0.027222
+Report 678,low_tail_-4_no_fillet,2,"lifting line, evaluator's mesh",evaluator's term,0.0053592,0.022677
+Report 678,low_tail_-4_no_fillet,2,"lifting line, evaluator's mesh",measured moment of the body alone,0.0034991,0.0019815
+Report 678,low_tail_-4_no_fillet,2,"lifting line, evaluator's mesh",term that makes the method's own tail-off slope exact,0.0031437,-0.0019723
+Report 678,low_tail_-4_no_fillet,2,"lifting line, evaluator's mesh",no body,0,-0.036949
+Report 678,mid_tail_0,2,"lifting line, evaluator's mesh",evaluator's term,0.0053592,0.0023447
+Report 678,mid_tail_0,2,"lifting line, evaluator's mesh",measured moment of the body alone,0.0034991,-0.018522
+Report 678,mid_tail_0,2,"lifting line, evaluator's mesh",term that makes the method's own tail-off slope exact,0.0027622,-0.026788
+Report 678,mid_tail_0,2,"lifting line, evaluator's mesh",no body,0,-0.057775
+Report 678,mid_tail_fin_0,7,"lifting line, evaluator's mesh",evaluator's term,0.0053592,0.0038382
+Report 678,mid_tail_fin_0,7,"lifting line, evaluator's mesh",measured moment of the body alone,0.0034991,-0.01731
+Report 678,mid_tail_fin_0,7,"lifting line, evaluator's mesh",term that makes the method's own tail-off slope exact,0.0027622,-0.025687
+Report 678,mid_tail_fin_0,7,"lifting line, evaluator's mesh",no body,0,-0.057091
+Report 678,mid_tail_fin_-4,6,"lifting line, evaluator's mesh",evaluator's term,0.0053592,-0.0042435
+Report 678,mid_tail_fin_-4,6,"lifting line, evaluator's mesh",measured moment of the body alone,0.0034991,-0.025445
+Report 678,mid_tail_fin_-4,6,"lifting line, evaluator's mesh",term that makes the method's own tail-off slope exact,0.0027622,-0.033845
+Report 678,mid_tail_fin_-4,6,"lifting line, evaluator's mesh",no body,0,-0.065329
+Report 678,high_tail_0,5,"lifting line, evaluator's mesh",evaluator's term,0.0053592,0.015146
+Report 678,high_tail_0,5,"lifting line, evaluator's mesh",measured moment of the body alone,0.0034991,-0.0055331
+Report 678,high_tail_0,5,"lifting line, evaluator's mesh",term that makes the method's own tail-off slope exact,0.0024125,-0.017613
+Report 678,high_tail_0,5,"lifting line, evaluator's mesh",no body,0,-0.044433
+Report 678,high_tail_-4,5,"lifting line, evaluator's mesh",evaluator's term,0.0053592,0.022847
+Report 678,high_tail_-4,5,"lifting line, evaluator's mesh",measured moment of the body alone,0.0034991,0.001618
+Report 678,high_tail_-4,5,"lifting line, evaluator's mesh",term that makes the method's own tail-off slope exact,0.0024125,-0.010783
+Report 678,high_tail_-4,5,"lifting line, evaluator's mesh",no body,0,-0.038316
+Report 678,high_tail_+4,6,"lifting line, evaluator's mesh",evaluator's term,0.0053592,0.044159
+Report 678,high_tail_+4,6,"lifting line, evaluator's mesh",measured moment of the body alone,0.0034991,0.022909
+Report 678,high_tail_+4,6,"lifting line, evaluator's mesh",term that makes the method's own tail-off slope exact,0.0024125,0.010496
+Report 678,high_tail_+4,6,"lifting line, evaluator's mesh",no body,0,-0.017063
+Report 678,low_tail_0,6,"lifting line, evaluator's mesh",evaluator's term,0.0053592,0.005285
+Report 678,low_tail_0,6,"lifting line, evaluator's mesh",measured moment of the body alone,0.0034991,-0.015728
+Report 678,low_tail_0,6,"lifting line, evaluator's mesh",term that makes the method's own tail-off slope exact,0.0020542,-0.032049
+Report 678,low_tail_0,6,"lifting line, evaluator's mesh",no body,0,-0.055255
+Report 678,low_tail_-4,5,"lifting line, evaluator's mesh",evaluator's term,0.0053592,-0.0062552
+Report 678,low_tail_-4,5,"lifting line, evaluator's mesh",measured moment of the body alone,0.0034991,-0.027317
+Report 678,low_tail_-4,5,"lifting line, evaluator's mesh",term that makes the method's own tail-off slope exact,0.0020542,-0.043676
+Report 678,low_tail_-4,5,"lifting line, evaluator's mesh",no body,0,-0.066935
+Report 678,low_tail_+4,7,"lifting line, evaluator's mesh",evaluator's term,0.0053592,0.023308
+Report 678,low_tail_+4,7,"lifting line, evaluator's mesh",measured moment of the body alone,0.0034991,0.0021128
+Report 678,low_tail_+4,7,"lifting line, evaluator's mesh",term that makes the method's own tail-off slope exact,0.0020542,-0.014351
+Report 678,low_tail_+4,7,"lifting line, evaluator's mesh",no body,0,-0.037759
+V-tail level,vtail35_it+0,7,"lifting line, evaluator's mesh",evaluator's term,0.016379,0.02883
+V-tail level,vtail35_it+0,7,"lifting line, evaluator's mesh",term that makes the method's own tail-off slope exact,0.012145,-0.015731
+V-tail level,vtail35_it+0,7,"lifting line, evaluator's mesh",no body,0,-0.14357
+V-tail turned,vtail35_it-5,7,"lifting line, evaluator's mesh",evaluator's term,0.016379,0.078613
+V-tail turned,vtail35_it-5,7,"lifting line, evaluator's mesh",term that makes the method's own tail-off slope exact,0.012145,0.033714
+V-tail turned,vtail35_it-5,7,"lifting line, evaluator's mesh",no body,0,-0.095092
+V-tail turned,vtail47_it+4.5,7,"lifting line, evaluator's mesh",evaluator's term,0.016379,0.093281
+V-tail turned,vtail47_it+4.5,7,"lifting line, evaluator's mesh",term that makes the method's own tail-off slope exact,0.012145,0.045981
+V-tail turned,vtail47_it+4.5,7,"lifting line, evaluator's mesh",no body,0,-0.089712
+V-tail level,vtail47_it+0,7,"lifting line, evaluator's mesh",evaluator's term,0.016379,0.071934
+V-tail level,vtail47_it+0,7,"lifting line, evaluator's mesh",term that makes the method's own tail-off slope exact,0.012145,0.025363
+V-tail level,vtail47_it+0,7,"lifting line, evaluator's mesh",no body,0,-0.10824
+V-tail turned,vtail47_it-5,7,"lifting line, evaluator's mesh",evaluator's term,0.016379,0.096192
+V-tail turned,vtail47_it-5,7,"lifting line, evaluator's mesh",term that makes the method's own tail-off slope exact,0.012145,0.049246
+V-tail turned,vtail47_it-5,7,"lifting line, evaluator's mesh",no body,0,-0.085434
+V-tail turned,vtail47_it-9.5,7,"lifting line, evaluator's mesh",evaluator's term,0.016379,0.13848
+V-tail turned,vtail47_it-9.5,7,"lifting line, evaluator's mesh",term that makes the method's own tail-off slope exact,0.012145,0.090225
+V-tail turned,vtail47_it-9.5,7,"lifting line, evaluator's mesh",no body,0,-0.0482
+V-tail level,vtail55_it+0,7,"lifting line, evaluator's mesh",evaluator's term,0.016379,0.052179
+V-tail level,vtail55_it+0,7,"lifting line, evaluator's mesh",term that makes the method's own tail-off slope exact,0.012145,0.0040537
+V-tail level,vtail55_it+0,7,"lifting line, evaluator's mesh",no body,0,-0.13401
+V-tail turned,vtail55_it-5,7,"lifting line, evaluator's mesh",evaluator's term,0.016379,0.065446
+V-tail turned,vtail55_it-5,7,"lifting line, evaluator's mesh",term that makes the method's own tail-off slope exact,0.012145,0.017021
+V-tail turned,vtail55_it-5,7,"lifting line, evaluator's mesh",no body,0,-0.1219
+Report 678,mid_set4_tail_fin_0_no_fillet,2,"lifting line, 8 strips",evaluator's term,0.0053592,0.019926
+Report 678,mid_set4_tail_fin_0_no_fillet,2,"lifting line, 8 strips",measured moment of the body alone,0.0034991,-0.00083621
+Report 678,mid_set4_tail_fin_0_no_fillet,2,"lifting line, 8 strips",term that makes the method's own tail-off slope exact,0.002903,-0.0074893
+Report 678,mid_set4_tail_fin_0_no_fillet,2,"lifting line, 8 strips",no body,0,-0.039892
+Report 678,mid_set4_tail_fin_-4_no_fillet,2,"lifting line, 8 strips",evaluator's term,0.0053592,0.039339
+Report 678,mid_set4_tail_fin_-4_no_fillet,2,"lifting line, 8 strips",measured moment of the body alone,0.0034991,0.018556
+Report 678,mid_set4_tail_fin_-4_no_fillet,2,"lifting line, 8 strips",term that makes the method's own tail-off slope exact,0.002903,0.011896
+Report 678,mid_set4_tail_fin_-4_no_fillet,2,"lifting line, 8 strips",no body,0,-0.020539
+Report 678,low_tail_-4_no_fillet,2,"lifting line, 8 strips",evaluator's term,0.0053592,0.019777
+Report 678,low_tail_-4_no_fillet,2,"lifting line, 8 strips",measured moment of the body alone,0.0034991,-0.00093133
+Report 678,low_tail_-4_no_fillet,2,"lifting line, 8 strips",term that makes the method's own tail-off slope exact,0.0031446,-0.0048772
+Report 678,low_tail_-4_no_fillet,2,"lifting line, 8 strips",no body,0,-0.039886
+Report 678,mid_tail_0,2,"lifting line, 8 strips",evaluator's term,0.0053592,0.00040303
+Report 678,mid_tail_0,2,"lifting line, 8 strips",measured moment of the body alone,0.0034991,-0.020486
+Report 678,mid_tail_0,2,"lifting line, 8 strips",term that makes the method's own tail-off slope exact,0.0027627,-0.028756
+Report 678,mid_tail_0,2,"lifting line, 8 strips",no body,0,-0.05978
+Report 678,mid_tail_fin_0,7,"lifting line, 8 strips",evaluator's term,0.0053592,0.0017735
+Report 678,mid_tail_fin_0,7,"lifting line, 8 strips",measured moment of the body alone,0.0034991,-0.019396
+Report 678,mid_tail_fin_0,7,"lifting line, 8 strips",term that makes the method's own tail-off slope exact,0.0027627,-0.027777
+Report 678,mid_tail_fin_0,7,"lifting line, 8 strips",no body,0,-0.059218
+Report 678,mid_tail_fin_-4,6,"lifting line, 8 strips",evaluator's term,0.0053592,-0.0074783
+Report 678,mid_tail_fin_-4,6,"lifting line, 8 strips",measured moment of the body alone,0.0034991,-0.028691
+Report 678,mid_tail_fin_-4,6,"lifting line, 8 strips",term that makes the method's own tail-off slope exact,0.0027627,-0.037089
+Report 678,mid_tail_fin_-4,6,"lifting line, 8 strips",no body,0,-0.068595
+Report 678,high_tail_0,5,"lifting line, 8 strips",evaluator's term,0.0053592,0.01363
+Report 678,high_tail_0,5,"lifting line, 8 strips",measured moment of the body alone,0.0034991,-0.0070745
+Report 678,high_tail_0,5,"lifting line, 8 strips",term that makes the method's own tail-off slope exact,0.002413,-0.019163
+Report 678,high_tail_0,5,"lifting line, 8 strips",no body,0,-0.046022
+Report 678,high_tail_-4,5,"lifting line, 8 strips",evaluator's term,0.0053592,0.019682
+Report 678,high_tail_-4,5,"lifting line, 8 strips",measured moment of the body alone,0.0034991,-0.0015583
+Report 678,high_tail_-4,5,"lifting line, 8 strips",term that makes the method's own tail-off slope exact,0.002413,-0.01396
+Report 678,high_tail_-4,5,"lifting line, 8 strips",no body,0,-0.041514
+Report 678,high_tail_+4,6,"lifting line, 8 strips",evaluator's term,0.0053592,0.041293
+Report 678,high_tail_+4,6,"lifting line, 8 strips",measured moment of the body alone,0.0034991,0.02003
+Report 678,high_tail_+4,6,"lifting line, 8 strips",term that makes the method's own tail-off slope exact,0.002413,0.0076152
+Report 678,high_tail_+4,6,"lifting line, 8 strips",no body,0,-0.019969
+Report 678,low_tail_0,6,"lifting line, 8 strips",evaluator's term,0.0053592,0.0035989
+Report 678,low_tail_0,6,"lifting line, 8 strips",measured moment of the body alone,0.0034991,-0.017439
+Report 678,low_tail_0,6,"lifting line, 8 strips",term that makes the method's own tail-off slope exact,0.0020548,-0.033773
+Report 678,low_tail_0,6,"lifting line, 8 strips",no body,0,-0.057013
+Report 678,low_tail_-4,5,"lifting line, 8 strips",evaluator's term,0.0053592,-0.0094323
+Report 678,low_tail_-4,5,"lifting line, 8 strips",measured moment of the body alone,0.0034991,-0.030505
+Report 678,low_tail_-4,5,"lifting line, 8 strips",term that makes the method's own tail-off slope exact,0.0020548,-0.046866
+Report 678,low_tail_-4,5,"lifting line, 8 strips",no body,0,-0.070144
+Report 678,low_tail_+4,7,"lifting line, 8 strips",evaluator's term,0.0053592,0.020302
+Report 678,low_tail_+4,7,"lifting line, 8 strips",measured moment of the body alone,0.0034991,-0.00090658
+Report 678,low_tail_+4,7,"lifting line, 8 strips",term that makes the method's own tail-off slope exact,0.0020548,-0.017374
+Report 678,low_tail_+4,7,"lifting line, 8 strips",no body,0,-0.040803
+V-tail level,vtail35_it+0,7,"lifting line, 8 strips",evaluator's term,0.016379,0.035461
+V-tail level,vtail35_it+0,7,"lifting line, 8 strips",term that makes the method's own tail-off slope exact,0.012141,-0.0093633
+V-tail level,vtail35_it+0,7,"lifting line, 8 strips",no body,0,-0.13775
+V-tail turned,vtail35_it-5,7,"lifting line, 8 strips",evaluator's term,0.016379,0.063474
+V-tail turned,vtail35_it-5,7,"lifting line, 8 strips",term that makes the method's own tail-off slope exact,0.012141,0.018671
+V-tail turned,vtail35_it-5,7,"lifting line, 8 strips",no body,0,-0.10966
+V-tail turned,vtail47_it+4.5,7,"lifting line, 8 strips",evaluator's term,0.016379,0.10658
+V-tail turned,vtail47_it+4.5,7,"lifting line, 8 strips",term that makes the method's own tail-off slope exact,0.012141,0.058891
+V-tail turned,vtail47_it+4.5,7,"lifting line, 8 strips",no body,0,-0.077714
+V-tail level,vtail47_it+0,7,"lifting line, 8 strips",evaluator's term,0.016379,0.077311
+V-tail level,vtail47_it+0,7,"lifting line, 8 strips",term that makes the method's own tail-off slope exact,0.012141,0.030496
+V-tail level,vtail47_it+0,7,"lifting line, 8 strips",no body,0,-0.1036
+V-tail turned,vtail47_it-5,7,"lifting line, 8 strips",evaluator's term,0.016379,0.094033
+V-tail turned,vtail47_it-5,7,"lifting line, 8 strips",term that makes the method's own tail-off slope exact,0.012141,0.04697
+V-tail turned,vtail47_it-5,7,"lifting line, 8 strips",no body,0,-0.087834
+V-tail turned,vtail47_it-9.5,7,"lifting line, 8 strips",evaluator's term,0.016379,0.13825
+V-tail turned,vtail47_it-9.5,7,"lifting line, 8 strips",term that makes the method's own tail-off slope exact,0.012141,0.089867
+V-tail turned,vtail47_it-9.5,7,"lifting line, 8 strips",no body,0,-0.048709
+V-tail level,vtail55_it+0,7,"lifting line, 8 strips",evaluator's term,0.016379,0.056431
+V-tail level,vtail55_it+0,7,"lifting line, 8 strips",term that makes the method's own tail-off slope exact,0.012141,0.0080776
+V-tail level,vtail55_it+0,7,"lifting line, 8 strips",no body,0,-0.13042
+V-tail turned,vtail55_it-5,7,"lifting line, 8 strips",evaluator's term,0.016379,0.062905
+V-tail turned,vtail55_it-5,7,"lifting line, 8 strips",term that makes the method's own tail-off slope exact,0.012141,0.014379
+V-tail turned,vtail55_it-5,7,"lifting line, 8 strips",no body,0,-0.12461
+Report 678,mid_set4_tail_fin_0_no_fillet,2,"AVL, CLAF as written",evaluator's term,0.0053592,0.050289
+Report 678,mid_set4_tail_fin_0_no_fillet,2,"AVL, CLAF as written",measured moment of the body alone,0.0034991,0.029168
+Report 678,mid_set4_tail_fin_0_no_fillet,2,"AVL, CLAF as written",term that makes the method's own tail-off slope exact,-0.00041269,-0.01525
+Report 678,mid_set4_tail_fin_0_no_fillet,2,"AVL, CLAF as written",no body,0,-0.010564
+Report 678,mid_set4_tail_fin_-4_no_fillet,2,"AVL, CLAF as written",evaluator's term,0.0053592,0.068076
+Report 678,mid_set4_tail_fin_-4_no_fillet,2,"AVL, CLAF as written",measured moment of the body alone,0.0034991,0.046945
+Report 678,mid_set4_tail_fin_-4_no_fillet,2,"AVL, CLAF as written",term that makes the method's own tail-off slope exact,-0.00041269,0.0025078
+Report 678,mid_set4_tail_fin_-4_no_fillet,2,"AVL, CLAF as written",no body,0,0.0071959
+Report 678,low_tail_-4_no_fillet,2,"AVL, CLAF as written",evaluator's term,0.0053592,0.06383
+Report 678,low_tail_-4_no_fillet,2,"AVL, CLAF as written",measured moment of the body alone,0.0034991,0.042794
+Report 678,low_tail_-4_no_fillet,2,"AVL, CLAF as written",term that makes the method's own tail-off slope exact,-0.0001833,0.0011496
+Report 678,low_tail_-4_no_fillet,2,"AVL, CLAF as written",no body,0,0.0032226
+Report 678,mid_tail_0,2,"AVL, CLAF as written",evaluator's term,0.0053592,0.043808
+Report 678,mid_tail_0,2,"AVL, CLAF as written",measured moment of the body alone,0.0034991,0.022597
+Report 678,mid_tail_0,2,"AVL, CLAF as written",term that makes the method's own tail-off slope exact,-0.00046052,-0.022554
+Report 678,mid_tail_0,2,"AVL, CLAF as written",no body,0,-0.017302
+Report 678,mid_tail_fin_0,7,"AVL, CLAF as written",evaluator's term,0.0053592,0.050889
+Report 678,mid_tail_fin_0,7,"AVL, CLAF as written",measured moment of the body alone,0.0034991,0.029605
+Report 678,mid_tail_fin_0,7,"AVL, CLAF as written",term that makes the method's own tail-off slope exact,-0.00046052,-0.0157
+Report 678,mid_tail_fin_0,7,"AVL, CLAF as written",no body,0,-0.010431
+Report 678,mid_tail_fin_-4,6,"AVL, CLAF as written",evaluator's term,0.0053592,0.044918
+Report 678,mid_tail_fin_-4,6,"AVL, CLAF as written",measured moment of the body alone,0.0034991,0.023642
+Report 678,mid_tail_fin_-4,6,"AVL, CLAF as written",term that makes the method's own tail-off slope exact,-0.00046052,-0.021648
+Report 678,mid_tail_fin_-4,6,"AVL, CLAF as written",no body,0,-0.01638
+Report 678,high_tail_0,5,"AVL, CLAF as written",evaluator's term,0.0053592,0.055869
+Report 678,high_tail_0,5,"AVL, CLAF as written",measured moment of the body alone,0.0034991,0.034827
+Report 678,high_tail_0,5,"AVL, CLAF as written",term that makes the method's own tail-off slope exact,-0.00082216,-0.014056
+Report 678,high_tail_0,5,"AVL, CLAF as written",no body,0,-0.0047555
+Report 678,high_tail_-4,5,"AVL, CLAF as written",evaluator's term,0.0053592,0.072859
+Report 678,high_tail_-4,5,"AVL, CLAF as written",measured moment of the body alone,0.0034991,0.051705
+Report 678,high_tail_-4,5,"AVL, CLAF as written",term that makes the method's own tail-off slope exact,-0.00082216,0.002562
+Report 678,high_tail_-4,5,"AVL, CLAF as written",no body,0,0.011912
+Report 678,high_tail_+4,6,"AVL, CLAF as written",evaluator's term,0.0053592,0.070309
+Report 678,high_tail_+4,6,"AVL, CLAF as written",measured moment of the body alone,0.0034991,0.049146
+Report 678,high_tail_+4,6,"AVL, CLAF as written",term that makes the method's own tail-off slope exact,-0.00082216,-1.618e-05
+Report 678,high_tail_+4,6,"AVL, CLAF as written",no body,0,0.0093375
+Report 678,low_tail_0,6,"AVL, CLAF as written",evaluator's term,0.0053592,0.052985
+Report 678,low_tail_0,6,"AVL, CLAF as written",measured moment of the body alone,0.0034991,0.031857
+Report 678,low_tail_0,6,"AVL, CLAF as written",term that makes the method's own tail-off slope exact,-0.0011805,-0.021296
+Report 678,low_tail_0,6,"AVL, CLAF as written",no body,0,-0.0078876
+Report 678,low_tail_-4,5,"AVL, CLAF as written",evaluator's term,0.0053592,0.04628
+Report 678,low_tail_-4,5,"AVL, CLAF as written",measured moment of the body alone,0.0034991,0.025152
+Report 678,low_tail_-4,5,"AVL, CLAF as written",term that makes the method's own tail-off slope exact,-0.0011805,-0.028
+Report 678,low_tail_-4,5,"AVL, CLAF as written",no body,0,-0.014591
+Report 678,low_tail_+4,7,"AVL, CLAF as written",evaluator's term,0.0053592,0.051076
+Report 678,low_tail_+4,7,"AVL, CLAF as written",measured moment of the body alone,0.0034991,0.029928
+Report 678,low_tail_+4,7,"AVL, CLAF as written",term that makes the method's own tail-off slope exact,-0.0011805,-0.023276
+Report 678,low_tail_+4,7,"AVL, CLAF as written",no body,0,-0.0098545
+V-tail level,vtail35_it+0,7,"AVL, CLAF as written",evaluator's term,0.016379,0.030657
+V-tail level,vtail35_it+0,7,"AVL, CLAF as written",term that makes the method's own tail-off slope exact,0.010359,-0.029885
+V-tail level,vtail35_it+0,7,"AVL, CLAF as written",no body,0,-0.13406
+V-tail turned,vtail35_it-5,7,"AVL, CLAF as written",evaluator's term,0.016379,0.073654
+V-tail turned,vtail35_it-5,7,"AVL, CLAF as written",term that makes the method's own tail-off slope exact,0.010359,0.012748
+V-tail turned,vtail35_it-5,7,"AVL, CLAF as written",no body,0,-0.092055
+V-tail turned,vtail47_it+4.5,7,"AVL, CLAF as written",evaluator's term,0.016379,0.028286
+V-tail turned,vtail47_it+4.5,7,"AVL, CLAF as written",term that makes the method's own tail-off slope exact,0.010359,-0.034412
+V-tail turned,vtail47_it+4.5,7,"AVL, CLAF as written",no body,0,-0.1423
+V-tail level,vtail47_it+0,7,"AVL, CLAF as written",evaluator's term,0.016379,0.058133
+V-tail level,vtail47_it+0,7,"AVL, CLAF as written",term that makes the method's own tail-off slope exact,0.010359,-0.0048208
+V-tail level,vtail47_it+0,7,"AVL, CLAF as written",no body,0,-0.11315
+V-tail turned,vtail47_it-5,7,"AVL, CLAF as written",evaluator's term,0.016379,0.079777
+V-tail turned,vtail47_it-5,7,"AVL, CLAF as written",term that makes the method's own tail-off slope exact,0.010359,0.016411
+V-tail turned,vtail47_it-5,7,"AVL, CLAF as written",no body,0,-0.092624
+V-tail turned,vtail47_it-9.5,7,"AVL, CLAF as written",evaluator's term,0.016379,0.073851
+V-tail turned,vtail47_it-9.5,7,"AVL, CLAF as written",term that makes the method's own tail-off slope exact,0.010359,0.010029
+V-tail turned,vtail47_it-9.5,7,"AVL, CLAF as written",no body,0,-0.099791
+V-tail level,vtail55_it+0,7,"AVL, CLAF as written",evaluator's term,0.016379,0.03011
+V-tail level,vtail55_it+0,7,"AVL, CLAF as written",term that makes the method's own tail-off slope exact,0.010359,-0.034788
+V-tail level,vtail55_it+0,7,"AVL, CLAF as written",no body,0,-0.14646
+V-tail turned,vtail55_it-5,7,"AVL, CLAF as written",evaluator's term,0.016379,0.043783
+V-tail turned,vtail55_it-5,7,"AVL, CLAF as written",term that makes the method's own tail-off slope exact,0.010359,-0.021497
+V-tail turned,vtail55_it-5,7,"AVL, CLAF as written",no body,0,-0.13383
+Report 678,mid_set4_tail_fin_0_no_fillet,2,"AVL, CLAF 1",evaluator's term,0.0053592,0.0042077
+Report 678,mid_set4_tail_fin_0_no_fillet,2,"AVL, CLAF 1",measured moment of the body alone,0.0034991,-0.018284
+Report 678,mid_set4_tail_fin_0_no_fillet,2,"AVL, CLAF 1",term that makes the method's own tail-off slope exact,0.0021692,-0.034364
+Report 678,mid_set4_tail_fin_0_no_fillet,2,"AVL, CLAF 1",no body,0,-0.060593
+Report 678,mid_set4_tail_fin_-4_no_fillet,2,"AVL, CLAF 1",evaluator's term,0.0053592,0.022069
+Report 678,mid_set4_tail_fin_-4_no_fillet,2,"AVL, CLAF 1",measured moment of the body alone,0.0034991,-0.00043152
+Report 678,mid_set4_tail_fin_-4_no_fillet,2,"AVL, CLAF 1",term that makes the method's own tail-off slope exact,0.0021692,-0.016519
+Report 678,mid_set4_tail_fin_-4_no_fillet,2,"AVL, CLAF 1",no body,0,-0.042758
+Report 678,low_tail_-4_no_fillet,2,"AVL, CLAF 1",evaluator's term,0.0053592,0.018824
+Report 678,low_tail_-4_no_fillet,2,"AVL, CLAF 1",measured moment of the body alone,0.0034991,-0.003584
+Report 678,low_tail_-4_no_fillet,2,"AVL, CLAF 1",term that makes the method's own tail-off slope exact,0.0023858,-0.016996
+Report 678,low_tail_-4_no_fillet,2,"AVL, CLAF 1",no body,0,-0.045737
+Report 678,mid_tail_0,2,"AVL, CLAF 1",evaluator's term,0.0053592,-0.0023081
+Report 678,mid_tail_0,2,"AVL, CLAF 1",measured moment of the body alone,0.0034991,-0.024892
+Report 678,mid_tail_0,2,"AVL, CLAF 1",term that makes the method's own tail-off slope exact,0.0020939,-0.041953
+Report 678,mid_tail_0,2,"AVL, CLAF 1",no body,0,-0.067374
+Report 678,mid_tail_fin_0,7,"AVL, CLAF 1",evaluator's term,0.0053592,0.0048985
+Report 678,mid_tail_fin_0,7,"AVL, CLAF 1",measured moment of the body alone,0.0034991,-0.01776
+Report 678,mid_tail_fin_0,7,"AVL, CLAF 1",term that makes the method's own tail-off slope exact,0.0020939,-0.034877
+Report 678,mid_tail_fin_0,7,"AVL, CLAF 1",no body,0,-0.060382
+Report 678,mid_tail_fin_-4,6,"AVL, CLAF 1",evaluator's term,0.0053592,-0.0010371
+Report 678,mid_tail_fin_-4,6,"AVL, CLAF 1",measured moment of the body alone,0.0034991,-0.023687
+Report 678,mid_tail_fin_-4,6,"AVL, CLAF 1",term that makes the method's own tail-off slope exact,0.0020939,-0.040798
+Report 678,mid_tail_fin_-4,6,"AVL, CLAF 1",no body,0,-0.066293
+Report 678,high_tail_0,5,"AVL, CLAF 1",evaluator's term,0.0053592,0.010884
+Report 678,high_tail_0,5,"AVL, CLAF 1",measured moment of the body alone,0.0034991,-0.011531
+Report 678,high_tail_0,5,"AVL, CLAF 1",term that makes the method's own tail-off slope exact,0.0017336,-0.032805
+Report 678,high_tail_0,5,"AVL, CLAF 1",no body,0,-0.053695
+Report 678,high_tail_-4,5,"AVL, CLAF 1",evaluator's term,0.0053592,0.028169
+Report 678,high_tail_-4,5,"AVL, CLAF 1",measured moment of the body alone,0.0034991,0.0056405
+Report 678,high_tail_-4,5,"AVL, CLAF 1",term that makes the method's own tail-off slope exact,0.0017336,-0.015741
+Report 678,high_tail_-4,5,"AVL, CLAF 1",no body,0,-0.036738
+Report 678,high_tail_+4,6,"AVL, CLAF 1",evaluator's term,0.0053592,0.025627
+Report 678,high_tail_+4,6,"AVL, CLAF 1",measured moment of the body alone,0.0034991,0.0030869
+Report 678,high_tail_+4,6,"AVL, CLAF 1",term that makes the method's own tail-off slope exact,0.0017336,-0.018306
+Report 678,high_tail_+4,6,"AVL, CLAF 1",no body,0,-0.039313
+Report 678,low_tail_0,6,"AVL, CLAF 1",evaluator's term,0.0053592,0.0080587
+Report 678,low_tail_0,6,"AVL, CLAF 1",measured moment of the body alone,0.0034991,-0.014444
+Report 678,low_tail_0,6,"AVL, CLAF 1",term that makes the method's own tail-off slope exact,0.0013753,-0.040137
+Report 678,low_tail_0,6,"AVL, CLAF 1",no body,0,-0.056775
+Report 678,low_tail_-4,5,"AVL, CLAF 1",evaluator's term,0.0053592,0.0013838
+Report 678,low_tail_-4,5,"AVL, CLAF 1",measured moment of the body alone,0.0034991,-0.021118
+Report 678,low_tail_-4,5,"AVL, CLAF 1",term that makes the method's own tail-off slope exact,0.0013753,-0.04681
+Report 678,low_tail_-4,5,"AVL, CLAF 1",no body,0,-0.063447
+Report 678,low_tail_+4,7,"AVL, CLAF 1",evaluator's term,0.0053592,0.006099
+Report 678,low_tail_+4,7,"AVL, CLAF 1",measured moment of the body alone,0.0034991,-0.016426
+Report 678,low_tail_+4,7,"AVL, CLAF 1",term that makes the method's own tail-off slope exact,0.0013753,-0.042144
+Report 678,low_tail_+4,7,"AVL, CLAF 1",no body,0,-0.058798
+V-tail level,vtail35_it+0,7,"AVL, CLAF 1",evaluator's term,0.016379,0.0085818
+V-tail level,vtail35_it+0,7,"AVL, CLAF 1",term that makes the method's own tail-off slope exact,0.011984,-0.037575
+V-tail level,vtail35_it+0,7,"AVL, CLAF 1",no body,0,-0.16341
+V-tail turned,vtail35_it-5,7,"AVL, CLAF 1",evaluator's term,0.016379,0.051617
+V-tail turned,vtail35_it-5,7,"AVL, CLAF 1",term that makes the method's own tail-off slope exact,0.011984,0.0051897
+V-tail turned,vtail35_it-5,7,"AVL, CLAF 1",no body,0,-0.12138
+V-tail turned,vtail47_it+4.5,7,"AVL, CLAF 1",evaluator's term,0.016379,0.010362
+V-tail turned,vtail47_it+4.5,7,"AVL, CLAF 1",term that makes the method's own tail-off slope exact,0.011984,-0.037525
+V-tail turned,vtail47_it+4.5,7,"AVL, CLAF 1",no body,0,-0.16808
+V-tail level,vtail47_it+0,7,"AVL, CLAF 1",evaluator's term,0.016379,0.040095
+V-tail level,vtail47_it+0,7,"AVL, CLAF 1",term that makes the method's own tail-off slope exact,0.011984,-0.0079807
+V-tail level,vtail47_it+0,7,"AVL, CLAF 1",no body,0,-0.13905
+V-tail turned,vtail47_it-5,7,"AVL, CLAF 1",evaluator's term,0.016379,0.061617
+V-tail turned,vtail47_it-5,7,"AVL, CLAF 1",term that makes the method's own tail-off slope exact,0.011984,0.013236
+V-tail turned,vtail47_it-5,7,"AVL, CLAF 1",no body,0,-0.11866
+V-tail turned,vtail47_it-9.5,7,"AVL, CLAF 1",evaluator's term,0.016379,0.055613
+V-tail turned,vtail47_it-9.5,7,"AVL, CLAF 1",term that makes the method's own tail-off slope exact,0.011984,0.0068895
+V-tail turned,vtail47_it-9.5,7,"AVL, CLAF 1",no body,0,-0.12594
+V-tail level,vtail55_it+0,7,"AVL, CLAF 1",evaluator's term,0.016379,0.014946
+V-tail level,vtail55_it+0,7,"AVL, CLAF 1",term that makes the method's own tail-off slope exact,0.011984,-0.034669
+V-tail level,vtail55_it+0,7,"AVL, CLAF 1",no body,0,-0.16993
+V-tail turned,vtail55_it-5,7,"AVL, CLAF 1",evaluator's term,0.016379,0.028348
+V-tail turned,vtail55_it-5,7,"AVL, CLAF 1",term that makes the method's own tail-off slope exact,0.011984,-0.021549
+V-tail turned,vtail55_it-5,7,"AVL, CLAF 1",no body,0,-0.15758
+Report 678,mid_set4_tail_fin_0_no_fillet,2,"AVL, CLAF 1, AeroSandbox strips",evaluator's term,0.0053592,0.026981
+Report 678,mid_set4_tail_fin_0_no_fillet,2,"AVL, CLAF 1, AeroSandbox strips",measured moment of the body alone,0.0034991,0.0041501
+Report 678,mid_set4_tail_fin_0_no_fillet,2,"AVL, CLAF 1, AeroSandbox strips",term that makes the method's own tail-off slope exact,0.0021667,-0.012203
+Report 678,mid_set4_tail_fin_0_no_fillet,2,"AVL, CLAF 1, AeroSandbox strips",no body,0,-0.038798
+Report 678,mid_set4_tail_fin_-4_no_fillet,2,"AVL, CLAF 1, AeroSandbox strips",evaluator's term,0.0053592,0.045411
+Report 678,mid_set4_tail_fin_-4_no_fillet,2,"AVL, CLAF 1, AeroSandbox strips",measured moment of the body alone,0.0034991,0.022565
+Report 678,mid_set4_tail_fin_-4_no_fillet,2,"AVL, CLAF 1, AeroSandbox strips",term that makes the method's own tail-off slope exact,0.0021667,0.0062008
+Report 678,mid_set4_tail_fin_-4_no_fillet,2,"AVL, CLAF 1, AeroSandbox strips",no body,0,-0.020412
+Report 678,low_tail_-4_no_fillet,2,"AVL, CLAF 1, AeroSandbox strips",evaluator's term,0.0053592,0.031216
+Report 678,low_tail_-4_no_fillet,2,"AVL, CLAF 1, AeroSandbox strips",measured moment of the body alone,0.0034991,0.0085819
+Report 678,low_tail_-4_no_fillet,2,"AVL, CLAF 1, AeroSandbox strips",term that makes the method's own tail-off slope exact,0.0023833,-0.0049947
+Report 678,low_tail_-4_no_fillet,2,"AVL, CLAF 1, AeroSandbox strips",no body,0,-0.033996
+Report 678,mid_tail_0,2,"AVL, CLAF 1, AeroSandbox strips",evaluator's term,0.0053592,0.018426
+Report 678,mid_tail_0,2,"AVL, CLAF 1, AeroSandbox strips",measured moment of the body alone,0.0034991,-0.00447
+Report 678,mid_tail_0,2,"AVL, CLAF 1, AeroSandbox strips",term that makes the method's own tail-off slope exact,0.0020916,-0.021794
+Report 678,mid_tail_0,2,"AVL, CLAF 1, AeroSandbox strips",no body,0,-0.047539
+Report 678,mid_tail_fin_0,7,"AVL, CLAF 1, AeroSandbox strips",evaluator's term,0.0053592,0.025622
+Report 678,mid_tail_fin_0,7,"AVL, CLAF 1, AeroSandbox strips",measured moment of the body alone,0.0034991,0.0026608
+Report 678,mid_tail_fin_0,7,"AVL, CLAF 1, AeroSandbox strips",term that makes the method's own tail-off slope exact,0.0020916,-0.014714
+Report 678,mid_tail_fin_0,7,"AVL, CLAF 1, AeroSandbox strips",no body,0,-0.040532
+Report 678,mid_tail_fin_-4,6,"AVL, CLAF 1, AeroSandbox strips",evaluator's term,0.0053592,0.020884
+Report 678,mid_tail_fin_-4,6,"AVL, CLAF 1, AeroSandbox strips",measured moment of the body alone,0.0034991,-0.0020806
+Report 678,mid_tail_fin_-4,6,"AVL, CLAF 1, AeroSandbox strips",term that makes the method's own tail-off slope exact,0.0020916,-0.019457
+Report 678,mid_tail_fin_-4,6,"AVL, CLAF 1, AeroSandbox strips",no body,0,-0.04528
+Report 678,high_tail_0,5,"AVL, CLAF 1, AeroSandbox strips",evaluator's term,0.0053592,0.02312
+Report 678,high_tail_0,5,"AVL, CLAF 1, AeroSandbox strips",measured moment of the body alone,0.0034991,0.00048227
+Report 678,high_tail_0,5,"AVL, CLAF 1, AeroSandbox strips",term that makes the method's own tail-off slope exact,0.0017315,-0.02103
+Report 678,high_tail_0,5,"AVL, CLAF 1, AeroSandbox strips",no body,0,-0.042102
+Report 678,high_tail_-4,5,"AVL, CLAF 1, AeroSandbox strips",evaluator's term,0.0053592,0.040392
+Report 678,high_tail_-4,5,"AVL, CLAF 1, AeroSandbox strips",measured moment of the body alone,0.0034991,0.017638
+Report 678,high_tail_-4,5,"AVL, CLAF 1, AeroSandbox strips",term that makes the method's own tail-off slope exact,0.0017315,-0.0039838
+Report 678,high_tail_-4,5,"AVL, CLAF 1, AeroSandbox strips",no body,0,-0.025164
+Report 678,high_tail_+4,6,"AVL, CLAF 1, AeroSandbox strips",evaluator's term,0.0053592,0.03863
+Report 678,high_tail_+4,6,"AVL, CLAF 1, AeroSandbox strips",measured moment of the body alone,0.0034991,0.015856
+Report 678,high_tail_+4,6,"AVL, CLAF 1, AeroSandbox strips",term that makes the method's own tail-off slope exact,0.0017315,-0.0057858
+Report 678,high_tail_+4,6,"AVL, CLAF 1, AeroSandbox strips",no body,0,-0.026985
+Report 678,low_tail_0,6,"AVL, CLAF 1, AeroSandbox strips",evaluator's term,0.0053592,0.01998
+Report 678,low_tail_0,6,"AVL, CLAF 1, AeroSandbox strips",measured moment of the body alone,0.0034991,-0.0027441
+Report 678,low_tail_0,6,"AVL, CLAF 1, AeroSandbox strips",term that makes the method's own tail-off slope exact,0.0013731,-0.028716
+Report 678,low_tail_0,6,"AVL, CLAF 1, AeroSandbox strips",no body,0,-0.045491
+Report 678,low_tail_-4,5,"AVL, CLAF 1, AeroSandbox strips",evaluator's term,0.0053592,0.013612
+Report 678,low_tail_-4,5,"AVL, CLAF 1, AeroSandbox strips",measured moment of the body alone,0.0034991,-0.0091156
+Report 678,low_tail_-4,5,"AVL, CLAF 1, AeroSandbox strips",term that makes the method's own tail-off slope exact,0.0013731,-0.035091
+Report 678,low_tail_-4,5,"AVL, CLAF 1, AeroSandbox strips",no body,0,-0.051868
+Report 678,low_tail_+4,7,"AVL, CLAF 1, AeroSandbox strips",evaluator's term,0.0053592,0.017579
+Report 678,low_tail_+4,7,"AVL, CLAF 1, AeroSandbox strips",measured moment of the body alone,0.0034991,-0.0051618
+Report 678,low_tail_+4,7,"AVL, CLAF 1, AeroSandbox strips",term that makes the method's own tail-off slope exact,0.0013731,-0.031153
+Report 678,low_tail_+4,7,"AVL, CLAF 1, AeroSandbox strips",no body,0,-0.047941
+V-tail level,vtail35_it+0,7,"AVL, CLAF 1, AeroSandbox strips",evaluator's term,0.016379,0.012443
+V-tail level,vtail35_it+0,7,"AVL, CLAF 1, AeroSandbox strips",term that makes the method's own tail-off slope exact,0.011971,-0.034093
+V-tail level,vtail35_it+0,7,"AVL, CLAF 1, AeroSandbox strips",no body,0,-0.16047
+V-tail turned,vtail35_it-5,7,"AVL, CLAF 1, AeroSandbox strips",evaluator's term,0.016379,0.057384
+V-tail turned,vtail35_it-5,7,"AVL, CLAF 1, AeroSandbox strips",term that makes the method's own tail-off slope exact,0.011971,0.010532
+V-tail turned,vtail35_it-5,7,"AVL, CLAF 1, AeroSandbox strips",no body,0,-0.11671
+V-tail turned,vtail47_it+4.5,7,"AVL, CLAF 1, AeroSandbox strips",evaluator's term,0.016379,0.012167
+V-tail turned,vtail47_it+4.5,7,"AVL, CLAF 1, AeroSandbox strips",term that makes the method's own tail-off slope exact,0.011971,-0.036063
+V-tail turned,vtail47_it+4.5,7,"AVL, CLAF 1, AeroSandbox strips",no body,0,-0.16705
+V-tail level,vtail47_it+0,7,"AVL, CLAF 1, AeroSandbox strips",evaluator's term,0.016379,0.043859
+V-tail level,vtail47_it+0,7,"AVL, CLAF 1, AeroSandbox strips",term that makes the method's own tail-off slope exact,0.011971,-0.0046052
+V-tail level,vtail47_it+0,7,"AVL, CLAF 1, AeroSandbox strips",no body,0,-0.13622
+V-tail turned,vtail47_it-5,7,"AVL, CLAF 1, AeroSandbox strips",evaluator's term,0.016379,0.0679
+V-tail turned,vtail47_it-5,7,"AVL, CLAF 1, AeroSandbox strips",term that makes the method's own tail-off slope exact,0.011971,0.019071
+V-tail turned,vtail47_it-5,7,"AVL, CLAF 1, AeroSandbox strips",no body,0,-0.11354
+V-tail turned,vtail47_it-9.5,7,"AVL, CLAF 1, AeroSandbox strips",evaluator's term,0.016379,0.064316
+V-tail turned,vtail47_it-9.5,7,"AVL, CLAF 1, AeroSandbox strips",term that makes the method's own tail-off slope exact,0.011971,0.015092
+V-tail turned,vtail47_it-9.5,7,"AVL, CLAF 1, AeroSandbox strips",no body,0,-0.11859
+V-tail level,vtail55_it+0,7,"AVL, CLAF 1, AeroSandbox strips",evaluator's term,0.016379,0.018531
+V-tail level,vtail55_it+0,7,"AVL, CLAF 1, AeroSandbox strips",term that makes the method's own tail-off slope exact,0.011971,-0.031479
+V-tail level,vtail55_it+0,7,"AVL, CLAF 1, AeroSandbox strips",no body,0,-0.1673
+V-tail turned,vtail55_it-5,7,"AVL, CLAF 1, AeroSandbox strips",evaluator's term,0.016379,0.03484
+V-tail turned,vtail55_it-5,7,"AVL, CLAF 1, AeroSandbox strips",term that makes the method's own tail-off slope exact,0.011971,-0.015519
+V-tail turned,vtail55_it-5,7,"AVL, CLAF 1, AeroSandbox strips",no body,0,-0.15228
+Report 678,mid_set4_tail_fin_0_no_fillet,2,"flow5, settled wake",evaluator's term,0.0053592,0.0019268
+Report 678,mid_set4_tail_fin_0_no_fillet,2,"flow5, settled wake",measured moment of the body alone,0.0034991,-0.019323
+Report 678,mid_set4_tail_fin_0_no_fillet,2,"flow5, settled wake",term that makes the method's own tail-off slope exact,0.0029556,-0.025531
+Report 678,mid_set4_tail_fin_0_no_fillet,2,"flow5, settled wake",no body,0,-0.059295
+Report 678,mid_set4_tail_fin_-4_no_fillet,2,"flow5, settled wake",evaluator's term,0.0053592,0.017824
+Report 678,mid_set4_tail_fin_-4_no_fillet,2,"flow5, settled wake",measured moment of the body alone,0.0034991,-0.0034235
+Report 678,mid_set4_tail_fin_-4_no_fillet,2,"flow5, settled wake",term that makes the method's own tail-off slope exact,0.0029556,-0.0096317
+Report 678,mid_set4_tail_fin_-4_no_fillet,2,"flow5, settled wake",no body,0,-0.043393
+Report 678,low_tail_-4_no_fillet,2,"flow5, settled wake",evaluator's term,0.0053592,0.028039
+Report 678,low_tail_-4_no_fillet,2,"flow5, settled wake",measured moment of the body alone,0.0034991,0.0068199
+Report 678,low_tail_-4_no_fillet,2,"flow5, settled wake",term that makes the method's own tail-off slope exact,0.0031816,0.0031979
+Report 678,low_tail_-4_no_fillet,2,"flow5, settled wake",no body,0,-0.033096
+Report 678,mid_tail_0,2,"flow5, settled wake",evaluator's term,0.0053592,-0.0028242
+Report 678,mid_tail_0,2,"flow5, settled wake",measured moment of the body alone,0.0034991,-0.024117
+Report 678,mid_tail_0,2,"flow5, settled wake",term that makes the method's own tail-off slope exact,0.0028852,-0.031145
+Report 678,mid_tail_0,2,"flow5, settled wake",no body,0,-0.064172
+Report 678,mid_tail_fin_0,7,"flow5, settled wake",evaluator's term,0.0053592,0.0014089
+Report 678,mid_tail_fin_0,7,"flow5, settled wake",measured moment of the body alone,0.0034991,-0.019905
+Report 678,mid_tail_fin_0,7,"flow5, settled wake",term that makes the method's own tail-off slope exact,0.0028852,-0.026939
+Report 678,mid_tail_fin_0,7,"flow5, settled wake",no body,0,-0.059999
+Report 678,mid_tail_fin_-4,6,"flow5, settled wake",evaluator's term,0.0053592,-0.0034695
+Report 678,mid_tail_fin_-4,6,"flow5, settled wake",measured moment of the body alone,0.0034991,-0.024771
+Report 678,mid_tail_fin_-4,6,"flow5, settled wake",term that makes the method's own tail-off slope exact,0.0028852,-0.031801
+Report 678,mid_tail_fin_-4,6,"flow5, settled wake",no body,0,-0.064841
+Report 678,high_tail_0,5,"flow5, settled wake",evaluator's term,0.0053592,0.014769
+Report 678,high_tail_0,5,"flow5, settled wake",measured moment of the body alone,0.0034991,-0.0064032
+Report 678,high_tail_0,5,"flow5, settled wake",term that makes the method's own tail-off slope exact,0.0025254,-0.017485
+Report 678,high_tail_0,5,"flow5, settled wake",no body,0,-0.04623
+Report 678,high_tail_-4,5,"flow5, settled wake",evaluator's term,0.0053592,0.024325
+Report 678,high_tail_-4,5,"flow5, settled wake",measured moment of the body alone,0.0034991,0.0031656
+Report 678,high_tail_-4,5,"flow5, settled wake",term that makes the method's own tail-off slope exact,0.0025254,-0.0079101
+Report 678,high_tail_-4,5,"flow5, settled wake",no body,0,-0.036638
+Report 678,high_tail_+4,6,"flow5, settled wake",evaluator's term,0.0053592,0.01933
+Report 678,high_tail_+4,6,"flow5, settled wake",measured moment of the body alone,0.0034991,-0.0018396
+Report 678,high_tail_+4,6,"flow5, settled wake",term that makes the method's own tail-off slope exact,0.0025254,-0.01292
+Report 678,high_tail_+4,6,"flow5, settled wake",no body,0,-0.041661
+Report 678,low_tail_0,6,"flow5, settled wake",evaluator's term,0.0053592,0.016471
+Report 678,low_tail_0,6,"flow5, settled wake",measured moment of the body alone,0.0034991,-0.0047951
+Report 678,low_tail_0,6,"flow5, settled wake",term that makes the method's own tail-off slope exact,0.0021671,-0.020023
+Report 678,low_tail_0,6,"flow5, settled wake",no body,0,-0.044798
+Report 678,low_tail_-4,5,"flow5, settled wake",evaluator's term,0.0053592,0.013241
+Report 678,low_tail_-4,5,"flow5, settled wake",measured moment of the body alone,0.0034991,-0.0080576
+Report 678,low_tail_-4,5,"flow5, settled wake",term that makes the method's own tail-off slope exact,0.0021671,-0.023309
+Report 678,low_tail_-4,5,"flow5, settled wake",no body,0,-0.048123
+Report 678,low_tail_+4,7,"flow5, settled wake",evaluator's term,0.0053592,0.011902
+Report 678,low_tail_+4,7,"flow5, settled wake",measured moment of the body alone,0.0034991,-0.0093407
+Report 678,low_tail_+4,7,"flow5, settled wake",term that makes the method's own tail-off slope exact,0.0021671,-0.024552
+Report 678,low_tail_+4,7,"flow5, settled wake",no body,0,-0.049301
+V-tail level,vtail35_it+0,7,"flow5, settled wake",evaluator's term,0.016379,0.029715
+V-tail level,vtail35_it+0,7,"flow5, settled wake",term that makes the method's own tail-off slope exact,0.012393,-0.010889
+V-tail level,vtail35_it+0,7,"flow5, settled wake",no body,0,-0.13711
+V-tail turned,vtail35_it-5,7,"flow5, settled wake",evaluator's term,0.016379,0.060861
+V-tail turned,vtail35_it-5,7,"flow5, settled wake",term that makes the method's own tail-off slope exact,0.012393,0.020104
+V-tail turned,vtail35_it-5,7,"flow5, settled wake",no body,0,-0.1066
+V-tail turned,vtail47_it+4.5,7,"flow5, settled wake",evaluator's term,0.016379,0.051506
+V-tail turned,vtail47_it+4.5,7,"flow5, settled wake",term that makes the method's own tail-off slope exact,0.012393,0.0092656
+V-tail turned,vtail47_it+4.5,7,"flow5, settled wake",no body,0,-0.12204
+V-tail level,vtail47_it+0,7,"flow5, settled wake",evaluator's term,0.016379,0.068968
+V-tail level,vtail47_it+0,7,"flow5, settled wake",term that makes the method's own tail-off slope exact,0.012393,0.026611
+V-tail level,vtail47_it+0,7,"flow5, settled wake",no body,0,-0.10506
+V-tail turned,vtail47_it-5,7,"flow5, settled wake",evaluator's term,0.016379,0.077757
+V-tail turned,vtail47_it-5,7,"flow5, settled wake",term that makes the method's own tail-off slope exact,0.012393,0.035222
+V-tail turned,vtail47_it-5,7,"flow5, settled wake",no body,0,-0.097003
+V-tail turned,vtail47_it-9.5,7,"flow5, settled wake",evaluator's term,0.016379,0.061612
+V-tail turned,vtail47_it-9.5,7,"flow5, settled wake",term that makes the method's own tail-off slope exact,0.012393,0.018897
+V-tail turned,vtail47_it-9.5,7,"flow5, settled wake",no body,0,-0.11389
+V-tail level,vtail55_it+0,7,"flow5, settled wake",evaluator's term,0.016379,0.048719
+V-tail level,vtail55_it+0,7,"flow5, settled wake",term that makes the method's own tail-off slope exact,0.012393,0.0049707
+V-tail level,vtail55_it+0,7,"flow5, settled wake",no body,0,-0.13103
+V-tail turned,vtail55_it-5,7,"flow5, settled wake",evaluator's term,0.016379,0.049309
+V-tail turned,vtail55_it-5,7,"flow5, settled wake",term that makes the method's own tail-off slope exact,0.012393,0.0054101
+V-tail turned,vtail55_it-5,7,"flow5, settled wake",no body,0,-0.13106

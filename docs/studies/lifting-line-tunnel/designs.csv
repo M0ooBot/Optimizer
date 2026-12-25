@@ -1,0 +1,5 @@
+aircraft,body_dCm_dalpha_per_rad,CL_per_rad,body_term_in_dCm_dCL
+vtail_sample,0.0778,5.877,0.0132
+vtail_rcv2,0.0778,5.877,0.0132
+vtail_span300,0.0778,5.877,0.0132
+speed_sample,0.1299,6.717,0.0193

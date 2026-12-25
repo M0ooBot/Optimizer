@@ -199,14 +199,15 @@ def test_real_avl_checks_both_directions_and_reuses_with_new_pitch(plane):
     assert third["R10"]["provenance"]["solved_cg_xyz_m"] == list(farther)
 
 
-def test_real_avl_balances_asymmetric_aileron_travel(plane):
+@pytest.mark.parametrize(("claf", "helix"), [("1", .143), ("thickness", .149)])
+def test_real_avl_balances_asymmetric_aileron_travel(plane, claf, helix):
     executable = shutil.which("avl") or shutil.which(str(Path.home() / ".local/bin/avl"))
     if executable is None:
         pytest.skip("AVL executable unavailable for asymmetric aileron regression")
     limits = travel()
     for key in ("aileron_right", "aileron_left"):
         limits[key] = ControlTravel(key, "trailing_edge_down", -20, 10, "test fixture")
-    result = ControlEvaluator(plane, limits, **LIMITS, avl_command=executable).evaluate(
+    result = ControlEvaluator(plane, limits, **LIMITS, avl_command=executable, claf=claf).evaluate(
         **STATE, include_yaw=False,
     )["R7"]
     assert result["status"] == "pass", result
@@ -215,7 +216,7 @@ def test_real_avl_balances_asymmetric_aileron_travel(plane):
     assert right["deflection_deg"] == {"aileron_right": 10, "aileron_left": -20}
     assert left["direction"] == "left_down"
     assert left["deflection_deg"] == {"aileron_right": -20, "aileron_left": 10}
-    assert right["helix"] == pytest.approx(-0.149, abs=0.002)
+    assert right["helix"] == pytest.approx(-helix, abs=0.002)
     assert left["helix"] == pytest.approx(-right["helix"], abs=1e-4)
     assert right["full_deflection_Cl"] < 0
     assert left["full_deflection_Cl"] == pytest.approx(-right["full_deflection_Cl"], abs=2e-5)

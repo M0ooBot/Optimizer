@@ -1,0 +1,21 @@
+variant,lattice,alpha_deg,CL,Cm
+plain,flat,0,0,0
+plain,flat,2,0.173726,-0.0129672
+plain,flat,4,0.348004,-0.0263235
+plain,flat,6,0.522325,-0.0400039
+plain,flat,8,0.696176,-0.0539418
+nocamber,flat,0,-0.241164,0.0436055
+nocamber,flat,2,-0.0700084,0.031926
+nocamber,flat,4,0.102246,0.0197523
+nocamber,flat,6,0.275108,0.00714395
+nocamber,flat,8,0.448077,-0.00583776
+nocamber,turned about leading edge,0,-0.235866,0.0419409
+nocamber,turned about leading edge,2,-0.0668076,0.0309245
+nocamber,turned about leading edge,4,0.103253,0.0194169
+nocamber,turned about leading edge,6,0.273831,0.00747448
+nocamber,turned about leading edge,8,0.444433,-0.00484477
+nocamber,turned about quarter chord,0,-0.237494,0.0422768
+nocamber,turned about quarter chord,2,-0.067817,0.0311038
+nocamber,turned about quarter chord,4,0.102901,0.0195043
+nocamber,turned about quarter chord,6,0.274175,0.00753497
+nocamber,turned about quarter chord,8,0.445511,-0.00474594

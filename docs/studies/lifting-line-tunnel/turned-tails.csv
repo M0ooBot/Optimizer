@@ -1,0 +1,41 @@
+configuration,code,end,along_span_mm,off_surface_mm,aft_mm
+vtail35_it-5,lifting line,root,-16.82,0.030354,0.42758
+vtail35_it-5,lifting line,tip,-8.4098,0.015177,0.21379
+vtail35_it-5,AVL,root,-16.823,-23.356,1.2793
+vtail35_it-5,AVL,tip,-8.4078,-11.673,0.60209
+vtail35_it-5,flow5 24x16,root,-3.233e-11,-4.4886e-11,-1.9784e-09
+vtail35_it-5,flow5 24x16,tip,-3.9853e-10,-5.5332e-10,1.2084e-09
+vtail35_it-5,flow5 48x16,root,-3.233e-11,-4.4886e-11,-1.9784e-09
+vtail35_it-5,flow5 48x16,tip,-3.9853e-10,-5.5332e-10,1.2084e-09
+vtail47_it+4.5,lifting line,root,18.713,-0.028841,0.52991
+vtail47_it+4.5,lifting line,tip,9.3567,-0.014421,0.26496
+vtail47_it+4.5,AVL,root,18.713,17.916,1.0237
+vtail47_it+4.5,AVL,tip,9.3569,8.9583,0.5019
+vtail47_it+4.5,flow5 24x16,root,-9.6173e-11,-9.2076e-11,2.6423e-10
+vtail47_it+4.5,flow5 24x16,tip,-1.741e-10,-1.6668e-10,4.0776e-09
+vtail47_it+4.5,flow5 48x16,root,-9.6173e-11,-9.2076e-11,2.6423e-10
+vtail47_it+4.5,flow5 48x16,tip,-1.741e-10,-1.6668e-10,4.0776e-09
+vtail47_it-5,lifting line,root,-21.256,0.040323,0.68366
+vtail47_it-5,lifting line,tip,-10.628,0.020162,0.34183
+vtail47_it-5,AVL,root,-21.255,-19.401,1.2576
+vtail47_it-5,AVL,tip,-10.629,-9.7017,0.62374
+vtail47_it-5,flow5 24x16,root,-4.0856e-11,-3.7292e-11,-1.9784e-09
+vtail47_it-5,flow5 24x16,tip,-6.3329e-10,-5.7804e-10,4.7726e-09
+vtail47_it-5,flow5 48x16,root,-4.0856e-11,-3.7292e-11,-1.9784e-09
+vtail47_it-5,flow5 48x16,tip,-6.3329e-10,-5.7804e-10,4.7726e-09
+vtail47_it-9.5,lifting line,root,-40.48,0.27733,2.4751
+vtail47_it-9.5,lifting line,tip,-20.24,0.13866,1.2376
+vtail47_it-9.5,AVL,root,-40.479,-36.489,4.5332
+vtail47_it-9.5,AVL,tip,-20.241,-18.246,2.2596
+vtail47_it-9.5,flow5 24x16,root,-2.9048e-11,-2.6185e-11,4.4817e-09
+vtail47_it-9.5,flow5 24x16,tip,-6.4107e-10,-5.7788e-10,4.2304e-09
+vtail47_it-9.5,flow5 48x16,root,-2.9048e-11,-2.6185e-11,4.4817e-09
+vtail47_it-9.5,flow5 48x16,tip,-6.4107e-10,-5.7788e-10,4.2304e-09
+vtail55_it-5,lifting line,root,-23.718,0.042212,0.85189
+vtail55_it-5,lifting line,tip,-11.859,0.021106,0.42595
+vtail55_it-5,AVL,root,-23.719,-16.3,1.2689
+vtail55_it-5,AVL,tip,-11.856,-8.1477,0.61514
+vtail55_it-5,flow5 24x16,root,-4.559e-11,-3.133e-11,-1.9784e-09
+vtail55_it-5,flow5 24x16,tip,-3.6874e-11,-2.534e-11,4.1789e-09
+vtail55_it-5,flow5 48x16,root,-4.559e-11,-3.133e-11,-1.9784e-09
+vtail55_it-5,flow5 48x16,tip,-3.6874e-11,-2.534e-11,4.1789e-09

@@ -11,6 +11,7 @@ import numpy as np
 
 from planeopt.fw_successor_avl import FixedAVLState, enrich_avl
 from planeopt.fw_successor_native import NativeResult, prepare_native, run_native
+from planeopt.mvp_controls import AVL_CLAF_THICKNESS
 
 
 CASES = ("trim", "trim-repeat", "fixed-trim", "transfer", "roll-positive", "roll-negative",
@@ -45,7 +46,8 @@ def run(args):
     bare = args.case == "archive-bare4"
     b06 = args.case == "b06-trim"
     prepared = prepare_native(args.b06_design if b06 else args.b19_design, "b06" if b06 else "b19",
-                              catalog_dir=args.catalog, avl_command=args.avl, fins=not bare)
+                              catalog_dir=args.catalog, avl_command=args.avl, fins=not bare,
+                              claf=AVL_CLAF_THICKNESS)
     match args.case:
         case case if case in ("trim", "trim-repeat", "b06-trim"):
             result = run_native(prepared, args.output)

@@ -1,0 +1,752 @@
+{
+ "case": "NACA TN 1478: complete model with a vee tail at 35, 47 and 55 degrees",
+ "report": "NACA TN 1478 (Polhamus and Moss, 1947). Section ordinates from NACA Report 824.",
+ "axes": "x aft from the fuselage nose, y starboard, z up from the fuselage centre line.",
+ "reference": {
+  "area_m2": 0.7548372,
+  "chord_m": 0.366522,
+  "span_m": 2.1336,
+  "moment_point_m": [
+   1.09855,
+   0.0,
+   0.0
+  ]
+ },
+ "flow": {
+  "speed_m_s": 119.1,
+  "density_kg_m3": 1.12,
+  "kinematic_viscosity_m2_s": 1.548e-05,
+  "reynolds_mac": 2820000.0,
+  "mach": 0.35
+ },
+ "surfaces": [
+  {
+   "name": "wing",
+   "symmetric": true,
+   "sections": [
+    {
+     "le_m": [
+      0.9652779,
+      0.0,
+      0.0082253
+     ],
+     "chord_m": 0.471424,
+     "twist_deg": 2.5,
+     "airfoil": "airfoils/naca65-110-flat80.dat"
+    },
+    {
+     "le_m": [
+      1.0193431,
+      0.612902,
+      0.0045158
+     ],
+     "chord_m": 0.3360018,
+     "twist_deg": 1.92548,
+     "airfoil": "airfoils/naca65-110-flat80.dat"
+    },
+    {
+     "le_m": [
+      1.0594155,
+      1.0668,
+      0.0024681
+     ],
+     "chord_m": 0.235712,
+     "twist_deg": 1.5,
+     "airfoil": "airfoils/naca65-110-flat85.dat"
+    }
+   ],
+   "incidence_pivot_m": [
+    1.153668,
+    0.0,
+    0.0
+   ],
+   "tip": "slightly rounded within the printed span",
+   "control": null
+  },
+  {
+   "name": "vtail_35",
+   "symmetric": true,
+   "sections": [
+    {
+     "le_m": [
+      1.9685,
+      0.0,
+      0.15875
+     ],
+     "chord_m": 0.3302,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca65-008-flat80.dat"
+    },
+    {
+     "le_m": [
+      2.10058,
+      0.5066373,
+      0.5135013
+     ],
+     "chord_m": 0.1651,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca65-008-flat80.dat"
+    }
+   ],
+   "incidence_pivot_m": [
+    2.23266,
+    0.0,
+    0.15875
+   ],
+   "tip": "rounded within the printed span",
+   "control": {
+    "hinge_fraction": 0.8,
+    "span_fractions": [
+     0.0821,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "vtail_47",
+   "symmetric": true,
+   "sections": [
+    {
+     "le_m": [
+      1.9685,
+      0.0,
+      0.15875
+     ],
+     "chord_m": 0.3302,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca65-008-flat80.dat"
+    },
+    {
+     "le_m": [
+      2.10058,
+      0.4218092,
+      0.611085
+     ],
+     "chord_m": 0.1651,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca65-008-flat80.dat"
+    }
+   ],
+   "incidence_pivot_m": [
+    2.23266,
+    0.0,
+    0.15875
+   ],
+   "tip": "rounded within the printed span",
+   "control": {
+    "hinge_fraction": 0.8,
+    "span_fractions": [
+     0.0821,
+     1.0
+    ]
+   }
+  },
+  {
+   "name": "vtail_55",
+   "symmetric": true,
+   "sections": [
+    {
+     "le_m": [
+      1.9685,
+      0.0,
+      0.15875
+     ],
+     "chord_m": 0.3302,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca65-008-flat80.dat"
+    },
+    {
+     "le_m": [
+      2.10058,
+      0.3547513,
+      0.6653873
+     ],
+     "chord_m": 0.1651,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca65-008-flat80.dat"
+    }
+   ],
+   "incidence_pivot_m": [
+    2.23266,
+    0.0,
+    0.15875
+   ],
+   "tip": "rounded within the printed span",
+   "control": {
+    "hinge_fraction": 0.8,
+    "span_fractions": [
+     0.0821,
+     1.0
+    ]
+   }
+  }
+ ],
+ "body": {
+  "stations": [
+   {
+    "x_m": 0.0,
+    "z_m": 0.0,
+    "width_m": 0.0,
+    "height_m": 0.0
+   },
+   {
+    "x_m": 0.0508,
+    "z_m": -0.000762,
+    "width_m": 0.056388,
+    "height_m": 0.052324
+   },
+   {
+    "x_m": 0.1016,
+    "z_m": 0.000508,
+    "width_m": 0.111252,
+    "height_m": 0.095504
+   },
+   {
+    "x_m": 0.1524,
+    "z_m": 0.000381,
+    "width_m": 0.159512,
+    "height_m": 0.139954
+   },
+   {
+    "x_m": 0.2032,
+    "z_m": 0.001397,
+    "width_m": 0.200152,
+    "height_m": 0.180594
+   },
+   {
+    "x_m": 0.254,
+    "z_m": 0.002159,
+    "width_m": 0.234188,
+    "height_m": 0.216154
+   },
+   {
+    "x_m": 0.3175,
+    "z_m": 0.001778,
+    "width_m": 0.26924,
+    "height_m": 0.252476
+   },
+   {
+    "x_m": 0.381,
+    "z_m": 0.002159,
+    "width_m": 0.296672,
+    "height_m": 0.281686
+   },
+   {
+    "x_m": 0.4445,
+    "z_m": 0.000889,
+    "width_m": 0.315976,
+    "height_m": 0.305562
+   },
+   {
+    "x_m": 0.508,
+    "z_m": -0.001397,
+    "width_m": 0.329184,
+    "height_m": 0.317246
+   },
+   {
+    "x_m": 0.635,
+    "z_m": 0.000127,
+    "width_m": 0.345948,
+    "height_m": 0.337566
+   },
+   {
+    "x_m": 0.762,
+    "z_m": -0.000635,
+    "width_m": 0.347472,
+    "height_m": 0.34925
+   },
+   {
+    "x_m": 0.889,
+    "z_m": -0.001143,
+    "width_m": 0.34925,
+    "height_m": 0.34925
+   },
+   {
+    "x_m": 1.016,
+    "z_m": -0.000381,
+    "width_m": 0.346456,
+    "height_m": 0.34925
+   },
+   {
+    "x_m": 1.143,
+    "z_m": -0.000889,
+    "width_m": 0.340868,
+    "height_m": 0.347218
+   },
+   {
+    "x_m": 1.27,
+    "z_m": -0.001778,
+    "width_m": 0.332232,
+    "height_m": 0.339344
+   },
+   {
+    "x_m": 1.397,
+    "z_m": -0.00127,
+    "width_m": 0.321056,
+    "height_m": 0.326136
+   },
+   {
+    "x_m": 1.524,
+    "z_m": -0.001778,
+    "width_m": 0.305308,
+    "height_m": 0.310896
+   },
+   {
+    "x_m": 1.651,
+    "z_m": -0.004318,
+    "width_m": 0.282956,
+    "height_m": 0.28956
+   },
+   {
+    "x_m": 1.778,
+    "z_m": -0.002667,
+    "width_m": 0.254,
+    "height_m": 0.264922
+   },
+   {
+    "x_m": 1.905,
+    "z_m": 0.000127,
+    "width_m": 0.217932,
+    "height_m": 0.24003
+   },
+   {
+    "x_m": 1.9558,
+    "z_m": 0.000889,
+    "width_m": 0.202184,
+    "height_m": 0.229362
+   },
+   {
+    "x_m": 2.159,
+    "z_m": 0.003683,
+    "width_m": 0.141732,
+    "height_m": 0.185166
+   },
+   {
+    "x_m": 2.3368,
+    "z_m": 0.00762,
+    "width_m": 0.088392,
+    "height_m": 0.145288
+   },
+   {
+    "x_m": 2.3622,
+    "z_m": 0.007493,
+    "width_m": 0.084328,
+    "height_m": 0.14097
+   }
+  ]
+ },
+ "not_safe_to_compare": [
+  "Absolute zero-lift angle: MR L6D12 fig. 6(a) reads about 0.07 more lift than TN 1478 with the tail off at the same angle, about 0.8 deg, on the same wing and body"
+ ],
+ "tail_off_wall_correction": {
+  "status": "unproven, probably not applied",
+  "readings": [
+   "Cm as plotted",
+   "Cm as plotted, less 0.0222 CL"
+  ],
+  "basis": "TN 1478 p. 5 prints Cm = Cm_m + 0.0222 CL_m with no exception for tail-off data. The method it cites, ARR L5G31 equation 6, is proportional to stabilizer effectiveness, so it should be zero without a tail"
+ },
+ "configurations": [
+  {
+   "name": "tail_off",
+   "report_id": "tail off",
+   "surfaces": [
+    "wing"
+   ],
+   "body": true,
+   "incidence_deg": {},
+   "report_features_not_modelled": [
+    "small canopy and belly fairings",
+    "2.00 in panel cut-out at the trunk",
+    "rounded tips",
+    "two wing support struts"
+   ]
+  },
+  {
+   "name": "vtail47_it+4.5",
+   "report_id": "47 deg vee tail, i_t = 4.5",
+   "surfaces": [
+    "wing",
+    "vtail_47"
+   ],
+   "body": true,
+   "incidence_deg": {
+    "vtail_47": 4.5
+   },
+   "report_features_not_modelled": [
+    "dorsal trunk, 0.32 sq ft",
+    "small canopy and belly fairings",
+    "2.00 in panel cut-out at the trunk",
+    "rounded tips",
+    "two wing support struts"
+   ]
+  },
+  {
+   "name": "vtail47_it+0",
+   "report_id": "47 deg vee tail, i_t = 0",
+   "surfaces": [
+    "wing",
+    "vtail_47"
+   ],
+   "body": true,
+   "incidence_deg": {
+    "vtail_47": 0
+   },
+   "report_features_not_modelled": [
+    "dorsal trunk, 0.32 sq ft",
+    "small canopy and belly fairings",
+    "2.00 in panel cut-out at the trunk",
+    "rounded tips",
+    "two wing support struts"
+   ]
+  },
+  {
+   "name": "vtail47_it-5",
+   "report_id": "47 deg vee tail, i_t = -5",
+   "surfaces": [
+    "wing",
+    "vtail_47"
+   ],
+   "body": true,
+   "incidence_deg": {
+    "vtail_47": -5
+   },
+   "report_features_not_modelled": [
+    "dorsal trunk, 0.32 sq ft",
+    "small canopy and belly fairings",
+    "2.00 in panel cut-out at the trunk",
+    "rounded tips",
+    "two wing support struts"
+   ]
+  },
+  {
+   "name": "vtail47_it-9.5",
+   "report_id": "47 deg vee tail, i_t = -9.5",
+   "surfaces": [
+    "wing",
+    "vtail_47"
+   ],
+   "body": true,
+   "incidence_deg": {
+    "vtail_47": -9.5
+   },
+   "report_features_not_modelled": [
+    "dorsal trunk, 0.32 sq ft",
+    "small canopy and belly fairings",
+    "2.00 in panel cut-out at the trunk",
+    "rounded tips",
+    "two wing support struts"
+   ]
+  },
+  {
+   "name": "vtail35_it+0",
+   "report_id": "35 deg vee tail, i_t = 0",
+   "surfaces": [
+    "wing",
+    "vtail_35"
+   ],
+   "body": true,
+   "incidence_deg": {
+    "vtail_35": 0
+   },
+   "report_features_not_modelled": [
+    "dorsal trunk, 0.32 sq ft",
+    "small canopy and belly fairings",
+    "2.00 in panel cut-out at the trunk",
+    "rounded tips",
+    "two wing support struts"
+   ]
+  },
+  {
+   "name": "vtail35_it-5",
+   "report_id": "35 deg vee tail, i_t = -5",
+   "surfaces": [
+    "wing",
+    "vtail_35"
+   ],
+   "body": true,
+   "incidence_deg": {
+    "vtail_35": -5
+   },
+   "report_features_not_modelled": [
+    "dorsal trunk, 0.32 sq ft",
+    "small canopy and belly fairings",
+    "2.00 in panel cut-out at the trunk",
+    "rounded tips",
+    "two wing support struts"
+   ]
+  },
+  {
+   "name": "vtail55_it+0",
+   "report_id": "55 deg vee tail, i_t = 0",
+   "surfaces": [
+    "wing",
+    "vtail_55"
+   ],
+   "body": true,
+   "incidence_deg": {
+    "vtail_55": 0
+   },
+   "report_features_not_modelled": [
+    "dorsal trunk, 0.32 sq ft",
+    "small canopy and belly fairings",
+    "2.00 in panel cut-out at the trunk",
+    "rounded tips",
+    "two wing support struts"
+   ]
+  },
+  {
+   "name": "vtail55_it-5",
+   "report_id": "55 deg vee tail, i_t = -5",
+   "surfaces": [
+    "wing",
+    "vtail_55"
+   ],
+   "body": true,
+   "incidence_deg": {
+    "vtail_55": -5
+   },
+   "report_features_not_modelled": [
+    "dorsal trunk, 0.32 sq ft",
+    "small canopy and belly fairings",
+    "2.00 in panel cut-out at the trunk",
+    "rounded tips",
+    "two wing support struts"
+   ]
+  }
+ ],
+ "sensitivities": [
+  {
+   "what": "stabilizer pivot x",
+   "nominal_in": 87.9,
+   "low_in": 77.5,
+   "high_in": 93.0,
+   "basis": "not stated in TN 1478 or MR L6D12"
+  },
+  {
+   "what": "stabilizer pivot z",
+   "nominal_in": 6.25,
+   "low_in": 0.0,
+   "high_in": 6.25,
+   "basis": "not stated"
+  },
+  {
+   "what": "vee-tail apex height",
+   "nominal_in": 6.25,
+   "low_in": 6.0,
+   "high_in": 6.5,
+   "basis": "printed for the 47 degree tail only; drawing scales within 0.1 in"
+  },
+  {
+   "what": "wing height",
+   "nominal_in": 0.0,
+   "low_in": -0.3,
+   "high_in": 0.3,
+   "basis": "no printed dimension; both views draw the wing on the centre line"
+  },
+  {
+   "what": "wing twist law",
+   "nominal": "linear, 2.5 to 1.5 deg",
+   "alternative": "straight-line elements between the end sections",
+   "basis": "only the end settings are printed"
+  },
+  {
+   "what": "section aft of the hinge lines",
+   "nominal": "flat-sided",
+   "alternative": "true 65-series cusp",
+   "basis": "printed as flat-sided; the .dat files without -flat are the alternative"
+  },
+  {
+   "what": "tail setting",
+   "nominal_deg": 0.0,
+   "low_deg": -0.1,
+   "high_deg": 0.1,
+   "basis": "assumed"
+  },
+  {
+   "what": "body half width and half height",
+   "nominal_in": 0.0,
+   "low_in": -0.45,
+   "high_in": 0.45,
+   "basis": "scaled from fig. 4, whose plan and side views disagree by up to this much"
+  }
+ ],
+ "provenance": {
+  "reference.area_m2": {
+   "value_as_printed": "8.125",
+   "units": "sq ft",
+   "page": "21",
+   "figure_or_table": "fig. 4",
+   "how": "printed",
+   "uncertainty": ""
+  },
+  "reference.chord_m": {
+   "value_as_printed": "14.43 (1.202 ft)",
+   "units": "in",
+   "page": "21; 5",
+   "figure_or_table": "fig. 4; text",
+   "how": "printed",
+   "uncertainty": ""
+  },
+  "reference.span_m": {
+   "value_as_printed": "84.00",
+   "units": "in",
+   "page": "21",
+   "figure_or_table": "fig. 4",
+   "how": "printed",
+   "uncertainty": ""
+  },
+  "reference.moment_point_m": {
+   "value_as_printed": "2.17 ahead of the 40 percent chord line, 25 percent M.A.C.",
+   "units": "in",
+   "page": "21; 8",
+   "figure_or_table": "fig. 4; text",
+   "how": "printed",
+   "uncertainty": "0.01 in in x. Height is drawn on the centre line, not dimensioned: 0.2 in"
+  },
+  "flow.mach": {
+   "value_as_printed": "0.35 at 165.2 lb/sq ft",
+   "units": "",
+   "page": "5",
+   "figure_or_table": "table",
+   "how": "printed",
+   "uncertainty": "above the 0.3 asked for; the flap-neutral runs exist only at this speed"
+  },
+  "flow.reynolds_mac": {
+   "value_as_printed": "2.82 x 10^6",
+   "units": "",
+   "page": "5",
+   "figure_or_table": "table",
+   "how": "printed",
+   "uncertainty": ""
+  },
+  "flow.speed_m_s": {
+   "value_as_printed": "",
+   "units": "",
+   "page": "",
+   "figure_or_table": "",
+   "how": "derived",
+   "uncertainty": "3 percent, sea-level speed of sound assumed"
+  },
+  "flow.density_kg_m3": {
+   "value_as_printed": "165.2 lb/sq ft",
+   "units": "",
+   "page": "5",
+   "figure_or_table": "table",
+   "how": "derived",
+   "uncertainty": "4 percent"
+  },
+  "surfaces.wing.sections.chord_m": {
+   "value_as_printed": "18.56 and 9.28",
+   "units": "in",
+   "page": "21",
+   "figure_or_table": "fig. 4",
+   "how": "printed",
+   "uncertainty": "0.005 in"
+  },
+  "surfaces.wing.sections.le_m.x": {
+   "value_as_printed": "45.42 to the straight, unswept 40 percent chord line",
+   "units": "in",
+   "page": "21",
+   "figure_or_table": "fig. 4",
+   "how": "printed",
+   "uncertainty": "0.005 in. MR L6D12 fig. 4 prints the same for this model, and RM L8G29a fig. 2 puts the c.g. of another quarter-scale model at 43.25. The plan view, drawn 2.3 in further forward, is wrong"
+  },
+  "surfaces.wing.sections.le_m.z": {
+   "value_as_printed": "",
+   "units": "",
+   "page": "21",
+   "figure_or_table": "fig. 4",
+   "how": "scaled from drawing",
+   "uncertainty": "0.3 in"
+  },
+  "surfaces.wing.sections.twist_deg": {
+   "value_as_printed": "2.5 root chord, 1.5 tip chord",
+   "units": "deg",
+   "page": "21",
+   "figure_or_table": "fig. 4",
+   "how": "printed",
+   "uncertainty": "0.05 deg; linear variation assumed"
+  },
+  "surfaces.wing.sections.airfoil": {
+   "value_as_printed": "NACA 65-110 (a = 1.0), root and tip",
+   "units": "",
+   "page": "21",
+   "figure_or_table": "fig. 4",
+   "how": "printed",
+   "uncertainty": "flat-sided aft of 80 percent (flaps) and 85 percent (ailerons), p. 4"
+  },
+  "surfaces.wing.dihedral": {
+   "value_as_printed": "",
+   "units": "",
+   "page": "21",
+   "figure_or_table": "fig. 4",
+   "how": "assumed",
+   "uncertainty": "none printed; the front view is straight"
+  },
+  "surfaces.vtail_*.sections.chord_m": {
+   "value_as_printed": "13.00 and 6.50",
+   "units": "in",
+   "page": "22",
+   "figure_or_table": "fig. 5",
+   "how": "printed",
+   "uncertainty": "0.005 in"
+  },
+  "surfaces.vtail_*.sections.le_m.x": {
+   "value_as_printed": "hinge line 42.48 behind the wing 40 percent line; 10.40 and 5.20 from hinge to leading edge",
+   "units": "in",
+   "page": "21; 22",
+   "figure_or_table": "figs. 4 and 5",
+   "how": "printed",
+   "uncertainty": "0.005 in"
+  },
+  "surfaces.vtail_*.sections.le_m.yz": {
+   "value_as_printed": "panel length 24.35 from the apex; apex 6.25 above the centre line; dihedral 35, 47, 55",
+   "units": "in, deg",
+   "page": "21; 22",
+   "figure_or_table": "figs. 4 and 5",
+   "how": "printed",
+   "uncertainty": "same apex assumed for 35 and 55 degrees"
+  },
+  "surfaces.vtail_*.sections.airfoil": {
+   "value_as_printed": "NACA 65-008, flat-sided aft of the hinge",
+   "units": "",
+   "page": "4; 22",
+   "figure_or_table": "text; fig. 5",
+   "how": "printed",
+   "uncertainty": ""
+  },
+  "surfaces.vtail_*.incidence_pivot_m": {
+   "value_as_printed": "",
+   "units": "",
+   "page": "",
+   "figure_or_table": "",
+   "how": "assumed",
+   "uncertainty": "see sensitivities"
+  },
+  "surfaces.vtail_*.control": {
+   "value_as_printed": "20 percent chord, sealed gap",
+   "units": "",
+   "page": "4; 22",
+   "figure_or_table": "text; fig. 5",
+   "how": "printed",
+   "uncertainty": ""
+  },
+  "body.stations": {
+   "value_as_printed": "length 93.00, diameter 13.75",
+   "units": "in",
+   "page": "21",
+   "figure_or_table": "fig. 4",
+   "how": "scaled from drawing",
+   "uncertainty": "0.45 in in half width and half height; width from the plan view, height from the side view"
+  },
+  "configurations.incidence_deg": {
+   "value_as_printed": "i_t of the line of intersection of the panels, relative to the fuselage centre line",
+   "units": "deg",
+   "page": "3; 28 to 30",
+   "figure_or_table": "figs. 11 to 13",
+   "how": "printed",
+   "uncertainty": "0.1 deg assumed"
+  }
+ }
+}

@@ -1,0 +1,30 @@
+case,code,checks,failed,raised,right,furthest_off,expected,solved
+nothing wrong,flow5,44,0,False,True,,,
+nothing wrong,AVL,48,0,False,True,,,
+"nothing wrong, test aircraft",flow5,63,0,False,True,,,
+"nothing wrong, test aircraft",AVL,68,0,False,True,,,
+tail 5 mm aft,flow5,42,9,True,True,htail: LE x,0.4511,0.45609
+tail 5 mm aft,AVL,48,1,True,True,htail: LE x,0.46029,0.4653
+tail 0.5 mm aft,flow5,44,5,True,True,htail: TE x,0.48996,0.49046
+tail 0.5 mm aft,AVL,48,1,True,True,htail: LE x,0.46029,0.4608
+tail setting with the wrong sign,flow5,42,13,True,True,htail: setting,-4,4
+tail setting with the wrong sign,AVL,48,7,True,True,"htail: incidence error, mean over the surface",0,8
+tail setting 0.1 deg out,flow5,44,5,True,True,htail: setting,-4,-3.9
+tail setting 0.1 deg out,AVL,48,3,True,True,"htail: incidence error, mean over the surface",0,0.1
+moment point 5 mm aft,flow5,44,2,True,True,all: moment point x,0.127,0.132
+moment point 5 mm aft,AVL,48,1,True,True,all: moment point x,0.127,0.132
+moment point height left at zero,flow5,44,2,True,True,all: moment point z,0.02794,0
+moment point height left at zero,AVL,48,1,True,True,all: moment point z,0.02794,0
+wing height ignored,flow5,44,8,True,True,wing_high: TE offset normal to the surface,0,-0.029616
+wing height ignored,AVL,48,1,True,True,wing_high: LE z,0.02794,0
+aerodynamic mean chord as reference,flow5,44,2,True,True,all: reference chord_m,0.127,0.1317
+aerodynamic mean chord as reference,AVL,48,1,True,True,all: reference chord_m,0.127,0.1317
+"wing thickness ratio linear, 13 percent at mid semispan",flow5,44,5,True,True,wing_high: LE x,0.095418,0.096328
+"wing thickness ratio linear, 13 percent at mid semispan",AVL,48,6,True,True,wing_high: thickness ratio at 0.5 of the span,0.15,0.12993
+tail height ignored,flow5,55,16,True,True,tail: LE offset normal to the surface,0,-0.099863
+tail height ignored,AVL,68,7,True,True,tail: LE z,0.098191,-0.00181
+fin left out,flow5,45,1,True,True,fin: surface present in both,1,0
+fin left out,AVL,49,1,True,True,fin: surface present in both,1,0
+wing camber left out,flow5,63,14,True,True,wing: LE offset normal to the surface,0,-0.007706
+wing camber left out,AVL,68,1,True,True,"wing: camber line, largest error",0,-0.039825
+CLAF as written where 1 was asked for,AVL,48,10,True,True,,,

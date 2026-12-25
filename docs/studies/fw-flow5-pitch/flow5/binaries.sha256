@@ -1,0 +1,5 @@
+a472b0e7033d1de5389f4bcb675c1107187f64cabe4312e23abb06ab675b6bbd  worker/build/fw2_flow5_worker
+a3956a381bf473734249972b6a468dd521fe43b7f1bb6c91ca6e04264ece4757  worker-audit/build/fw2_flow5_worker
+b2cdd9bcb0e5c6ec9f377d68c285feb62b3af7963ad9ab901e6039ceb0e329a6  build/flow5-io-lib/libflow5-io-lib.so.1
+0c4b3a8c88cafe13516cf07675ced73986a2180d0ec523427b20240be0ff15e9  build/flow5-lib/libflow5-lib.so.1
+42904e5b307dfffc5c5f7f3204bf3f5825a91f9995d47ce144eabb08fb5660dc  build/XFoil-lib/libXFoil.so.1

@@ -1,0 +1,93 @@
+case,item,value,units,source,kind,uncertainty,note
+678,wing_area,150,in^2,"R678 p1, p3; R540 p3",printed,0.05,reference area too
+678,wing_span,30,in,R540 p3 and fig 18,printed,0.005,
+678,wing_aspect_ratio,6,-,R678 p1,printed,0.02,coefficients of lift slope quoted for effective A=6.86 instead of wall correction
+678,wing_root_chord,6.667,in,R540 fig 18 (p19),printed,0.001,at centre line
+678,wing_tip_chord,3.333,in,R540 fig 18 (p19),printed,0.001,square tip in plan view
+678,wing_root_le_ahead_of_qc_line,1.667,in,R540 fig 18,printed,0.001,= 0.25 root chord
+678,wing_tip_le_ahead_of_qc_line,0.833,in,R540 fig 18,printed,0.001,"= 0.25 tip chord, so the line of quarter-chord points is straight across"
+678,wing_sweep_quarter_chord,0,deg,"R540 fig 18, labelled ""Line of quarter-chord points""",printed,0.1,
+678,wing_section_root,NACA 0018,-,R678 p1; R540 p3,printed,,
+678,wing_section_tip,NACA 0009,-,R678 p1; R540 p3,printed,,
+678,wing_thickness_law,"not stated (""sections tapering from the 0018 to the 0009"")",-,R540 p3,not stated,,"front-view sketches show straight max-thickness lines, i.e. linear in ordinate"
+678,wing_dihedral,not stated,deg,"R678 table V sketches 306-309, fig 1, fig 2",scaled 0,0.5,sketches are symmetric about the chord plane
+678,wing_twist,not stated,deg,-,not stated,,Cm=0 and CL=0 at alpha 0 for wing alone
+678,ref_chord,5,in,R678 p3,printed,0.001,"""mean chord of 5 inches""; not the MAC (5.185)"
+678,moment_point_x_station,5,in,R540 p7: one-quarter of the distance from the zero station to the tail,printed,0.12,"5.156 in behind the physical nose. R678 p4 says ""quarter-length point of the fuselage axis"" which read literally is station 4.883"
+678,moment_point_z,k,in,"R540 p8, R678 p4 (wing quarter-chord axis)",printed,0.02,moves with the wing: +1.1 / 0 / -1.1 in
+678,body_length,20.156,in,R540 p3-4,printed,0.001,stations -0.156 to 20.000
+678,body_max_diameter,3.44,in,R540 p3,printed,0.001,at station 8
+678,tail_span,11.02,in,R678 fig 4 (2 x 5.51),printed,0.01,elliptical tail
+678,tail_area,27,in^2,"R678 fig 4, includes 4.08 in fuselage",printed,0.05,
+678,tail_section,NACA 0009,-,R678 fig 4,printed,,
+678,tail_pivot_ahead_of_tail_end,2.323,in,R678 fig 4,printed,0.001,station 17.677
+678,tail_pivot_z,0,in,"R678 p2 ""location on the fuselage axis""",printed,0.03,
+678,tail_line_d_station,18.597,in,20.000 - y1(0)=1.403,derived from print,0.005,"line of points 0.45c from T.E., unswept"
+678,tail_arm_moment_point_to_pivot,12.677,in,17.677-5.000,derived from print,0.12,
+678,fin_area,11.46,in^2,R678 fig 4,printed,0.05,exposed; identical to one horizontal half
+678,is_definition,relative to the wing,-,"R678 p4 ""i_s is the setting of the tail surfaces relative to the wing""",printed,,general symbol list inside the cover says thrust line; text overrides; table V drawings and table IIIa values agree with the text
+678,alpha_definition,"angle of attack of the wing, not corrected for walls",-,"R540 p7-8, tables I/III",printed,,"table III adds to table I at equal alpha, so 321-323 have body at alpha-4"
+678,reynolds,3100000,-,R678 p2,printed,100000,on 5 in chord
+678,mach,"not printed (VDT, low)",-,-,not stated,,order 0.06
+678,wall_correction,"none on alpha, CL or Cm; slope quoted for A=6.86",-,R678 p4; R540 p8,printed,,
+678,tunnel_throat_diameter,60,in,task; R416,secondary,0.5,closed circular
+1478,wing_area,1170,in^2,TN1478 fig 4 (8.125 sq ft),printed,0.1,planform integral of the printed chords gives 1169.3
+1478,wing_span,84,in,fig 4,printed,0.01,tip rounded outside about 41.5 in
+1478,wing_root_chord,18.56,in,fig 4,printed,0.01,
+1478,wing_tip_chord,9.28,in,fig 4,printed,0.01,
+1478,wing_mac,14.43,in,fig 4; 1.202 ft p5,printed,0.01,reference chord
+1478,wing_40pct_line_station,45.42,in,fig 4 side view,printed,0.01,side view scales 45.7; plan view scales 43.05
+1478,wing_40pct_to_tail_hinge,42.48,in,fig 4 side view,printed,0.01,side view scales 42.1; plan view scales 45.2
+1478,wing_sweep_40pct,0,deg,fig 4,printed,0.1,
+1478,wing_section,NACA 65-110 (a=1.0),-,fig 4,printed,,root and tip
+1478,wing_incidence_root,2.5,deg,fig 4,printed,0.05,root chord to centre line
+1478,wing_incidence_tip,1.5,deg,fig 4,printed,0.05,1 deg washout
+1478,wing_dihedral,0,deg,fig 4 front view,scaled,0.3,not printed
+1478,wing_z,0,in,fig 4 side and front view,scaled,0.2,wing 40% line on fuselage centre line
+1478,cg_ahead_of_40pct,2.17,in,fig 4,printed,0.01,station 43.25; =0.25 MAC
+1478,cg_z,0,in,fig 4 side view symbol,scaled,0.2,on fuselage centre line
+1478,body_length,93,in,fig 4,printed,0.01,
+1478,body_max_diameter,13.75,in,fig 4 front view,printed,0.01,without canopy fairing
+1478,vtail_panel_span,24.35,in,"fig 4, fig 5",printed,0.01,"in the panel plane, from centre line"
+1478,vtail_root_chord,13,in,fig 5,printed,0.01,at centre line
+1478,vtail_tip_chord,6.5,in,fig 5,printed,0.01,
+1478,vtail_hinge_fraction,0.8,-,"fig 5 (10.40/13.00, 5.20/6.50)",printed,0.002,hinge line unswept
+1478,vtail_area,476.6,in^2,"fig 4/5 (3.310 sq ft, actual not projected)",printed,0.7,printed chords x span = 474.8
+1478,vtail_section,NACA 65-008,-,fig 5 section AA,printed,,flat-sided aft of the 80% hinge (p4)
+1478,vtail_dihedrals,"35, 47, 55",deg,p1,printed,,from the horizontal (p3)
+1478,vtail_vertex_z,6.25,in,fig 4 front view,printed,0.02,above fuselage centre line; shown for 47 deg
+1478,vtail_root_le_station,77.5,in,45.42+42.48-10.40,derived from print,0.02,
+1478,it_definition,"line of intersection of the panels to fuselage centre line, vertical plane",-,p3,printed,,+ = trailing edge down (Cm falls)
+1478,it_pivot,not stated,-,-,not stated,,
+1478,alpha_definition,"fuselage centre line, wall corrected (+0.88 CL)",-,"p3, p5",printed,,
+1478,cm_wall_correction,0.0222,per CLm,p5,printed,0.0001,flaps up
+1478,mach_main,0.35,-,"p5, figs 8a-13a",printed,0.005,flaps-up force tests
+1478,reynolds_main,2820000,-,p5,printed,20000,on MAC
+1478,tare,struts corrected; blocking corrected; buoyancy on drag,-,p5,printed,,
+678,combination_187,k/c=-0.22; iw=0; fillet=none; tail=none,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_230,k/c=0; iw=0; fillet=tapered; tail=none,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_306,k/c=0.22; iw=0; fillet=tapered; tail=none,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_307,k/c=-0.22; iw=0; fillet=tapered; tail=none,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_308,k/c=0.22; iw=0; fillet=straight-side; tail=none,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_309,k/c=-0.22; iw=0; fillet=straight-side; tail=none,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_310,k/c=0.22; iw=0; fillet=straight-side; tail=H 0,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_311,k/c=-0.22; iw=0; fillet=straight-side; tail=H 0,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_312,k/c=0.22; iw=0; fillet=tapered; tail=H 0,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_313,k/c=-0.22; iw=0; fillet=tapered; tail=H 0,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_314,k/c=0; iw=0; fillet=tapered; tail=H+V 0,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_315,k/c=0; iw=0; fillet=tapered; tail=H+V -4,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_316,k/c=0; iw=0; fillet=tapered; tail=endplate 0,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_317,k/c=0; iw=0; fillet=tapered; tail=endplate -4,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_318,k/c=0; iw=4; fillet=washed-out; tail=H+V 0,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_319,k/c=0; iw=4; fillet=symmetrical tapered; tail=none,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_320,k/c=0; iw=4; fillet=symmetrical tapered; tail=H+V 0,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_321,k/c=0; iw=4; fillet=none; tail=none,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_322,k/c=0; iw=4; fillet=none; tail=H+V 0,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_323,k/c=0; iw=4; fillet=none; tail=H+V -4,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_324,k/c=0; iw=4; fillet=none; tail=endplate 0,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_325,k/c=0; iw=0; fillet=tapered; tail=H 0,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_326,k/c=0.22; iw=0; fillet=tapered; tail=H -4,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_327,k/c=0.22; iw=0; fillet=tapered; tail=H 4,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_328,k/c=-0.22; iw=0; fillet=tapered; tail=H -4,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_329,k/c=-0.22; iw=0; fillet=none; tail=H -4,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"
+678,combination_330,k/c=-0.22; iw=0; fillet=tapered; tail=H 4,-,R678 table V p9-10,printed,,"tail angle is i_s, relative to wing"

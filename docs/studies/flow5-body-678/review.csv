@@ -1,0 +1,70 @@
+check,quantity,configuration,method,value,measured,error
+0 and 4 degrees,dCm/dCL,mid_tail_off_no_fillet,"flow5, real body, body axis wake",0.02328,0.03406,-0.01078
+0 and 4 degrees,dCm/dCL,mid_set4_tail_off_no_fillet,"flow5, real body, body axis wake",0.02304,0.03738,-0.01434
+0 and 4 degrees,dCm/dCL,mid_set4_tail_fin_0_no_fillet,"flow5, real body, body axis wake",-0.13648,-0.11272,-0.02376
+0 and 4 degrees,dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"flow5, real body, body axis wake",-0.13499,-0.12903,-0.00595
+0 and 4 degrees,dCm/dCL,mid_tail_off_no_fillet,"flow5, real body, settled wake",0.02322,0.03406,-0.01083
+0 and 4 degrees,dCm/dCL,mid_set4_tail_off_no_fillet,"flow5, real body, settled wake",0.02324,0.03738,-0.01414
+0 and 4 degrees,dCm/dCL,mid_set4_tail_fin_0_no_fillet,"flow5, real body, settled wake",-0.14471,-0.11272,-0.03199
+0 and 4 degrees,dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"flow5, real body, settled wake",-0.14523,-0.12903,-0.0162
+0 and 4 degrees,dCm/dCL,mid_tail_off_no_fillet,"flow5, Munk term, settled wake",0.06584,0.03406,0.03179
+0 and 4 degrees,dCm/dCL,mid_set4_tail_off_no_fillet,"flow5, Munk term, settled wake",0.06552,0.03738,0.02814
+0 and 4 degrees,dCm/dCL,mid_set4_tail_fin_0_no_fillet,"flow5, Munk term, settled wake",-0.11079,-0.11272,0.00193
+0 and 4 degrees,dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"flow5, Munk term, settled wake",-0.11121,-0.12903,0.01782
+0 and 4 degrees,dCm/dCL,mid_tail_off_no_fillet,"flow5, Munk term, body axis wake",0.06584,0.03406,0.03179
+0 and 4 degrees,dCm/dCL,mid_set4_tail_off_no_fillet,"flow5, Munk term, body axis wake",0.06552,0.03738,0.02814
+0 and 4 degrees,dCm/dCL,mid_set4_tail_fin_0_no_fillet,"flow5, Munk term, body axis wake",-0.10619,-0.11272,0.00653
+0 and 4 degrees,dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"flow5, Munk term, body axis wake",-0.10486,-0.12903,0.02417
+0 and 4 degrees,dCm/dCL,mid_tail_off_no_fillet,"AVL CLAF 1, Munk term, body axis wake",0.08064,0.03406,0.04659
+0 and 4 degrees,dCm/dCL,mid_set4_tail_off_no_fillet,"AVL CLAF 1, Munk term, body axis wake",0.08003,0.03738,0.04265
+0 and 4 degrees,dCm/dCL,mid_set4_tail_fin_0_no_fillet,"AVL CLAF 1, Munk term, body axis wake",-0.10851,-0.11272,0.00421
+0 and 4 degrees,dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"AVL CLAF 1, Munk term, body axis wake",-0.10696,-0.12903,0.02207
+"0, 4 and 12 degrees",dCm/dCL,mid_tail_off_no_fillet,"flow5, real body, body axis wake",0.02309,0.0351,-0.01201
+"0, 4 and 12 degrees",dCm/dCL,mid_set4_tail_off_no_fillet,"flow5, real body, body axis wake",0.02319,0.03459,-0.0114
+"0, 4 and 12 degrees",dCm/dCL,mid_set4_tail_fin_0_no_fillet,"flow5, real body, body axis wake",-0.13751,-0.1131,-0.0244
+"0, 4 and 12 degrees",dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"flow5, real body, body axis wake",-0.1399,-0.1141,-0.0258
+"0, 4 and 12 degrees",dCm/dCL,mid_tail_off_no_fillet,"flow5, real body, settled wake",0.02277,0.0351,-0.01233
+"0, 4 and 12 degrees",dCm/dCL,mid_set4_tail_off_no_fillet,"flow5, real body, settled wake",0.0231,0.03459,-0.01149
+"0, 4 and 12 degrees",dCm/dCL,mid_set4_tail_fin_0_no_fillet,"flow5, real body, settled wake",-0.13463,-0.1131,-0.02153
+"0, 4 and 12 degrees",dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"flow5, real body, settled wake",-0.13645,-0.1141,-0.02235
+"0, 4 and 12 degrees",dCm/dCL,mid_tail_off_no_fillet,"flow5, Munk term, settled wake",0.06643,0.0351,0.03133
+"0, 4 and 12 degrees",dCm/dCL,mid_set4_tail_off_no_fillet,"flow5, Munk term, settled wake",0.0657,0.03459,0.03111
+"0, 4 and 12 degrees",dCm/dCL,mid_set4_tail_fin_0_no_fillet,"flow5, Munk term, settled wake",-0.1012,-0.1131,0.01191
+"0, 4 and 12 degrees",dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"flow5, Munk term, settled wake",-0.10317,-0.1141,0.01093
+"0, 4 and 12 degrees",dCm/dCL,mid_tail_off_no_fillet,"flow5, Munk term, body axis wake",0.06643,0.0351,0.03133
+"0, 4 and 12 degrees",dCm/dCL,mid_set4_tail_off_no_fillet,"flow5, Munk term, body axis wake",0.0657,0.03459,0.03111
+"0, 4 and 12 degrees",dCm/dCL,mid_set4_tail_fin_0_no_fillet,"flow5, Munk term, body axis wake",-0.10761,-0.1131,0.0055
+"0, 4 and 12 degrees",dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"flow5, Munk term, body axis wake",-0.11025,-0.1141,0.00385
+"0, 4 and 12 degrees",dCm/dCL,mid_tail_off_no_fillet,"AVL CLAF 1, Munk term, body axis wake",0.08123,0.0351,0.04613
+"0, 4 and 12 degrees",dCm/dCL,mid_set4_tail_off_no_fillet,"AVL CLAF 1, Munk term, body axis wake",0.07837,0.03459,0.04378
+"0, 4 and 12 degrees",dCm/dCL,mid_set4_tail_fin_0_no_fillet,"AVL CLAF 1, Munk term, body axis wake",-0.1099,-0.1131,0.00321
+"0, 4 and 12 degrees",dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"AVL CLAF 1, Munk term, body axis wake",-0.11227,-0.1141,0.00183
+lift from pressures,dCm/dCL,mid_tail_off_no_fillet,"flow5, real body, settled wake",0.02346,0.03406,-0.01059
+lift from pressures,largest pressure lift less wake lift,mid_tail_off_no_fillet,"flow5, real body, settled wake",-0.00754,0.0,-0.00754
+lift from pressures,dCm/dCL,mid_set4_tail_off_no_fillet,"flow5, real body, settled wake",0.02348,0.03738,-0.0139
+lift from pressures,largest pressure lift less wake lift,mid_set4_tail_off_no_fillet,"flow5, real body, settled wake",-0.00601,0.0,-0.00601
+lift from pressures,dCm/dCL,mid_set4_tail_fin_0_no_fillet,"flow5, real body, settled wake",-0.14631,-0.11272,-0.03359
+lift from pressures,largest pressure lift less wake lift,mid_set4_tail_fin_0_no_fillet,"flow5, real body, settled wake",-0.00758,0.0,-0.00758
+lift from pressures,dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"flow5, real body, settled wake",-0.14677,-0.12903,-0.01773
+lift from pressures,largest pressure lift less wake lift,mid_set4_tail_fin_-4_no_fillet,"flow5, real body, settled wake",0.00624,0.0,0.00624
+wing alone,dCm/dCL,wing_alone,flow5,-0.00035,0.01967,-0.02002
+wing alone,dCm/dCL,wing_alone,AVL CLAF 1,0.0101,0.01967,-0.00957
+body's shift,dCm/dCL less wing alone,mid_tail_off_no_fillet,"flow5, real body",0.02357,0.01438,0.00919
+body's shift,dCm/dCL less wing alone,mid_tail_off_no_fillet,"flow5, Munk term",0.0662,0.01438,0.05181
+body's shift,dCm/dCL less wing alone,mid_tail_off_no_fillet,"strips, downwash of a lifting line",0.02512,0.01438,0.01074
+body's shift,dCm/dCL less wing alone,mid_tail_off_no_fillet,"strips, Multhopp's rule behind the wing",0.02038,0.01438,0.006
+body's shift,dCm/dCL less wing alone,mid_set4_tail_off_no_fillet,"flow5, real body",0.02359,0.01771,0.00588
+body's shift,dCm/dCL less wing alone,mid_set4_tail_off_no_fillet,"flow5, Munk term",0.06587,0.01771,0.04816
+body's shift,dCm/dCL less wing alone,mid_set4_tail_off_no_fillet,"strips, downwash of a lifting line",0.02505,0.01771,0.00733
+body's shift,dCm/dCL less wing alone,mid_set4_tail_off_no_fillet,"strips, Multhopp's rule behind the wing",0.02034,0.01771,0.00263
+"body alone, 0 to 4 degrees",dCm per degree,body_alone,"flow5, real body",0.00512,0.004,0.00112
+"body alone, 0 to 4 degrees",dCm per degree,body_alone,Munk term,0.00536,0.004,0.00136
+"body alone, 0 to 8 degrees",dCm per degree,body_alone,"flow5, real body",0.00507,0.0035,0.00157
+"body alone, 0 to 8 degrees",dCm per degree,body_alone,Munk term,0.00536,0.0035,0.00186
+refined together,dCm/dCL,wing_alone,flow5,-0.00389,0.01967,-0.02356
+refined together,dCm/dCL,mid_tail_off_no_fillet,"flow5, real body, body axis wake",0.01842,0.03406,-0.01564
+refined together,dCm/dCL,mid_tail_off_no_fillet,"flow5, Munk term",0.06119,0.03406,0.02713
+refined together,dCm/dCL less wing alone,mid_tail_off_no_fillet,"flow5, real body, body axis wake",0.02231,0.01439,0.00792
+refined together,dCm/dCL,mid_set4_tail_off_no_fillet,"flow5, real body, body axis wake",0.01838,0.03738,-0.019
+refined together,dCm/dCL,mid_set4_tail_off_no_fillet,"flow5, Munk term",0.06119,0.03738,0.02381
+refined together,dCm/dCL less wing alone,mid_set4_tail_off_no_fillet,"flow5, real body, body axis wake",0.02227,0.01771,0.00456

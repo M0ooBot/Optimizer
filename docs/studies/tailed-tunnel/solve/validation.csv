@@ -1,0 +1,36 @@
+code,check,expected,solved,difference,tolerance,ok
+flow5,tail 40 m above the wing: tail lift as alone,0.0983436,0.098342,-1.58285e-06,0.0002,True
+flow5,tail 40 m above the wing: wing lift as alone,0.794805,0.794903,9.78727e-05,0.0002,True
+flow5,"tail in place feels downwash: tail lift slope over that of the tail alone, below 1",0.6,0.60515,0.00515029,0.25,True
+flow5,surface lifts add up to the total,0.82884,0.82884,-2.22045e-16,0.0002,True
+flow5,surface moments add up to the total,0.134152,0.134152,2.77556e-17,0.0002,True
+flow5,"moment point moved by (0.03, 0, 0.02) m: Cm change",0.131596,0.131596,1.66533e-16,0.0002,True
+flow5,moment point moved: CL unchanged,0.122665,0.122665,0,1e-05,True
+flow5,mirrored aircraft has no CY,0,1.24846e-19,1.24846e-19,5e-05,True
+flow5,mirrored aircraft has no Cl,0,2.86838e-06,2.86838e-06,5e-05,True
+flow5,mirrored aircraft has no Cn,0,2.73217e-07,2.73217e-07,5e-05,True
+flow5,standing fin: side force is minus the lift of the same panel lying flat,-0.0168857,-0.0168857,-1.10988e-13,0.0002,True
+flow5,standing fin: no lift,0,2.72632e-17,2.72632e-17,0.0002,True
+flow5,V-tail at 1 deg dihedral: lift as the flat tail,0.164166,0.164341,0.000174465,0.0003,True
+flow5,"V-tail at 45 deg: lift over the flat tail, strip rule 0.5",0.5,0.541197,0.0411967,0.1,True
+flow5,"V-tail at 90 deg, two panels 0.6 m apart: no lift",0,5.4031e-17,5.4031e-17,0.0002,True
+flow5,"V-tail at 90 deg, two panels 0.6 m apart: no side force",0,-8.14778e-14,-8.14778e-14,0.0002,True
+flow5,elevator 5 deg down on a wing and tail: Cm change against AVL,-0.20103,-0.227881,-0.0268506,0.0301545,True
+AVL,tail 40 m above the wing: tail lift as alone,-0.0302,-0.0302,0,0.0002,True
+AVL,tail 40 m above the wing: wing lift as alone,0.1612,0.1612,0,0.0002,True
+AVL,"tail in place feels downwash: tail lift slope over that of the tail alone, below 1",0.6,0.598007,-0.00199336,0.25,True
+AVL,surface lifts add up to the total,0.77211,0.7722,9e-05,0.0002,True
+AVL,surface moments add up to the total,-0.15473,-0.1548,-7e-05,0.0002,True
+AVL,"moment point moved by (0.03, 0, 0.02) m: Cm change",0.122928,0.12292,-8e-06,0.0002,True
+AVL,moment point moved: CL unchanged,0.11659,0.11659,0,1e-05,True
+AVL,mirrored aircraft has no CY,0,0,0,5e-05,True
+AVL,mirrored aircraft has no Cl,0,-0,-0,5e-05,True
+AVL,mirrored aircraft has no Cn,0,0,0,5e-05,True
+AVL,standing fin: side force is minus the lift of the same panel lying flat,-0.01556,-0.01556,0,0.0002,True
+AVL,standing fin: no lift,0,-0,-0,0.0002,True
+AVL,V-tail at 1 deg dihedral: lift as the flat tail,0.14956,0.14967,0.00011,0.0003,True
+AVL,"V-tail at 45 deg: lift over the flat tail, strip rule 0.5",0.5,0.57986,0.07986,0.1,True
+AVL,"V-tail at 90 deg, two panels 0.6 m apart: no lift",0,0,0,0.0002,True
+AVL,"V-tail at 90 deg, two panels 0.6 m apart: no side force",0,-0,-0,0.0002,True
+flow5,two halves 0.6 m apart: lift the same on both,0.23719,0.237342,0.000152155,0.0005,True
+flow5,two halves 0.6 m apart: no roll,0,-0.0037841,-0.0037841,5e-05,False

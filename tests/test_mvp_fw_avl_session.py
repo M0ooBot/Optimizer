@@ -16,7 +16,7 @@ import pytest
 
 from planeopt import mvp_controls, mvp_fw_avl, mvp_fw_study
 from planeopt.atmosphere import Atmosphere
-from planeopt.mvp_controls import ControlSolveError, _CardAVL
+from planeopt.mvp_controls import AVL_CLAF_THICKNESS, AVL_CLAF_UNIT, ControlSolveError, _CardAVL
 from planeopt.mvp_fw_avl import (
     AVL_ALPHA_LIMIT_DEG, AVL_SESSIONS_ENV, AVLValidityError, FlyingWingAVL, _AVLSession, _validity_gap,
     avl_execution, avl_session_scope,
@@ -131,25 +131,27 @@ def _fresh_runs(monkeypatch):
     return calls
 
 
-@pytest.mark.parametrize("state, reason", [
+@pytest.mark.parametrize("claf, inside_cl, state, reason", [
     # The MH45 wing at 12 m/s converges far past stall for these lift targets.
-    (dict(cl=2.4, cm=0.), "AVL trim at alpha 57.1° is outside the model's 20° validity range"),
-    (dict(cl=2.76, cm=0.), "AVL trim at alpha 90.0° is outside the model's 20° validity range"),
-    (dict(cl=1.4, pitch=-4.), "AVL lift-matched state at alpha 23.8° is outside the model's 20° validity range"),
+    (AVL_CLAF_UNIT, 1.04, dict(cl=2.2, cm=0.), "AVL trim at alpha 54.7° is outside the model's 20° validity range"),
+    # Only the thickness rule's lattice is known to converge to 90°.
+    (AVL_CLAF_THICKNESS, 1.12, dict(cl=2.76, cm=0.), "AVL trim at alpha 90.0° is outside the model's 20° validity range"),
+    (AVL_CLAF_UNIT, 1.04, dict(cl=1.4, pitch=-4.),
+     "AVL lift-matched state at alpha 24.7° is outside the model's 20° validity range"),
 ])
 def test_converged_state_beyond_alpha_validity_is_unresolved_in_fresh_and_session_paths(
-        avl_path, monkeypatch, state, reason):
+        avl_path, monkeypatch, claf, inside_cl, state, reason):
     candidate = _wing(airfoil="mh45", washout=3.)
     beyond = dict(speed=12., atmosphere=WARM, cg=CG, **state)
-    inside = dict(speed=12., atmosphere=WARM, cg=CG, cl=1.12, cm=0.)
+    inside = dict(speed=12., atmosphere=WARM, cg=CG, cl=inside_cl, cm=0.)
     match = f"^{re.escape(reason)}$"
     with pytest.raises(AVLValidityError, match=match):
-        _run(FlyingWingAVL(candidate, avl_path), beyond)
-    fresh = _run(FlyingWingAVL(candidate, avl_path), inside)
+        _run(FlyingWingAVL(candidate, avl_path, claf=claf), beyond)
+    fresh = _run(FlyingWingAVL(candidate, avl_path, claf=claf), inside)
     assert 19.5 < fresh["alpha"] < AVL_ALPHA_LIMIT_DEG
     fresh_runs = _fresh_runs(monkeypatch)
     runtime = EvaluationRuntime(ComputeSettings("custom", 1, False))
-    avl = FlyingWingAVL(candidate, avl_path)
+    avl = FlyingWingAVL(candidate, avl_path, claf=claf)
     with runtime.scope(), avl_session_scope():
         with pytest.raises(AVLValidityError, match=match):
             _run(avl, beyond)
@@ -279,14 +281,15 @@ def test_a_trim_after_a_distant_state_iterates_from_the_fresh_start(avl_path, mo
     Without that reset the first four trims found no solution after the warm
     state, although they converge from a fresh start. The last converged to
     alpha -86.5 deg and an elevon command of 8631 deg instead of the fresh
-    alpha -5.4 deg and 8.4 deg.
+    alpha -5.4 deg and 8.4 deg. The faults were found on the thickness rule's
+    lattice, so these states keep it.
     """
     candidate = _wing(airfoil="mh45", washout=3.)
     warm, target = dict(warm, cg=CG), dict(target, cg=CG)
-    expected = _run(FlyingWingAVL(candidate, avl_path), target)
+    expected = _run(FlyingWingAVL(candidate, avl_path, claf=AVL_CLAF_THICKNESS), target)
     started = _sessions(monkeypatch)
     fresh_runs = _fresh_runs(monkeypatch)
-    avl = FlyingWingAVL(candidate, avl_path)
+    avl = FlyingWingAVL(candidate, avl_path, claf=AVL_CLAF_THICKNESS)
     with avl_session_scope():
         _run(avl, warm)
         _assert_identical(_run(avl, target), expected)
@@ -320,15 +323,18 @@ def _outcome(avl, state):
 
 def test_random_states_after_random_states_match_fresh_subprocess_results(avl_path, monkeypatch,
                                                                           without_validity_limit):
-    """Whatever state comes before, a session state gives the fresh result or error."""
+    """Whatever state comes before, a session state gives the fresh result or error.
+
+    The seeded states span the edge of the thickness rule's solvable range, so they keep its lattice.
+    """
     rng = random.Random(20261211)
     candidate = _wing(airfoil="mh45", washout=3.)
     pairs = [(_random_state(rng, rng.choice(["stationary", "stationary", "trim", "roll"]), wide=True),
               _random_state(rng, rng.choice(["stationary", "trim", "trim", "roll"]))) for _ in range(20)]
-    fresh = [_outcome(FlyingWingAVL(candidate, avl_path), target) for _, target in pairs]
+    fresh = [_outcome(FlyingWingAVL(candidate, avl_path, claf=AVL_CLAF_THICKNESS), target) for _, target in pairs]
     started = _sessions(monkeypatch)
     fresh_runs = _fresh_runs(monkeypatch)
-    avl = FlyingWingAVL(candidate, avl_path)
+    avl = FlyingWingAVL(candidate, avl_path, claf=AVL_CLAF_THICKNESS)
     served = []
     with avl_session_scope():
         for (warm, target), expected in zip(pairs, fresh, strict=True):

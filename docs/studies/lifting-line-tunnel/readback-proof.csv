@@ -1,0 +1,19 @@
+aircraft,checks,failed,first,right
+nothing wrong,95,0,,True
+tail setting 0.15 deg out,95,6,htail starboard: TE offset normal to the surface,True
+wing setting 0.15 deg out,95,8,wing_mid starboard: LE z,True
+tail 0.2 mm aft,95,6,htail starboard: LE x,True
+tail 0.2 mm high,95,4,htail starboard: LE z,True
+wing chords 0.5% long,95,6,wing_mid starboard: TE x,True
+tail section 12% thick,95,8,"htail starboard: contour, largest error",True
+wing not thickened between root and tip,95,8,"wing_mid starboard: contour, largest error",True
+tail left out,57,2,htail starboard: surface present,True
+moment point 0.5 mm aft,95,1,all: moment point x,True
+reference chord 5.185 in,95,2,all: reference chord_m,True
+Reynolds number 5% low,95,2,all: speed over kinematic viscosity,True
+body 10% too large in volume,95,1,body: Munk moment coefficient,True
+body left out,95,1,body: Munk moment coefficient,True
+"nothing wrong, V-tail",95,0,,True
+V-tail 1 deg flatter,95,12,vtail_47 starboard: LE x,True
+the 55 deg tail instead of the 47,95,14,vtail_47 starboard: LE x,True
+wing washout left out,95,6,wing starboard: TE offset normal to the surface,True

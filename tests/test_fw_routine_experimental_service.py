@@ -54,14 +54,14 @@ def test_stock_configuration_identity_and_default_gate_are_unchanged():
             RoutineServerSettings(avl_path=Path("untrusted"), avl_sha256=pin)
     models = {"profile": {"source": "fixture"}}
     native = {"flow5": None}
-    old = {"policy": POLICY, "stock_avl_sha256": operator.avl_sha256, "profile": models["profile"], "flow5": None}
+    old = {"policy": {**POLICY, "avl_claf": "1"}, "stock_avl_sha256": operator.avl_sha256, "profile": models["profile"], "flow5": None}
     assert service._configuration(CONFIGURATION, operator, native, models) == {
         "id": CONFIGURATION, "fingerprint": fingerprint(old),
     }
     experiment = require_configuration(ROLL, operator)
     result = service._configuration(ROLL, operator, native, models, experiment)
     assert result == {"id": ROLL, "fingerprint": fingerprint({
-        **old, "policy": {**POLICY, **experiment.binding(), "native_method": STOCK_AVL_METHOD},
+        **old, "policy": {**POLICY, "avl_claf": "1", **experiment.binding(), "native_method": STOCK_AVL_METHOD},
     })}
 
 

@@ -84,7 +84,7 @@ def _run(route, record):
         input_hashes=input_hashes,
         model_sha256=provenance.get("model_sha256") or bindings.get("model_sha256"),
         solver=adapters.fields(adapters.mappings(bindings.get("solver")),
-                               ("method", "versions", "executable_sha256")),
+                               ("method", "versions", "executable_sha256", "claf")),
         solver_versions=provenance.get("solver_versions"),
         engine=record.get("engine") or ("legacy" if kind in ("development_screen", "development_investigation",
                                                              "cg_screen") else None),

@@ -187,12 +187,12 @@ def _authoritative_trim_study(quantities):
 
 
 @pytest.mark.parametrize("airfoil, cl, cg_x, status, reason", [
-    # AVL converges at alpha 57.1° with elevon −32.1°, which the linear model cannot believe.
-    ("mh45", 2.4, .15, "open", "Native AVL trim at alpha 57.1° is outside the model's 20° validity range"),
-    # AVL trims natively at alpha 17.3°, inside the validity range, so no search runs.
-    ("mh45", 1.0, .15, "pass", "AVL symmetric elevon -4.80°"),
+    # AVL converges at alpha 54.7° with elevon −41.6°, which the linear model cannot believe.
+    ("mh45", 2.2, .15, "open", "Native AVL trim at alpha 54.7° is outside the model's 20° validity range"),
+    # AVL trims natively at alpha 19.0°, inside the validity range, so no search runs.
+    ("mh45", 1.0, .15, "pass", "AVL symmetric elevon -9.09°"),
     # A believable trim beyond the installed ±20° travel remains a verdict.
-    ("naca4412", None, .10, "fail", "AVL symmetric elevon -25.72°"),
+    ("naca4412", None, .10, "fail", "AVL symmetric elevon -28.61°"),
 ])
 def test_w3_reports_a_trim_outside_avl_validity_as_open_and_keeps_travel_verdicts(
         avl_path, airfoil, cl, cg_x, status, reason):
@@ -297,8 +297,8 @@ def test_w5_reports_a_lift_matched_state_outside_avl_validity_as_open(avl_path, 
     row = study.roll_row(model, sample, 2., full_roll=7.)
     assert row["status"] == status
     if status == "open":
-        # The first roll setting, −6° elevon at negative helix, solves alpha 24.4° for CL 1.4.
-        assert row["reason"] == "AVL lift-matched state at alpha 24.4° is outside the model's 20° validity range"
+        # The first roll setting, −6° elevon at negative helix, solves alpha 25.2° for CL 1.4.
+        assert row["reason"] == "AVL lift-matched state at alpha 25.2° is outside the model's 20° validity range"
         assert row["margin"] is None and not row["evidence_resolved"]
 
 
@@ -306,8 +306,9 @@ def test_unreflexed_untwisted_wing_fails_pitch_and_static_margin_with_both_solve
     candidate = _wing(airfoil="naca4412", taper=1., sweep=9., elevon_start=.4)
     model = AVLTrimModel(FlyingWingAVL(candidate, avl_path), candidate.airplane, WARM, None)
     # The aft CG is intentional. This rejection fixture isolates the pitch
-    # throw screen and does not represent a stable candidate.
-    sample = model.trim(12., .70, (.26777, 0., 0.), 0.)
+    # throw screen and does not represent a stable candidate. Both solvers
+    # need about 10° of elevon there, within the 2° they may differ by.
+    sample = model.trim(12., .70, (.2665, 0., 0.), 0.)
     sample["ll_full"] = ll_comparison(candidate.airplane, WARM, None, sample, travel=TRAVEL)
     case = "warm pack_aft cruise power off"
     result = _trim_verdict("pitch_trim_throw", sample, day="warm", pack="pack_aft", phase="cruise",
@@ -700,7 +701,8 @@ def test_roll_authority_checks_both_signed_helix_targets_in_band(avl_path):
     assert result["status"] == "pass"
     assert len(result["samples"]) == 6
     assert {row["helix"] for row in result["samples"]} == {-.07, .07}
-    assert max(abs(row["roll_residual"]) for row in result["samples"]) < 2e-5
+    # The roll solve accepts a residual up to and including two units of AVL's last printed decimal.
+    assert max(abs(row["roll_residual"]) for row in result["samples"]) <= 2e-5
 
 
 def test_roll_setting_reuses_exact_endpoint_and_final_root_solves():

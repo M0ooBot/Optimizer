@@ -1,0 +1,53 @@
+case,quantity,printed,source,report_wing,avl_solved,flow5_solved,note
+TN2284-00,Sref_m2,0.50725,"fig. 2 table, 2 x S/2",0.50983,0.50725,,
+TN2284-00,Cref_m,0.39441,"fig. 2 table, MAC",0.3923,0.39441,,"the printed MAC is that of the equal-area trapezoid, not of the rounded outline"
+TN2284-00,Bref_m,1.3228,"fig. 2 table, 2 x b/2",1.3222,1.3228,,
+TN2284-00,half_area_m2,0.25363,fig. 2 table,0.25491,0.25831,0.25831,
+TN2284-00,tip_extent_m,0.66142,"fig. 2 table, b/2",0.66109,0.66984,0.66984,last cut of the report wing is at 99.95% of its tip
+TN2284-00,root_chord_m,0.45324,fig. 2 table,0.45324,0.45324,0.45324,
+TN2284-00,le_sweep_deg,,fig. 2 construction,2.6978,2.6978,2.6978,
+TN2284-00,root_t_c,,"64(1)-212 normal to the c/4 line, p. 4",0.11962,0.11998,0.11733,flow5 with 8 chordwise panels does not sample the thickest point
+TN2284-00,root_camber,,same,0.01103,0.011033,0.01103,
+TN2284-00,twist_deg,none mentioned,p. 4,0,0,0,
+TN2284-00,moment_x_m,"25% MAC, position not printed",p. 3,0.11308,0.11397,0.11397,with the table's b/2 instead: 0.11336
+TN2284-00,moment_z_m,not stated,,0,0,0,
+TN2284-00,surfaces_and_IYsym,half model on a floor turntable,"p. 4, fig. 1",mirrored,"2 surfaces, IYsym 0",,
+TN2284-00,Reynolds_MAC,1.49e+06,table II,,inviscid,inviscid,
+TN2284-35,Sref_m2,0.62988,"fig. 2 table, 2 x S/2",0.63071,0.62988,,
+TN2284-35,Cref_m,0.48128,"fig. 2 table, MAC",0.46716,0.48128,,"the printed MAC is that of the equal-area trapezoid, not of the rounded outline"
+TN2284-35,Bref_m,1.463,"fig. 2 table, 2 x b/2",1.4573,1.463,,
+TN2284-35,half_area_m2,0.31494,fig. 2 table,0.31535,0.31808,0.31808,
+TN2284-35,tip_extent_m,0.73152,"fig. 2 table, b/2",0.72865,0.73559,0.73559,last cut of the report wing is at 99.95% of its tip
+TN2284-35,root_chord_m,0.56175,fig. 2 table,0.56527,0.56527,0.56527,
+TN2284-35,le_sweep_deg,,fig. 2 construction,37.688,37.688,37.688,
+TN2284-35,root_t_c,,"64(1)-212 normal to the c/4 line, p. 4",0.10252,0.098272,0.096112,flow5 with 8 chordwise panels does not sample the thickest point
+TN2284-35,root_camber,,same,0.0092924,0.0090367,0.0090352,
+TN2284-35,twist_deg,none mentioned,p. 4,0,0,0,
+TN2284-35,moment_x_m,"25% MAC, position not printed",p. 3,0.36052,0.35984,0.35984,with the table's b/2 instead: 0.38595
+TN2284-35,moment_z_m,not stated,,0,0,0,
+TN2284-35,surfaces_and_IYsym,half model on a floor turntable,"p. 4, fig. 1",mirrored,"2 surfaces, IYsym 0",,
+TN2284-35,Reynolds_MAC,1.82e+06,table II,,inviscid,inviscid,
+TN2284-45,Sref_m2,0.73579,"fig. 2 table, 2 x S/2",0.73563,0.73579,,
+TN2284-45,Cref_m,0.52578,"fig. 2 table, MAC",0.51354,0.52578,,"the printed MAC is that of the equal-area trapezoid, not of the rounded outline"
+TN2284-45,Bref_m,1.5789,"fig. 2 table, 2 x b/2",1.573,1.5789,,
+TN2284-45,half_area_m2,0.3679,fig. 2 table,0.36782,0.36976,0.36976,
+TN2284-45,tip_extent_m,0.78943,"fig. 2 table, b/2",0.78652,0.79171,0.79171,last cut of the report wing is at 99.95% of its tip
+TN2284-45,root_chord_m,0.63642,fig. 2 table,0.64387,0.64387,0.64387,
+TN2284-45,le_sweep_deg,,fig. 2 construction,47.742,47.742,47.742,
+TN2284-45,root_t_c,,"64(1)-212 normal to the c/4 line, p. 4",0.090284,0.084823,0.082966,flow5 with 8 chordwise panels does not sample the thickest point
+TN2284-45,root_camber,,same,0.008111,0.0078001,0.0077994,
+TN2284-45,twist_deg,none mentioned,p. 4,0,0,0,
+TN2284-45,moment_x_m,"25% MAC, position not printed",p. 3,0.49315,0.49141,0.49141,with the table's b/2 instead: 0.53219
+TN2284-45,moment_z_m,not stated,,0,0,0,
+TN2284-45,surfaces_and_IYsym,half model on a floor turntable,"p. 4, fig. 1",mirrored,"2 surfaces, IYsym 0",,
+TN2284-45,Reynolds_MAC,1.99e+06,table II,,inviscid,inviscid,
+FX 63-137,aspect_ratio,4,"AIAA 2012-3026 p. 5, fig. 9",4,4,,
+FX 63-137,taper_ratio,1,fig. 9 caption,1,1,,
+FX 63-137,semispan_over_c,2,from aspect ratio,2,2,2,
+FX 63-137,half_area_over_c2,2,from aspect ratio,2,2,2,
+FX 63-137,t_c,,"thesis appendix A, archived copy",0.13694,0.13694,0.1369,
+FX 63-137,camber,,same,0.059531,0.05969,0.059513,
+FX 63-137,te_gap_over_c,,same,0.0059912,0.0059912,merged,
+FX 63-137,moment_x_over_c,quarter chord,p. 2 and fig. 7,0.25,0.25,0.25,
+FX 63-137,moment_z_over_c,not stated,,,0,0,
+FX 63-137,chord_m,,not in the paper,,0.0762,0.0889,no effect without viscosity

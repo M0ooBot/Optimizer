@@ -120,7 +120,7 @@ def _installation(bound, case):
 
 
 def prepare_native(design_folder, revision, *, catalog_dir=None, avl_command=None, fins=True, speed_ms=None,
-                   allow_static_template=False):
+                   allow_static_template=False, claf=None):
     """Bind one exported flying wing to its installed cruise mass and AVL build."""
     design = Path(design_folder)
     if catalog_dir is None:
@@ -145,7 +145,7 @@ def prepare_native(design_folder, revision, *, catalog_dir=None, avl_command=Non
         raise ValueError("Native cruise requires finite installed expected mass and CG")
     atmosphere = max(hand_launch_policy(bound.intent["flight_cases"])[:2],
                      key=lambda day: day.temperature_k)
-    avl = FlyingWingAVL(bound.candidate, executable=avl_command or default_avl_command(), fins=fins)
+    avl = FlyingWingAVL(bound.candidate, executable=avl_command or default_avl_command(), fins=fins, claf=claf)
     if not avl.executable:
         raise ValueError("Native cruise requires a readable AVL executable")
     command = avl.executable
@@ -167,7 +167,7 @@ def prepare_native(design_folder, revision, *, catalog_dir=None, avl_command=Non
                                               chord_m=float(plane.c_ref)),
                     mass=asdict(mass), installation=_installation(bound, case), condition=condition, surfaces=surfaces)
     solver = dict(method="stock AVL direct trim", executable=command,
-                  executable_sha256=sha256(Path(command).read_bytes()).hexdigest(),
+                  executable_sha256=sha256(Path(command).read_bytes()).hexdigest(), claf=avl.claf,
                   versions={name: version(name) for name in ("aerosandbox", "numpy", "scipy")})
     bindings = dict(engine=ENGINE, policy=POLICY, revision=revision, input_hashes=bound.hashes,
                     model_sha256=fingerprint._package_digest().hex(), solver=solver, fins=fins)
