@@ -132,6 +132,7 @@ def timing_cases(mission):
 
 def capture_group(args, mission, output, group):
     from planeopt.fw_successor_direct import THRUST_TOL_N, DirectEvaluator
+    from planeopt.mvp_controls import AVL_CLAF_THICKNESS
 
     worker = output / "sessions" / group[0][0]
     worker.mkdir()
@@ -155,6 +156,7 @@ def capture_group(args, mission, output, group):
     with DirectEvaluator.from_revision(
         args.inputs / "designs/flying-wing-1", mission["revision"], catalog_dir=args.inputs / "catalog",
         avl_command=str(args.avl), chords=args.chords, work_dir=worker, artifact_sink=save, fresh=True,
+        claf=AVL_CLAF_THICKNESS,
     ) as evaluator:
         for key, row in group:
             begin = perf_counter()

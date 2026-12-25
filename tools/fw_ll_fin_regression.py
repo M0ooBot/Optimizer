@@ -15,6 +15,7 @@ import numpy as np
 from planeopt import aero
 from planeopt.atmosphere import Atmosphere
 from planeopt.mvp_candidate import _sections
+from planeopt.mvp_controls import AVL_CLAF_THICKNESS
 from planeopt.mvp_fw_avl import FlyingWingAVL
 from planeopt.mvp_fw_flight import AVLTrimModel, _ruled_ll_model, ll_comparison
 from planeopt.mvp_fw_geometry import flying_wing_models, read_flying_wing_geometry
@@ -96,8 +97,8 @@ def report(bundle, executable, mass):
     full, bare = candidate.airplane, candidate.bare_airplane
     root_x = identity["root_le_x_m"]
     cores = (aero.LL_VORTEX_CORE_RADIUS, aero.LEGACY_LL_VORTEX_CORE_RADIUS)
-    avl = FlyingWingAVL(candidate, executable)
-    bare_avl = FlyingWingAVL(candidate, executable, fins=False)
+    avl = FlyingWingAVL(candidate, executable, claf=AVL_CLAF_THICKNESS)
+    bare_avl = FlyingWingAVL(candidate, executable, fins=False, claf=AVL_CLAF_THICKNESS)
     output = dict(
         geometry=identity, atmosphere=atmosphere.provenance(), speed_ms=12., trim_mass_kg=mass,
         elevon_travel_deg=travel, aerosandbox=version("aerosandbox"), neuralfoil=version("neuralfoil"),

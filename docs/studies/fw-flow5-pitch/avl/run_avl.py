@@ -23,6 +23,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
+from planeopt.mvp_controls import AVL_CLAF_THICKNESS
 from planeopt.mvp_fw_avl import FlyingWingAVL
 from variants import NAMES, SOURCE, STATE, load
 
@@ -44,7 +45,9 @@ def analysis(g, alpha, elevon=0., cg=STATE["cg_xyz_m"]):
     hinges = tuple(None if np.isnan(h) else float(h) for h in hinge[:len(g.le)])
     candidate = NS(airplane=plane, fw_geometry=NS(hinge_fractions=hinges, hinge_direction_asb=direction))
     air = NS(density=lambda: STATE["density_kg_m3"], speed_of_sound=lambda: 340.)
-    return FlyingWingAVL(candidate, str(AVL)).analysis(STATE["speed_m_s"], air, cg, alpha=alpha, pitch=elevon)
+    # The archived decks carry AeroSandbox's thickness rule. solve() writes any other CLAF over it.
+    avl = FlyingWingAVL(candidate, str(AVL), claf=AVL_CLAF_THICKNESS)
+    return avl.analysis(STATE["speed_m_s"], air, cg, alpha=alpha, pitch=elevon)
 
 
 def solve(work, label, g, alpha, *, elevon=0., chordwise=None, claf=None):

@@ -18,6 +18,7 @@ import numpy as np
 
 from planeopt import fw_successor_profile as profile
 from planeopt.fw_successor_native import NativeResult, _loads, prepare_native
+from planeopt.mvp_controls import AVL_CLAF_THICKNESS
 
 
 ROOT = Path(__file__).resolve().parents[1] / "docs/studies"
@@ -232,7 +233,7 @@ def main():
         cli.add_argument(key, type=Path)
     options = cli.parse_args()
     setup = perf_counter()
-    prepared = prepare_native(options.design, "b19")
+    prepared = prepare_native(options.design, "b19", claf=AVL_CLAF_THICKNESS)
     native = _capture(prepared, options.capture)
     reference_file = ROOT / "fw-drag-b/results.json"
     reference = _read(reference_file)["results"]

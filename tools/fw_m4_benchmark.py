@@ -76,13 +76,15 @@ def dense_case(records, keys, fetch, key):
 def flow_check(args, mission, merged, evidence, fetch):
     from planeopt.fw_successor_flow import run_flow5
     from planeopt.fw_successor_native import prepare_native
+    from planeopt.mvp_controls import AVL_CLAF_THICKNESS
 
     read_case = partial(dense_case, merged["records"],
                         {key: row["case"] for key, row in evidence.items()}, fetch)
     prepared = None
     if args.flow5:
         prepared = prepare_native(args.inputs / "designs/flying-wing-1", mission["revision"],
-                                  catalog_dir=args.inputs / "catalog", avl_command=str(args.avl))
+                                  catalog_dir=args.inputs / "catalog", avl_command=str(args.avl),
+                                  claf=AVL_CLAF_THICKNESS)
     return run_flow5(merged, prepared=prepared, worker=args.flow5_worker,
                      output=args.output / "flow5", enabled=args.flow5, read_case=read_case, mission=mission)
 
