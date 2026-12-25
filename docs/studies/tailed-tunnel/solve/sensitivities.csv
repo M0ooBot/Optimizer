@@ -1,0 +1,133 @@
+source,configuration,change,code,claf,body,CL_per_deg,Cm_at_4,dCm_dCL,dCm_dCL_tail_off,dCm_tail_at_4,dCm_tail_per_deg,change_CL_per_deg,change_Cm_at_4,change_dCm_dCL,change_dCm_dCL_tail_off,change_dCm_tail_at_4,change_dCm_tail_per_deg
+geometry.json,mid_set4_tail_fin_0_no_fillet,nominal,AVL,written,False,0.0869725,-0.08349,-0.120038,0.0386856,-0.10935,-0.0135775,0,0,0,0,0,0
+geometry.json,mid_set4_tail_fin_0_no_fillet,nominal,AVL,one,False,0.0816975,-0.11124,-0.169987,0.00777888,-0.11657,-0.014475,0,0,0,0,0,0
+geometry.json,mid_set4_tail_fin_0_no_fillet,nominal,AVL,written,True,0.099235,-0.01697,0.013201,0.10232,-0.07034,-0.00846,0,0,0,0,0,0
+geometry.json,mid_set4_tail_fin_0_no_fillet,nominal,AVL,one,True,0.093205,-0.0505,-0.0360496,0.0752779,-0.08103,-0.0100475,0,0,0,0,0,0
+geometry.json,mid_set4_tail_fin_0_no_fillet,nominal,flow5,,False,0.0883099,-0.11761,-0.167412,-0.00429724,-0.114884,-0.0144318,0,0,0,0,0,0
+geometry.json,mid_set4_tail_fin_0_no_fillet,wing and moment point -0.05 in aft,AVL,written,False,0.086975,-0.08403,-0.120782,0.0386856,-0.10989,-0.0136425,2.5e-06,-0.00054,-0.000743891,0,-0.00054,-6.5e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,wing and moment point -0.05 in aft,AVL,one,False,0.081695,-0.1118,-0.170849,0.00777888,-0.11713,-0.014545,-2.5e-06,-0.00056,-0.000862047,0,-0.00056,-7e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,wing and moment point -0.05 in aft,AVL,written,True,0.0992325,-0.01733,0.0126723,0.10227,-0.07069,-0.0085075,-2.5e-06,-0.00036,-0.000528728,-4.96866e-05,-0.00035,-4.75e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,wing and moment point -0.05 in aft,AVL,one,True,0.093205,-0.0509,-0.0366933,0.075254,-0.08142,-0.010105,1.38778e-17,-0.0004,-0.000643742,-2.39058e-05,-0.00039,-5.75e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,wing and moment point -0.05 in aft,flow5,,False,0.0883108,-0.118183,-0.168213,-0.00429724,-0.115456,-0.0145027,8.65741e-07,-0.000572363,-0.00080099,-2.08418e-14,-0.000572363,-7.0881e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,wing dihedral -0.5 deg,AVL,written,False,0.086885,-0.08221,-0.117828,0.0404417,-0.10881,-0.013515,-8.75e-05,0.00128,0.00220978,0.00175613,0.00054,6.25e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,wing dihedral -0.5 deg,AVL,one,False,0.08162,-0.11005,-0.16782,0.00957302,-0.1161,-0.01442,-7.75e-05,0.00119,0.00216645,0.00179414,0.00047,5.5e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,wing dihedral -0.5 deg,AVL,written,True,0.0990975,-0.01528,0.0162466,0.103993,-0.06944,-0.0083125,-0.0001375,0.00169,0.00304564,0.00167335,0.0009,0.0001475
+geometry.json,mid_set4_tail_fin_0_no_fillet,wing dihedral -0.5 deg,AVL,one,True,0.0930875,-0.04892,-0.0330871,0.0769642,-0.08021,-0.0099125,-0.0001175,0.00158,0.00296242,0.00168634,0.00082,0.000135
+geometry.json,mid_set4_tail_fin_0_no_fillet,wing dihedral -0.5 deg,flow5,,False,0.0883149,-0.11767,-0.166697,-0.00278007,-0.115717,-0.0144939,4.9864e-06,-5.96594e-05,0.000715094,0.00151717,-0.000833127,-6.214e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,tail -0.03 in aft,AVL,written,False,0.0869725,-0.08317,-0.119578,0.0386856,-0.10903,-0.0135375,0,0.00032,0.000459915,0,0.00032,4e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,tail -0.03 in aft,AVL,one,False,0.0816975,-0.11091,-0.169497,0.00777888,-0.11624,-0.014435,0,0.00033,0.000489611,0,0.00033,4e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,tail -0.03 in aft,AVL,written,True,0.0992775,-0.01698,0.0124147,0.10232,-0.07035,-0.0085375,4.25e-05,-1e-05,-0.000786291,0,-1e-05,-7.75e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,tail -0.03 in aft,AVL,one,True,0.0932475,-0.05051,-0.0367838,0.0752779,-0.08104,-0.0101175,4.25e-05,-1e-05,-0.00073426,0,-1e-05,-7e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,tail -0.03 in aft,flow5,,False,0.0883094,-0.117267,-0.166931,-0.00429724,-0.11454,-0.0143893,-5.20585e-07,0.000343532,0.000480741,0,0.000343532,4.25411e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,tail setting -0.1 deg,AVL,written,False,0.086975,-0.08028,-0.120092,0.0386856,-0.10614,-0.0135825,2.5e-06,0.00321,-5.40374e-05,0,0.00321,-5e-06
+geometry.json,mid_set4_tail_fin_0_no_fillet,tail setting -0.1 deg,AVL,one,False,0.0817,-0.10812,-0.170043,0.00777888,-0.11345,-0.01448,2.5e-06,0.00312,-5.5998e-05,0,0.00312,-5e-06
+geometry.json,mid_set4_tail_fin_0_no_fillet,tail setting -0.1 deg,AVL,written,True,0.09924,-0.01416,0.0130744,0.10232,-0.06753,-0.0084725,5e-06,0.00281,-0.000126622,0,0.00281,-1.25e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,tail setting -0.1 deg,AVL,one,True,0.0932125,-0.04777,-0.0361808,0.0752779,-0.0783,-0.01006,7.5e-06,0.00273,-0.000131202,0,0.00273,-1.25e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,tail setting -0.1 deg,flow5,,False,0.0883125,-0.114329,-0.167484,-0.00429724,-0.111603,-0.0144386,2.54973e-06,0.00328078,-7.21641e-05,0,0.00328078,-6.79985e-06
+geometry.json,mid_set4_tail_fin_0_no_fillet,wing and moment point +0.05 in aft,AVL,written,False,0.08697,-0.08296,-0.119294,0.0386856,-0.10882,-0.0135125,-2.5e-06,0.00053,0.000743934,0,0.00053,6.5e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,wing and moment point +0.05 in aft,AVL,one,False,0.081695,-0.11069,-0.169166,0.00777888,-0.11602,-0.0144075,-2.5e-06,0.00055,0.000821042,0,0.00055,6.75e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,wing and moment point +0.05 in aft,AVL,written,True,0.0992325,-0.0166,0.0137556,0.102341,-0.06997,-0.0084075,-2.5e-06,0.00037,0.000554586,2.08231e-05,0.00037,5.25e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,wing and moment point +0.05 in aft,AVL,one,True,0.0932075,-0.05009,-0.0354049,0.0753321,-0.08063,-0.0099925,2.5e-06,0.00041,0.000644692,5.41626e-05,0.0004,5.5e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,wing and moment point +0.05 in aft,flow5,,False,0.0883091,-0.117038,-0.166611,-0.00429724,-0.114311,-0.0143609,-8.68122e-07,0.0005726,0.000801296,-5.31866e-15,0.0005726,7.09071e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,wing dihedral +0.5 deg,AVL,written,False,0.08706,-0.0848,-0.122301,0.0369332,-0.10991,-0.013645,8.75e-05,-0.00131,-0.00226277,-0.0017524,-0.00056,-6.75e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,wing dihedral +0.5 deg,AVL,one,False,0.0817725,-0.11247,-0.172246,0.00598763,-0.11708,-0.0145375,7.5e-05,-0.00123,-0.00225933,-0.00179125,-0.00051,-6.25e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,wing dihedral +0.5 deg,AVL,written,True,0.09937,-0.01872,0.0100382,0.100649,-0.07129,-0.00862,0.000135,-0.00175,-0.00316275,-0.0016709,-0.00095,-0.00016
+geometry.json,mid_set4_tail_fin_0_no_fillet,wing dihedral +0.5 deg,AVL,one,True,0.0933275,-0.05213,-0.0391364,0.0736001,-0.08189,-0.010195,0.0001225,-0.00163,-0.00308681,-0.00167776,-0.00086,-0.0001475
+geometry.json,mid_set4_tail_fin_0_no_fillet,wing dihedral +0.5 deg,flow5,,False,0.0883006,-0.117513,-0.168083,-0.00581765,-0.114011,-0.0143647,-9.35686e-06,9.71646e-05,-0.000671217,-0.00152041,0.000873073,6.70686e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,tail +0.03 in aft,AVL,written,False,0.0869725,-0.08382,-0.120498,0.0386856,-0.10968,-0.0136175,0,-0.00033,-0.000459915,0,-0.00033,-4e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,tail +0.03 in aft,AVL,one,False,0.0816975,-0.11158,-0.170507,0.00777888,-0.11691,-0.0145175,0,-0.00034,-0.000520212,0,-0.00034,-4.25e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,tail +0.03 in aft,AVL,written,True,0.0991875,-0.017,0.0140139,0.10232,-0.07037,-0.00838,-4.75e-05,-3e-05,0.000812875,0,-3e-05,8e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,tail +0.03 in aft,AVL,one,True,0.093165,-0.05053,-0.0353137,0.0752779,-0.08106,-0.0099775,-4e-05,-3e-05,0.000735877,0,-3e-05,7e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,tail +0.03 in aft,flow5,,False,0.0883104,-0.117954,-0.167893,-0.00429724,-0.115227,-0.0144743,5.19688e-07,-0.000343446,-0.00048063,0,-0.000343446,-4.25317e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,tail setting +0.1 deg,AVL,written,False,0.0869675,-0.08671,-0.119987,0.0386856,-0.11257,-0.0135725,-5e-06,-0.00322,5.05914e-05,0,-0.00322,5e-06
+geometry.json,mid_set4_tail_fin_0_no_fillet,tail setting +0.1 deg,AVL,one,False,0.0816925,-0.11437,-0.169967,0.00777888,-0.1197,-0.0144725,-5e-06,-0.00313,2.01985e-05,0,-0.00313,2.5e-06
+geometry.json,mid_set4_tail_fin_0_no_fillet,tail setting +0.1 deg,AVL,written,True,0.099225,-0.01977,0.0133535,0.10232,-0.07314,-0.008445,-1e-05,-0.0028,0.000152502,0,-0.0028,1.5e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,tail setting +0.1 deg,AVL,one,True,0.0931975,-0.05322,-0.0359183,0.0752779,-0.08375,-0.010035,-7.5e-06,-0.00272,0.000131223,0,-0.00272,1.25e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,tail setting +0.1 deg,flow5,,False,0.0883068,-0.12088,-0.167326,-0.00429724,-0.118154,-0.0144236,-3.15938e-06,-0.00327002,8.6628e-05,0,-0.00327002,8.17876e-06
+geometry.json,high_tail_0,nominal,AVL,written,False,0.0881875,-0.04692,-0.133012,0.0408907,-0.06027,-0.0150675,0,0,0,0,0,0
+geometry.json,high_tail_0,nominal,AVL,one,False,0.082785,-0.06021,-0.181826,0.0101003,-0.06328,-0.01582,0,0,0,0,0,0
+geometry.json,high_tail_0,nominal,AVL,written,True,0.096245,-0.02439,-0.0737701,0.10791,-0.06739,-0.01669,0,0,0,0,0,0
+geometry.json,high_tail_0,nominal,AVL,one,True,0.0903875,-0.0391,-0.121173,0.0816629,-0.07072,-0.017705,0,0,0,0,0,0
+geometry.json,high_tail_0,nominal,flow5,,False,0.0893868,-0.0642522,-0.1772,-0.00390969,-0.0629985,-0.0155162,0,0,0,0,0,0
+geometry.json,high_tail_0,wing height k/c 0.215,AVL,written,False,0.0881725,-0.04679,-0.132666,0.0408907,-0.06014,-0.015035,-1.5e-05,0.00013,0.000345967,0,0.00013,3.25e-05
+geometry.json,high_tail_0,wing height k/c 0.215,AVL,one,False,0.0827725,-0.06009,-0.181491,0.0101003,-0.06316,-0.01579,-1.25e-05,0.00012,0.00033498,0,0.00012,3e-05
+geometry.json,high_tail_0,wing height k/c 0.215,AVL,written,True,0.0963775,-0.02367,-0.0716194,0.107765,-0.06665,-0.0165025,0.0001325,0.00072,0.00215065,-0.000145157,0.00074,0.0001875
+geometry.json,high_tail_0,wing height k/c 0.215,AVL,one,True,0.09051,-0.03847,-0.119075,0.0815009,-0.07004,-0.0175325,0.0001225,0.00063,0.00209749,-0.000161967,0.00068,0.0001725
+geometry.json,high_tail_0,wing height k/c 0.215,flow5,,False,0.0893726,-0.0640986,-0.176858,-0.00390969,-0.062845,-0.0154831,-1.41651e-05,0.000153554,0.000342131,8.07427e-15,0.000153554,3.30872e-05
+geometry.json,high_tail_0,wing height k/c 0.225,AVL,written,False,0.0882025,-0.04706,-0.133386,0.0408907,-0.06041,-0.0151025,1.5e-05,-0.00014,-0.000374194,0,-0.00014,-3.5e-05
+geometry.json,high_tail_0,wing height k/c 0.225,AVL,one,False,0.0827975,-0.06033,-0.182161,0.0101003,-0.0634,-0.01585,1.25e-05,-0.00012,-0.000334879,0,-0.00012,-3e-05
+geometry.json,high_tail_0,wing height k/c 0.225,AVL,written,True,0.096115,-0.0251,-0.0758727,0.108053,-0.06813,-0.0168725,-0.00013,-0.00071,-0.00210259,0.000142806,-0.00074,-0.0001825
+geometry.json,high_tail_0,wing height k/c 0.225,AVL,one,True,0.0902675,-0.03972,-0.123245,0.0818559,-0.0714,-0.0178775,-0.00012,-0.00062,-0.00207207,0.000193039,-0.00068,-0.0001725
+geometry.json,high_tail_0,wing height k/c 0.225,flow5,,False,0.0894009,-0.0644056,-0.177542,-0.00390969,-0.0631519,-0.0155493,1.41334e-05,-0.000153391,-0.000341698,-8.58254e-15,-0.000153391,-3.30525e-05
+geometry-vtail.json,vtail47_it-5,nominal,AVL,written,False,0.090765,0.13271,-0.278384,0.0282275,0.13379,-0.0275125,0,0,0,0,0,0
+geometry-vtail.json,vtail47_it-5,nominal,AVL,one,False,0.08679,0.11291,-0.304499,0.00913287,0.12462,-0.02712,0,0,0,0,0,0
+geometry-vtail.json,vtail47_it-5,nominal,AVL,written,True,0.108535,0.23973,-0.0287235,0.201488,0.17624,-0.023085,0,0,0,0,0,0
+geometry-vtail.json,vtail47_it-5,nominal,AVL,one,True,0.103825,0.21646,-0.0481098,0.190414,0.16533,-0.0229925,0,0,0,0,0,0
+geometry-vtail.json,vtail47_it-5,nominal,flow5,,False,0.0902211,0.127956,-0.268319,-0.000798161,0.14594,-0.0241437,0,0,0,0,0,0
+geometry-vtail.json,vtail47_it-5,tail pivot x 77.5 in,AVL,written,False,0.0908725,0.13041,-0.281301,0.0282275,0.13149,-0.0278075,0.0001075,-0.0023,-0.00291699,0,-0.0023,-0.000295
+geometry-vtail.json,vtail47_it-5,tail pivot x 77.5 in,AVL,one,False,0.0868925,0.11079,-0.307247,0.00913287,0.1225,-0.02739,0.0001025,-0.00212,-0.00274809,0,-0.00212,-0.00027
+geometry-vtail.json,vtail47_it-5,tail pivot x 77.5 in,AVL,written,True,0.108655,0.23673,-0.0315678,0.201488,0.17324,-0.0233975,0.00012,-0.003,-0.00284435,0,-0.003,-0.0003125
+geometry-vtail.json,vtail47_it-5,tail pivot x 77.5 in,AVL,one,True,0.10393,0.21367,-0.0507072,0.190414,0.16254,-0.0232675,0.000105,-0.00279,-0.00259741,0,-0.00279,-0.000275
+geometry-vtail.json,vtail47_it-5,tail pivot x 77.5 in,flow5,,False,0.0903633,0.124987,-0.272439,-0.000798161,0.142971,-0.0245541,0.000142213,-0.00296875,-0.00411977,0,-0.00296875,-0.000410434
+geometry-vtail.json,vtail47_it-5,tail pivot x 93 in,AVL,written,False,0.09071,0.13386,-0.276926,0.0282275,0.13494,-0.027365,-5.5e-05,0.00115,0.00145727,0,0.00115,0.0001475
+geometry-vtail.json,vtail47_it-5,tail pivot x 93 in,AVL,one,False,0.0867375,0.11397,-0.303127,0.00913287,0.12568,-0.026985,-5.25e-05,0.00106,0.00137211,0,0.00106,0.000135
+geometry-vtail.json,vtail47_it-5,tail pivot x 93 in,AVL,written,True,0.10849,0.24101,-0.0276293,0.201488,0.17752,-0.022965,-4.5e-05,0.00128,0.00109418,0,0.00128,0.00012
+geometry-vtail.json,vtail47_it-5,tail pivot x 93 in,AVL,one,True,0.103785,0.21763,-0.0471407,0.190414,0.1665,-0.02289,-4e-05,0.00117,0.000969077,0,0.00117,0.0001025
+geometry-vtail.json,vtail47_it-5,tail pivot x 93 in,flow5,,False,0.0901495,0.129436,-0.266267,-0.000798161,0.14742,-0.0239394,-7.15612e-05,0.0014799,0.00205261,0,0.0014799,0.000204243
+geometry-vtail.json,vtail47_it-5,tail pivot z 0 in,AVL,written,False,0.090765,0.13112,-0.273509,0.0282275,0.1322,-0.02707,1.38778e-17,-0.00159,0.00487523,0,-0.00159,0.0004425
+geometry-vtail.json,vtail47_it-5,tail pivot z 0 in,AVL,one,False,0.0867875,0.11145,-0.299525,0.00913287,0.12316,-0.0266875,-2.5e-06,-0.00146,0.00497467,0,-0.00146,0.0004325
+geometry-vtail.json,vtail47_it-5,tail pivot z 0 in,AVL,written,True,0.108522,0.23844,-0.025087,0.201488,0.17495,-0.02269,-1.25e-05,-0.00129,0.00363649,0,-0.00129,0.000395
+geometry-vtail.json,vtail47_it-5,tail pivot z 0 in,AVL,one,True,0.103813,0.21527,-0.0443588,0.190414,0.16414,-0.0226025,-1.25e-05,-0.00119,0.00375098,0,-0.00119,0.00039
+geometry-vtail.json,vtail47_it-5,tail pivot z 0 in,flow5,,False,0.0902133,0.126324,-0.263889,-0.000798161,0.144308,-0.0237419,-7.76528e-06,-0.00163263,0.00443026,0,-0.00163263,0.000401752
+geometry-vtail.json,vtail47_it-5,wing twist by straight elements,AVL,written,False,0.0907475,0.13373,-0.27841,0.028169,0.13469,-0.027505,-1.75e-05,0.00102,-2.61353e-05,-5.84401e-05,0.0009,7.5e-06
+geometry-vtail.json,vtail47_it-5,wing twist by straight elements,AVL,one,False,0.0867775,0.11372,-0.304514,0.00903515,0.12544,-0.02711,-1.25e-05,0.00081,-1.50528e-05,-9.77204e-05,0.00082,1e-05
+geometry-vtail.json,vtail47_it-5,wing twist by straight elements,AVL,written,True,0.108518,0.24076,-0.028705,0.201443,0.17715,-0.023075,-1.75e-05,0.00103,1.84057e-05,-4.51902e-05,0.00091,1e-05
+geometry-vtail.json,vtail47_it-5,wing twist by straight elements,AVL,one,True,0.103807,0.21728,-0.0480697,0.190365,0.16616,-0.02298,-1.75e-05,0.00082,4.00557e-05,-4.91393e-05,0.00083,1.25e-05
+geometry-vtail.json,vtail47_it-5,wing twist by straight elements,flow5,,False,0.0901816,0.128801,-0.268447,-0.000751259,0.146804,-0.0241484,-3.94863e-05,0.000844453,-0.000127301,4.69019e-05,0.000863511,-4.69989e-06
+geometry-vtail.json,vtail47_it-5,65-series cusp instead of flat sides,AVL,written,False,0.0906925,0.12729,-0.27789,0.0283746,0.13958,-0.0274575,-7.25e-05,-0.00542,0.000494166,0.000147141,0.00579,5.5e-05
+geometry-vtail.json,vtail47_it-5,65-series cusp instead of flat sides,AVL,one,False,0.086735,0.10729,-0.304116,0.00923727,0.12902,-0.0270775,-5.5e-05,-0.00562,0.000383381,0.000104394,0.0044,4.25e-05
+geometry-vtail.json,vtail47_it-5,65-series cusp instead of flat sides,AVL,written,True,0.10846,0.23416,-0.0282362,0.201727,0.18203,-0.02304,-7.5e-05,-0.00557,0.000487237,0.00023831,0.00579,4.5e-05
+geometry-vtail.json,vtail47_it-5,65-series cusp instead of flat sides,AVL,one,True,0.103768,0.2107,-0.0477269,0.190621,0.16972,-0.02296,-5.75e-05,-0.00576,0.000382911,0.00020664,0.00439,3.25e-05
+geometry-vtail.json,vtail47_it-5,65-series cusp instead of flat sides,flow5,,False,0.0901085,0.130018,-0.261374,-0.00148866,0.153152,-0.0234317,-0.000112611,0.00206164,0.00694546,-0.000690504,0.00721218,0.000711983
+geometry-vtail.json,vtail47_it-5,tail apex -0.25 in up,AVL,written,False,0.090735,0.13332,-0.277484,0.0282275,0.1344,-0.0274225,-3e-05,0.00061,0.000899857,0,0.00061,9e-05
+geometry-vtail.json,vtail47_it-5,tail apex -0.25 in up,AVL,one,False,0.08676,0.11348,-0.303625,0.00913287,0.12519,-0.027035,-3e-05,0.00057,0.000874424,0,0.00057,8.5e-05
+geometry-vtail.json,vtail47_it-5,tail apex -0.25 in up,AVL,written,True,0.108507,0.24044,-0.0280165,0.201488,0.17695,-0.0230075,-2.75e-05,0.00071,0.000706957,0,0.00071,7.75e-05
+geometry-vtail.json,vtail47_it-5,tail apex -0.25 in up,AVL,one,True,0.1038,0.21711,-0.0474711,0.190414,0.16598,-0.022925,-2.5e-05,0.00065,0.000638702,0,0.00065,6.75e-05
+geometry-vtail.json,vtail47_it-5,tail apex -0.25 in up,flow5,,False,0.0901809,0.128752,-0.267081,-0.000798161,0.146736,-0.0240212,-4.01746e-05,0.000795942,0.00123807,0,0.000795942,0.00012243
+geometry-vtail.json,vtail47_it-5,wing -0.3 in up,AVL,written,False,0.0908025,0.13239,-0.278131,0.0298934,0.133,-0.0276325,3.75e-05,-0.00032,0.00025263,0.00166599,-0.00079,-0.00012
+geometry-vtail.json,vtail47_it-5,wing -0.3 in up,AVL,one,False,0.086825,0.11265,-0.304146,0.0108144,0.1239,-0.0272275,3.5e-05,-0.00026,0.000353095,0.0016815,-0.00072,-0.0001075
+geometry-vtail.json,vtail47_it-5,wing -0.3 in up,AVL,written,True,0.108697,0.23969,-0.0288185,0.202626,0.17588,-0.023235,0.0001625,-4e-05,-9.50568e-05,0.00113735,-0.00036,-0.00015
+geometry-vtail.json,vtail47_it-5,wing -0.3 in up,AVL,one,True,0.103978,0.21637,-0.0481354,0.191582,0.16498,-0.0231325,0.0001525,-9e-05,-2.56138e-05,0.00116764,-0.00035,-0.00014
+geometry-vtail.json,vtail47_it-5,wing -0.3 in up,flow5,,False,0.0902688,0.127327,-0.268735,0.000404184,0.144937,-0.024291,4.77091e-05,-0.000629107,-0.000415921,0.00120235,-0.00100357,-0.000147335
+geometry-vtail.json,vtail47_it-5,tail setting -0.1 deg,AVL,written,False,0.0907525,0.13691,-0.277844,0.0282275,0.13799,-0.02746,-1.25e-05,0.0042,0.000540153,0,0.0042,5.25e-05
+geometry-vtail.json,vtail47_it-5,tail setting -0.1 deg,AVL,one,False,0.0867775,0.11696,-0.303967,0.00913287,0.12867,-0.02707,-1.25e-05,0.00405,0.000532324,0,0.00405,5e-05
+geometry-vtail.json,vtail47_it-5,tail setting -0.1 deg,AVL,written,True,0.108525,0.24379,-0.0284036,0.201488,0.1803,-0.02305,-1e-05,0.00406,0.00031986,0,0.00406,3.5e-05
+geometry-vtail.json,vtail47_it-5,tail setting -0.1 deg,AVL,one,True,0.103815,0.22038,-0.0477773,0.190414,0.16925,-0.0229575,-1e-05,0.00392,0.000332504,0,0.00392,3.5e-05
+geometry-vtail.json,vtail47_it-5,tail setting -0.1 deg,flow5,,False,0.0902166,0.132003,-0.268119,-0.000798161,0.149987,-0.0241245,-4.42651e-06,0.00404693,0.000199909,0,0.00404693,1.92229e-05
+geometry-vtail.json,vtail47_it-5,body half width and height -0.45 in,AVL,written,False,0.090765,0.13271,-0.278384,0.0282275,0.13379,-0.0275125,0,0,0,0,0,0
+geometry-vtail.json,vtail47_it-5,body half width and height -0.45 in,AVL,one,False,0.08679,0.11291,-0.304499,0.00913287,0.12462,-0.02712,0,0,0,0,0,0
+geometry-vtail.json,vtail47_it-5,body half width and height -0.45 in,AVL,written,True,0.107328,0.22893,-0.0507326,0.181918,0.17314,-0.0232425,-0.0012075,-0.0108,-0.0220091,-0.0195703,-0.0031,-0.0001575
+geometry-vtail.json,vtail47_it-5,body half width and height -0.45 in,AVL,one,True,0.102662,0.2059,-0.0709607,0.169851,0.16238,-0.0231325,-0.0011625,-0.01056,-0.0228509,-0.0205637,-0.00295,-0.00014
+geometry-vtail.json,vtail47_it-5,tail apex +0.25 in up,AVL,written,False,0.090795,0.1321,-0.279311,0.0282275,0.13318,-0.027605,3e-05,-0.00061,-0.000926796,0,-0.00061,-9.25e-05
+geometry-vtail.json,vtail47_it-5,tail apex +0.25 in up,AVL,one,False,0.0868175,0.11235,-0.305382,0.00913287,0.12406,-0.027205,2.75e-05,-0.00056,-0.000882613,0,-0.00056,-8.5e-05
+geometry-vtail.json,vtail47_it-5,tail apex +0.25 in up,AVL,written,True,0.108565,0.23897,-0.0295215,0.201488,0.17548,-0.0231725,3e-05,-0.00076,-0.000798032,0,-0.00076,-8.75e-05
+geometry-vtail.json,vtail47_it-5,tail apex +0.25 in up,AVL,one,True,0.10385,0.21575,-0.0488445,0.190414,0.16462,-0.02307,2.5e-05,-0.00071,-0.000734687,0,-0.00071,-7.75e-05
+geometry-vtail.json,vtail47_it-5,tail apex +0.25 in up,flow5,,False,0.0902609,0.127165,-0.269551,-0.000798161,0.145149,-0.0242655,3.97952e-05,-0.000791306,-0.00123175,0,-0.000791306,-0.000121857
+geometry-vtail.json,vtail47_it-5,wing +0.3 in up,AVL,written,False,0.0907275,0.13303,-0.278664,0.0266243,0.13457,-0.0274,-3.75e-05,0.00032,-0.000280393,-0.00160312,0.00078,0.0001125
+geometry-vtail.json,vtail47_it-5,wing +0.3 in up,AVL,one,False,0.0867575,0.11318,-0.304844,0.00745137,0.12535,-0.0270125,-3.25e-05,0.00027,-0.000344595,-0.0016815,0.00073,0.0001075
+geometry-vtail.json,vtail47_it-5,wing +0.3 in up,AVL,written,True,0.108238,0.23956,-0.0291258,0.200577,0.17642,-0.0229775,-0.0002975,-0.00017,-0.000402312,-0.000911706,0.00018,0.0001075
+geometry-vtail.json,vtail47_it-5,wing +0.3 in up,AVL,one,True,0.10354,0.21636,-0.0485561,0.189514,0.16551,-0.0228925,-0.000285,-0.0001,-0.000446313,-0.00090059,0.00018,0.0001
+geometry-vtail.json,vtail47_it-5,wing +0.3 in up,flow5,,False,0.0901728,0.128593,-0.267893,-0.00200051,0.146951,-0.0239953,-4.82555e-05,0.000636415,0.000425962,-0.00120235,0.00101088,0.000148348
+geometry-vtail.json,vtail47_it-5,tail setting +0.1 deg,AVL,written,False,0.0907775,0.12851,-0.278924,0.0282275,0.12959,-0.027565,1.25e-05,-0.0042,-0.000540004,0,-0.0042,-5.25e-05
+geometry-vtail.json,vtail47_it-5,tail setting +0.1 deg,AVL,one,False,0.0868025,0.10886,-0.305032,0.00913287,0.12057,-0.02717,1.25e-05,-0.00405,-0.000532171,0,-0.00405,-5e-05
+geometry-vtail.json,vtail47_it-5,tail setting +0.1 deg,AVL,written,True,0.108543,0.23566,-0.02909,0.201488,0.17217,-0.023125,7.5e-06,-0.00407,-0.000366535,0,-0.00407,-4e-05
+geometry-vtail.json,vtail47_it-5,tail setting +0.1 deg,AVL,one,True,0.10383,0.21252,-0.0484687,0.190414,0.16139,-0.02303,5e-06,-0.00394,-0.000358851,0,-0.00394,-3.75e-05
+geometry-vtail.json,vtail47_it-5,tail setting +0.1 deg,flow5,,False,0.0902254,0.123906,-0.268518,-0.000798161,0.14189,-0.0241627,4.36145e-06,-0.00405026,-0.000198126,0,-0.00405026,-1.90463e-05
+geometry-vtail.json,vtail47_it-5,body half width and height +0.45 in,AVL,written,False,0.090765,0.13271,-0.278384,0.0282275,0.13379,-0.0275125,0,0,0,0,0,0
+geometry-vtail.json,vtail47_it-5,body half width and height +0.45 in,AVL,one,False,0.08679,0.11291,-0.304499,0.00913287,0.12462,-0.02712,0,0,0,0,0,0
+geometry-vtail.json,vtail47_it-5,body half width and height +0.45 in,AVL,written,True,0.109775,0.25037,-0.00683216,0.221644,0.17875,-0.0229975,0.00124,0.01064,0.0218913,0.0201554,0.00251,8.75e-05
+geometry-vtail.json,vtail47_it-5,body half width and height +0.45 in,AVL,one,True,0.105017,0.22687,-0.0253767,0.211568,0.16771,-0.02292,0.0011925,0.01041,0.0227331,0.0211536,0.00238,7.25e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,Mach 0.06 by AVL's Prandtl-Glauert rule,AVL,written,True,0.09934,-0.01676,0.0135394,0.10238,-0.07022,-0.0084425,0.000105,0.00021,0.000338372,5.9971e-05,0.00012,1.75e-05
+geometry.json,mid_set4_tail_fin_0_no_fillet,Mach 0.06 by AVL's Prandtl-Glauert rule,AVL,one,True,0.09331,-0.05033,-0.0356875,0.0753534,-0.08093,-0.0100325,0.000105,0.00017,0.000362075,7.55438e-05,0.0001,1.5e-05
+geometry-vtail.json,vtail47_it-5,Mach 0.35 by AVL's Prandtl-Glauert rule,AVL,written,True,0.11306,0.25513,-0.0189501,0.206213,0.18718,-0.0234825,0.004525,0.0154,0.00977334,0.00472507,0.01094,-0.0003975
+geometry-vtail.json,vtail47_it-5,Mach 0.35 by AVL's Prandtl-Glauert rule,AVL,one,True,0.108305,0.23097,-0.0383177,0.195093,0.17593,-0.0234325,0.00448,0.01451,0.00979209,0.00467848,0.0106,-0.00044

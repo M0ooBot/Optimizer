@@ -1,0 +1,212 @@
+{
+ "case": "Synthetic wing, tail, fin and V-tail for testing the tools. Not a real model.",
+ "report": "none",
+ "reference": {
+  "area_m2": 0.27,
+  "chord_m": 0.22857142857,
+  "span_m": 1.2,
+  "moment_point_m": [
+   0.08,
+   0,
+   -0.01
+  ]
+ },
+ "flow": {
+  "speed_m_s": 20,
+  "density_kg_m3": 1.225,
+  "kinematic_viscosity_m2_s": 0.000015,
+  "reynolds_mac": 304762,
+  "mach": 0.06
+ },
+ "surfaces": [
+  {
+   "name": "wing",
+   "symmetric": true,
+   "sections": [
+    {
+     "le_m": [
+      0,
+      0,
+      0
+     ],
+     "chord_m": 0.3,
+     "twist_deg": 0,
+     "airfoil": "naca4412"
+    },
+    {
+     "le_m": [
+      0.02,
+      0.2,
+      0
+     ],
+     "chord_m": 0.25,
+     "twist_deg": 0,
+     "airfoil": "naca4412"
+    },
+    {
+     "le_m": [
+      0.075,
+      0.6,
+      0.05
+     ],
+     "chord_m": 0.15,
+     "twist_deg": -3,
+     "airfoil": "naca2412"
+    }
+   ],
+   "incidence_pivot_m": [
+    0.075,
+    0,
+    0
+   ],
+   "tip": "square",
+   "control": {
+    "hinge_fraction": 0.75,
+    "span_fractions": [
+     0.33,
+     1
+    ]
+   }
+  },
+  {
+   "name": "tail",
+   "symmetric": true,
+   "sections": [
+    {
+     "le_m": [
+      0.8,
+      0,
+      0.1
+     ],
+     "chord_m": 0.14,
+     "twist_deg": 0,
+     "airfoil": "naca0010"
+    },
+    {
+     "le_m": [
+      0.83,
+      0.24,
+      0.1
+     ],
+     "chord_m": 0.09,
+     "twist_deg": 0,
+     "airfoil": "naca0010"
+    }
+   ],
+   "incidence_pivot_m": [
+    0.835,
+    0,
+    0.1
+   ],
+   "tip": "square",
+   "control": {
+    "hinge_fraction": 0.7,
+    "span_fractions": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "name": "fin",
+   "symmetric": false,
+   "sections": [
+    {
+     "le_m": [
+      0.95,
+      0,
+      0.13
+     ],
+     "chord_m": 0.15,
+     "twist_deg": 0,
+     "airfoil": "naca0009"
+    },
+    {
+     "le_m": [
+      1.02,
+      0,
+      0.33
+     ],
+     "chord_m": 0.08,
+     "twist_deg": 0,
+     "airfoil": "naca0009"
+    }
+   ],
+   "incidence_pivot_m": null,
+   "tip": "square",
+   "control": null
+  },
+  {
+   "name": "vee",
+   "symmetric": true,
+   "sections": [
+    {
+     "le_m": [
+      0.8,
+      0,
+      0.05
+     ],
+     "chord_m": 0.14,
+     "twist_deg": 1,
+     "airfoil": "naca2410"
+    },
+    {
+     "le_m": [
+      0.83,
+      0.2,
+      0.22
+     ],
+     "chord_m": 0.09,
+     "twist_deg": 1,
+     "airfoil": "naca2410"
+    }
+   ],
+   "incidence_pivot_m": [
+    0.835,
+    0,
+    0.05
+   ],
+   "tip": "square",
+   "control": null
+  }
+ ],
+ "body": null,
+ "configurations": [
+  {
+   "name": "wing",
+   "surfaces": [
+    "wing"
+   ],
+   "body": false,
+   "incidence_deg": {
+    "wing": 2
+   }
+  },
+  {
+   "name": "wing+tail+fin",
+   "surfaces": [
+    "wing",
+    "tail",
+    "fin"
+   ],
+   "body": false,
+   "incidence_deg": {
+    "wing": 2,
+    "tail": -3
+   }
+  },
+  {
+   "name": "wing+vee",
+   "surfaces": [
+    "wing",
+    "vee"
+   ],
+   "body": false,
+   "incidence_deg": {
+    "wing": 2,
+    "vee": -3
+   }
+  }
+ ],
+ "provenance": {}
+}

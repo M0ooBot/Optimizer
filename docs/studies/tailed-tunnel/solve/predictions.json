@@ -1,0 +1,46 @@
+{
+ "frozen": {
+  "predictions.csv": "414f8b97f8193715a37a3af44936ed8d8c8f55199075dfb599506a2c9875f546",
+  "slopes.csv": "c2dc4b171529e4c07fbd33c9fa27d52a2e1851d10f68ea26aae6a40a6deed8aa",
+  "upwash.csv": "54a98ba5ecbf7a4ba0825585fd1068e807992c308717b899d2257665c61828cd"
+ },
+ "source": {
+  "geometry.json": "dc1ce02a966e79f53224a8681b3821fdcee9fbfa840c8b8bedd5ffd04ab4e390",
+  "geometry-vtail.json": "cc328088d9c54b3716265a791a29e2e2a31e045c2450fe75f777b9d8f9988105"
+ },
+ "contours": {
+  "naca0009.dat": "967202b0723e47628e9c16b0dd32d0d43f8447c0cea9f78a64ee2a3be3ab836b",
+  "naca0018.dat": "f133374e23bc1f50a800016f916cc067fa370ae1156ecb64a7ac14fca1007b16",
+  "naca65-008-flat80.dat": "f86d3ebb04cfec5828ef78562528b138f9b76dfe208078465566f96d8ad1f107",
+  "naca65-008.dat": "637735228d363cbbbf23728e21d6932d8e65a47d60f9bc27f630e4cd52e6c831",
+  "naca65-110-flat80.dat": "ca2b26910e9f28f510a39b38255b278ed6810e6ec6d4f9a09fbd1e600672bc70",
+  "naca65-110-flat85.dat": "d1cde0d2a479df0c7543ceda834459e380ac1b5076d93f98ffd03dc2e848c89b",
+  "naca65-110.dat": "0fd83bdcd3ab209a7c488bcf0b1f041994665224edf1a9ae9b7fd561c27ede49",
+  "wing678-eta025.dat": "2084865e9f1b5dd4317ebe0dc35b763ac7d48750cb56524edb31b1a977813f43",
+  "wing678-eta050.dat": "52199faad06fa93330d7b1fe7c45d23a6355d01e88d16cc68683adb9403a561a",
+  "wing678-eta075.dat": "058cbfea15ed38b468dec43518a2bb2da8cfaa48c7a0e8d6f5aa7b7c8857c150"
+ },
+ "scripts": {
+  "aircraft.py": "768df0204eb566f9dbac8a889551fc09872e6acec373150f8143217a18bf72cd",
+  "avl_run.py": "85efa7083e4234b2a9fe713104a0954149a031c967af9a2142df2f762842eea1",
+  "flow5_deck.py": "66daf1d00d6ecd05eab130c380517c0b4ba8a8b79e687877aa7149a711b16062",
+  "mesh_study.py": "f31be8f77ab1ccc80857c6a6c2290ef4531b36d4dcdf3d6c7ccbcbec40fb058a",
+  "predict.py": "5daea25cc192eba4d0a1aaf8811f4568d76772c1d36657f351d0de919b9af1eb",
+  "prove_readback.py": "3990e5e4182d7f10860a372c1c56778fc85da8ea697aa697f0068a07d0b427ca",
+  "readback.py": "daab726fa087f94e11ca64e607c769cabf140bab4e73475a8575f1a3ebf7318f",
+  "section_check.py": "a410254312a38bb01010cd0fc86739f6ac956078c09e3b794d6ae97ff4d6d078",
+  "sensitivities.py": "0f27e02fc1d2c224a6edf1eb7ffe6642c7698426b0f7fb9026010f8d00a13da9",
+  "simple.py": "06478616fb9116a5e08ba09704fc53364878bfb22b75427e52574bede065f4b1",
+  "validate.py": "888cce91b9db4803ecd3dbc370ed743bc84ca909c386399c0e52e66e1e72e037",
+  "validate_b19.py": "cc80409e06f17bab192f8969118971f743ea0efdf9bddad9b279ab9f92853bcd",
+  "wake.py": "46b7c21a3754682bb063b23464ead69b7a1308c0ef608f575b9077f58a8b92bf"
+ },
+ "worker": "ecea0c0d0008e4baae697b80dc2e642f90971f0a2c4e9e284badaf29cb6e0423",
+ "avl": "fcdbc8dae2f2881861d12cae176c438df3fc98b063b2a1bcce56b81906e4f52a",
+ "readback": {
+  "runs": 2814,
+  "checks": 138250,
+  "failures": 0
+ },
+ "rows": 3496
+}
