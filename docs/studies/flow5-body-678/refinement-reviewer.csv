@@ -1,0 +1,15 @@
+configuration,strips,chord_panels,dCm_dCL,CL_per_degree,solved_by
+mid_set4_tail_off_no_fillet,1,16,0.01820,0.08476,reviewer
+mid_set4_tail_off_no_fillet,2,16,0.02061,0.08387,reviewer
+mid_set4_tail_off_no_fillet,3,16,0.02227,0.08337,reviewer
+mid_set4_tail_off_no_fillet,4,16,0.02340,0.08301,reviewer
+mid_set4_tail_off_no_fillet,2,24,0.01919,0.08425,reviewer
+mid_set4_tail_off_no_fillet,1,32,0.01707,0.08496,reviewer
+wing_alone,1,16,-0.00389,0.08265,reviewer
+wing_alone,2,16,-0.00212,0.08182,reviewer
+wing_alone,4,16,0.00010,0.08103,reviewer
+wing_alone,1,32,-0.00505,0.08291,reviewer
+mid_set4_tail_off_no_fillet,2,32,0.01845,0.08439,reviewer
+wing_alone,2,32,-0.00388,0.08237,reviewer
+mid_set4_tail_fin_-4_no_fillet,3,16,-0.13425,0.08972,reviewer
+mid_set4_tail_fin_-4_no_fillet,2,24,-0.13554,0.09064,reviewer

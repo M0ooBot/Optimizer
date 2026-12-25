@@ -37,3 +37,11 @@
 - As in `../tailed-tunnel/compare.py`: measured points from −4° to 8°, free-air incidence, 0.16° of extra upwash at the tail per unit of lift. The effect of that upwash comes from the difference between 322 and 323.
 - Against flow5 with no body, flow5 with the Munk term, AVL with `CLAF` 1 and the Munk term, and the tunnel. Those numbers are read from `../tailed-tunnel/comparison.csv`.
 - **The question:** is the error in dCm/dCL smaller with the real body than with the Munk term, tail off and tail on?
+
+---
+
+## Added after review, 25 December 2026
+
+**The mesh rule above was found wanting.** Everything above this line is as it was committed before the comparison, and the frozen predictions still follow it.
+
+Halving only the strips does not converge without a tail. The moment depends on the ratio of strip width to panel length, so extrapolating in strips alone moved dCm/dCL by about 0.005. Halving both together moves it by less than 0.0003. The README now leads with that for 186 and 321. Tail on, only 323 was checked on finer meshes, by the reviewer, and never with both halved.
