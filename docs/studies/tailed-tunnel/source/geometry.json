@@ -1,0 +1,1263 @@
+{
+ "case": "NACA Report 678: tapered wing, round fuselage, elliptical tail, three tail settings",
+ "report": "NACA Report 678 (Sherman, 1939). Wing and fuselage from NACA Report 540 (Jacobs and Ward, 1935).",
+ "axes": "x aft from fuselage station 0, y starboard, z up. Station 0 is 0.156 in behind the nose.",
+ "reference": {
+  "area_m2": 0.096774,
+  "chord_m": 0.127,
+  "span_m": 0.762,
+  "moment_point_m": [
+   0.127,
+   0.0,
+   0.0
+  ]
+ },
+ "flow": {
+  "speed_m_s": 21.3,
+  "density_kg_m3": 22.3,
+  "kinematic_viscosity_m2_s": 8.726e-07,
+  "reynolds_mac": 3100000.0,
+  "reynolds_chord_m": 0.127,
+  "mach": 0.06
+ },
+ "wall_interference": {
+  "tunnel": "closed circular throat, 60 in diameter; no correction applied to any published lift, angle or moment",
+  "wing_upwash_deg_per_CL": 0.38,
+  "wing_source": "Report 416 p. 312: alpha = alpha_T + 57.3 CL S / (2 pi D^2)",
+  "extra_upwash_at_tail_deg_per_CL": 0.16,
+  "extra_upwash_at_tail_range": [
+   0.13,
+   0.17
+  ],
+  "tail_source": "Computed for a circular tunnel two ways, by ../geometry-review/wall_upwash.py and by the closed form in check_geometry.py: 0.15 at the tail quarter chord, 0.17 at three-quarter chord. The low end is the square-tunnel chart, Report 547 fig. 15",
+  "extra_upwash_at_wing_three_quarter_chord_deg_per_CL": 0.03
+ },
+ "zero_lift_offset_deg": {
+  "value": 0.25,
+  "basis": "The symmetrical combinations 314 and 325 lift at zero angle, by about this much. Compare slopes and increments, or fit an intercept"
+ },
+ "surfaces": [
+  {
+   "name": "wing_mid",
+   "symmetric": true,
+   "sections": [
+    {
+     "le_m": [
+      0.0846645,
+      0.0,
+      0.0
+     ],
+     "chord_m": 0.1693418,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0018.dat"
+    },
+    {
+     "le_m": [
+      0.0899573,
+      0.09525,
+      0.0
+     ],
+     "chord_m": 0.1481709,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/wing678-eta025.dat"
+    },
+    {
+     "le_m": [
+      0.09525,
+      0.1905,
+      0.0
+     ],
+     "chord_m": 0.127,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/wing678-eta050.dat"
+    },
+    {
+     "le_m": [
+      0.1005427,
+      0.28575,
+      0.0
+     ],
+     "chord_m": 0.1058291,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/wing678-eta075.dat"
+    },
+    {
+     "le_m": [
+      0.1058355,
+      0.381,
+      0.0
+     ],
+     "chord_m": 0.0846582,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    }
+   ],
+   "incidence_pivot_m": [
+    0.127,
+    0.0,
+    0.0
+   ],
+   "tip": "not stated; drawn square in plan",
+   "control": null
+  },
+  {
+   "name": "wing_high",
+   "symmetric": true,
+   "sections": [
+    {
+     "le_m": [
+      0.0846645,
+      0.0,
+      0.02794
+     ],
+     "chord_m": 0.1693418,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0018.dat"
+    },
+    {
+     "le_m": [
+      0.0899573,
+      0.09525,
+      0.02794
+     ],
+     "chord_m": 0.1481709,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/wing678-eta025.dat"
+    },
+    {
+     "le_m": [
+      0.09525,
+      0.1905,
+      0.02794
+     ],
+     "chord_m": 0.127,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/wing678-eta050.dat"
+    },
+    {
+     "le_m": [
+      0.1005427,
+      0.28575,
+      0.02794
+     ],
+     "chord_m": 0.1058291,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/wing678-eta075.dat"
+    },
+    {
+     "le_m": [
+      0.1058355,
+      0.381,
+      0.02794
+     ],
+     "chord_m": 0.0846582,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    }
+   ],
+   "incidence_pivot_m": [
+    0.127,
+    0.0,
+    0.02794
+   ],
+   "tip": "not stated; drawn square in plan",
+   "control": null
+  },
+  {
+   "name": "wing_low",
+   "symmetric": true,
+   "sections": [
+    {
+     "le_m": [
+      0.0846645,
+      0.0,
+      -0.02794
+     ],
+     "chord_m": 0.1693418,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0018.dat"
+    },
+    {
+     "le_m": [
+      0.0899573,
+      0.09525,
+      -0.02794
+     ],
+     "chord_m": 0.1481709,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/wing678-eta025.dat"
+    },
+    {
+     "le_m": [
+      0.09525,
+      0.1905,
+      -0.02794
+     ],
+     "chord_m": 0.127,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/wing678-eta050.dat"
+    },
+    {
+     "le_m": [
+      0.1005427,
+      0.28575,
+      -0.02794
+     ],
+     "chord_m": 0.1058291,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/wing678-eta075.dat"
+    },
+    {
+     "le_m": [
+      0.1058355,
+      0.381,
+      -0.02794
+     ],
+     "chord_m": 0.0846582,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    }
+   ],
+   "incidence_pivot_m": [
+    0.127,
+    0.0,
+    -0.02794
+   ],
+   "tip": "not stated; drawn square in plan",
+   "control": null
+  },
+  {
+   "name": "htail",
+   "symmetric": true,
+   "sections": [
+    {
+     "le_m": [
+      0.4288084,
+      0.0,
+      0.0
+     ],
+     "chord_m": 0.0791916,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    },
+    {
+     "le_m": [
+      0.4295318,
+      0.0254,
+      0.0
+     ],
+     "chord_m": 0.0778764,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    },
+    {
+     "le_m": [
+      0.431779,
+      0.0508,
+      0.0
+     ],
+     "chord_m": 0.0737906,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    },
+    {
+     "le_m": [
+      0.4358303,
+      0.0762,
+      0.0
+     ],
+     "chord_m": 0.0664246,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    },
+    {
+     "le_m": [
+      0.4393902,
+      0.09144,
+      0.0
+     ],
+     "chord_m": 0.0599519,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    },
+    {
+     "le_m": [
+      0.4432659,
+      0.10414,
+      0.0
+     ],
+     "chord_m": 0.0529052,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    },
+    {
+     "le_m": [
+      0.4472294,
+      0.1143,
+      0.0
+     ],
+     "chord_m": 0.0456988,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    },
+    {
+     "le_m": [
+      0.4509769,
+      0.12192,
+      0.0
+     ],
+     "chord_m": 0.0388853,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    },
+    {
+     "le_m": [
+      0.4549417,
+      0.12827,
+      0.0
+     ],
+     "chord_m": 0.0316766,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    },
+    {
+     "le_m": [
+      0.4591422,
+      0.13335,
+      0.0
+     ],
+     "chord_m": 0.0240392,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    },
+    {
+     "le_m": [
+      0.4629584,
+      0.136652,
+      0.0
+     ],
+     "chord_m": 0.0171007,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    },
+    {
+     "le_m": [
+      0.4665095,
+      0.138684,
+      0.0
+     ],
+     "chord_m": 0.0106443,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    }
+   ],
+   "incidence_pivot_m": [
+    0.4489958,
+    0.0,
+    0.0
+   ],
+   "tip": "elliptical planform, chord goes to zero at 5.51 in; model stops at 5.46 in",
+   "control": null
+  },
+  {
+   "name": "fin",
+   "symmetric": false,
+   "sections": [
+    {
+     "le_m": [
+      0.4288084,
+      0.0,
+      0.0
+     ],
+     "chord_m": 0.0791916,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    },
+    {
+     "le_m": [
+      0.4295318,
+      0.0,
+      0.0254
+     ],
+     "chord_m": 0.0778764,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    },
+    {
+     "le_m": [
+      0.431779,
+      0.0,
+      0.0508
+     ],
+     "chord_m": 0.0737906,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    },
+    {
+     "le_m": [
+      0.4358303,
+      0.0,
+      0.0762
+     ],
+     "chord_m": 0.0664246,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    },
+    {
+     "le_m": [
+      0.4393902,
+      0.0,
+      0.09144
+     ],
+     "chord_m": 0.0599519,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    },
+    {
+     "le_m": [
+      0.4432659,
+      0.0,
+      0.10414
+     ],
+     "chord_m": 0.0529052,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    },
+    {
+     "le_m": [
+      0.4472294,
+      0.0,
+      0.1143
+     ],
+     "chord_m": 0.0456988,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    },
+    {
+     "le_m": [
+      0.4509769,
+      0.0,
+      0.12192
+     ],
+     "chord_m": 0.0388853,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    },
+    {
+     "le_m": [
+      0.4549417,
+      0.0,
+      0.12827
+     ],
+     "chord_m": 0.0316766,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    },
+    {
+     "le_m": [
+      0.4591422,
+      0.0,
+      0.13335
+     ],
+     "chord_m": 0.0240392,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    },
+    {
+     "le_m": [
+      0.4629584,
+      0.0,
+      0.136652
+     ],
+     "chord_m": 0.0171007,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    },
+    {
+     "le_m": [
+      0.4665095,
+      0.0,
+      0.138684
+     ],
+     "chord_m": 0.0106443,
+     "twist_deg": 0.0,
+     "airfoil": "airfoils/naca0009.dat"
+    }
+   ],
+   "incidence_pivot_m": null,
+   "tip": "same panel as one side of the horizontal tail",
+   "control": null
+  }
+ ],
+ "body": {
+  "stations": [
+   {
+    "x_m": -0.0039624,
+    "z_m": 0.0,
+    "width_m": 0.0,
+    "height_m": 0.0
+   },
+   {
+    "x_m": 0.0,
+    "z_m": 0.0,
+    "width_m": 0.0196088,
+    "height_m": 0.0196088
+   },
+   {
+    "x_m": 0.00635,
+    "z_m": 0.0,
+    "width_m": 0.0315468,
+    "height_m": 0.0315468
+   },
+   {
+    "x_m": 0.0127,
+    "z_m": 0.0,
+    "width_m": 0.0399288,
+    "height_m": 0.0399288
+   },
+   {
+    "x_m": 0.0254,
+    "z_m": 0.0,
+    "width_m": 0.0519176,
+    "height_m": 0.0519176
+   },
+   {
+    "x_m": 0.0508,
+    "z_m": 0.0,
+    "width_m": 0.06731,
+    "height_m": 0.06731
+   },
+   {
+    "x_m": 0.1016,
+    "z_m": 0.0,
+    "width_m": 0.0822452,
+    "height_m": 0.0822452
+   },
+   {
+    "x_m": 0.1524,
+    "z_m": 0.0,
+    "width_m": 0.086614,
+    "height_m": 0.086614
+   },
+   {
+    "x_m": 0.2032,
+    "z_m": 0.0,
+    "width_m": 0.087376,
+    "height_m": 0.087376
+   },
+   {
+    "x_m": 0.254,
+    "z_m": 0.0,
+    "width_m": 0.0865124,
+    "height_m": 0.0865124
+   },
+   {
+    "x_m": 0.3048,
+    "z_m": 0.0,
+    "width_m": 0.0830072,
+    "height_m": 0.0830072
+   },
+   {
+    "x_m": 0.3556,
+    "z_m": 0.0,
+    "width_m": 0.075946,
+    "height_m": 0.075946
+   },
+   {
+    "x_m": 0.4064,
+    "z_m": 0.0,
+    "width_m": 0.0639064,
+    "height_m": 0.0639064
+   },
+   {
+    "x_m": 0.4318,
+    "z_m": 0.0,
+    "width_m": 0.055118,
+    "height_m": 0.055118
+   },
+   {
+    "x_m": 0.4572,
+    "z_m": 0.0,
+    "width_m": 0.0431292,
+    "height_m": 0.0431292
+   },
+   {
+    "x_m": 0.4826,
+    "z_m": 0.0,
+    "width_m": 0.0254,
+    "height_m": 0.0254
+   },
+   {
+    "x_m": 0.4953,
+    "z_m": 0.0,
+    "width_m": 0.0139192,
+    "height_m": 0.0139192
+   },
+   {
+    "x_m": 0.508,
+    "z_m": 0.0,
+    "width_m": 0.0,
+    "height_m": 0.0
+   }
+  ]
+ },
+ "configurations": [
+  {
+   "name": "wing_alone",
+   "report_id": "wing alone",
+   "surfaces": [
+    "wing_mid"
+   ],
+   "body": false,
+   "incidence_deg": {},
+   "report_alpha_minus_body_alpha_deg": 0,
+   "moment_point_m": [
+    0.127,
+    0.0,
+    0.0
+   ],
+   "report_features_not_modelled": [
+    "two support struts and a sting under the wing"
+   ]
+  },
+  {
+   "name": "body_alone",
+   "report_id": "round fuselage alone",
+   "surfaces": [],
+   "body": true,
+   "incidence_deg": {},
+   "report_alpha_minus_body_alpha_deg": 0,
+   "moment_point_m": [
+    0.127,
+    0.0,
+    0.0
+   ],
+   "report_features_not_modelled": [
+    "fuselage mounting"
+   ]
+  },
+  {
+   "name": "mid_tail_off_no_fillet",
+   "report_id": "186",
+   "surfaces": [
+    "wing_mid"
+   ],
+   "body": true,
+   "incidence_deg": {},
+   "report_alpha_minus_body_alpha_deg": 0,
+   "moment_point_m": [
+    0.127,
+    0.0,
+    0.0
+   ],
+   "report_features_not_modelled": [
+    "two support struts and a sting under the wing"
+   ]
+  },
+  {
+   "name": "mid_set4_tail_off_no_fillet",
+   "report_id": "321",
+   "surfaces": [
+    "wing_mid"
+   ],
+   "body": true,
+   "incidence_deg": {
+    "wing_mid": 4
+   },
+   "report_alpha_minus_body_alpha_deg": 4,
+   "moment_point_m": [
+    0.127,
+    0.0,
+    0.0
+   ],
+   "report_features_not_modelled": [
+    "two support struts and a sting under the wing"
+   ]
+  },
+  {
+   "name": "mid_set4_tail_fin_0_no_fillet",
+   "report_id": "322",
+   "surfaces": [
+    "wing_mid",
+    "htail",
+    "fin"
+   ],
+   "body": true,
+   "incidence_deg": {
+    "wing_mid": 4,
+    "htail": 4
+   },
+   "report_alpha_minus_body_alpha_deg": 4,
+   "moment_point_m": [
+    0.127,
+    0.0,
+    0.0
+   ],
+   "report_features_not_modelled": [
+    "very small fillets at the tail root",
+    "two support struts and a sting under the wing"
+   ]
+  },
+  {
+   "name": "mid_set4_tail_fin_-4_no_fillet",
+   "report_id": "323",
+   "surfaces": [
+    "wing_mid",
+    "htail",
+    "fin"
+   ],
+   "body": true,
+   "incidence_deg": {
+    "wing_mid": 4,
+    "htail": 0
+   },
+   "report_alpha_minus_body_alpha_deg": 4,
+   "moment_point_m": [
+    0.127,
+    0.0,
+    0.0
+   ],
+   "report_features_not_modelled": [
+    "very small fillets at the tail root",
+    "two support struts and a sting under the wing"
+   ]
+  },
+  {
+   "name": "mid_tail_off",
+   "report_id": "230",
+   "surfaces": [
+    "wing_mid"
+   ],
+   "body": true,
+   "incidence_deg": {},
+   "report_alpha_minus_body_alpha_deg": 0,
+   "moment_point_m": [
+    0.127,
+    0.0,
+    0.0
+   ],
+   "report_features_not_modelled": [
+    "tapered plaster wing-root fillets",
+    "two support struts and a sting under the wing"
+   ]
+  },
+  {
+   "name": "mid_tail_0",
+   "report_id": "325",
+   "surfaces": [
+    "wing_mid",
+    "htail"
+   ],
+   "body": true,
+   "incidence_deg": {
+    "htail": 0
+   },
+   "report_alpha_minus_body_alpha_deg": 0,
+   "moment_point_m": [
+    0.127,
+    0.0,
+    0.0
+   ],
+   "report_features_not_modelled": [
+    "tapered plaster wing-root fillets",
+    "very small fillets at the tail root",
+    "two support struts and a sting under the wing"
+   ]
+  },
+  {
+   "name": "mid_tail_fin_0",
+   "report_id": "314",
+   "surfaces": [
+    "wing_mid",
+    "htail",
+    "fin"
+   ],
+   "body": true,
+   "incidence_deg": {
+    "htail": 0
+   },
+   "report_alpha_minus_body_alpha_deg": 0,
+   "moment_point_m": [
+    0.127,
+    0.0,
+    0.0
+   ],
+   "report_features_not_modelled": [
+    "tapered plaster wing-root fillets",
+    "very small fillets at the tail root",
+    "two support struts and a sting under the wing"
+   ]
+  },
+  {
+   "name": "mid_tail_fin_-4",
+   "report_id": "315",
+   "surfaces": [
+    "wing_mid",
+    "htail",
+    "fin"
+   ],
+   "body": true,
+   "incidence_deg": {
+    "htail": -4
+   },
+   "report_alpha_minus_body_alpha_deg": 0,
+   "moment_point_m": [
+    0.127,
+    0.0,
+    0.0
+   ],
+   "report_features_not_modelled": [
+    "tapered plaster wing-root fillets",
+    "very small fillets at the tail root",
+    "two support struts and a sting under the wing"
+   ]
+  },
+  {
+   "name": "high_tail_off",
+   "report_id": "306",
+   "surfaces": [
+    "wing_high"
+   ],
+   "body": true,
+   "incidence_deg": {},
+   "report_alpha_minus_body_alpha_deg": 0,
+   "moment_point_m": [
+    0.127,
+    0.0,
+    0.02794
+   ],
+   "report_features_not_modelled": [
+    "tapered plaster wing-root fillets",
+    "two support struts and a sting under the wing"
+   ]
+  },
+  {
+   "name": "high_tail_0",
+   "report_id": "312",
+   "surfaces": [
+    "wing_high",
+    "htail"
+   ],
+   "body": true,
+   "incidence_deg": {
+    "htail": 0
+   },
+   "report_alpha_minus_body_alpha_deg": 0,
+   "moment_point_m": [
+    0.127,
+    0.0,
+    0.02794
+   ],
+   "report_features_not_modelled": [
+    "tapered plaster wing-root fillets",
+    "very small fillets at the tail root",
+    "two support struts and a sting under the wing"
+   ]
+  },
+  {
+   "name": "high_tail_-4",
+   "report_id": "326",
+   "surfaces": [
+    "wing_high",
+    "htail"
+   ],
+   "body": true,
+   "incidence_deg": {
+    "htail": -4
+   },
+   "report_alpha_minus_body_alpha_deg": 0,
+   "moment_point_m": [
+    0.127,
+    0.0,
+    0.02794
+   ],
+   "report_features_not_modelled": [
+    "tapered plaster wing-root fillets",
+    "very small fillets at the tail root",
+    "two support struts and a sting under the wing"
+   ]
+  },
+  {
+   "name": "high_tail_+4",
+   "report_id": "327",
+   "surfaces": [
+    "wing_high",
+    "htail"
+   ],
+   "body": true,
+   "incidence_deg": {
+    "htail": 4
+   },
+   "report_alpha_minus_body_alpha_deg": 0,
+   "moment_point_m": [
+    0.127,
+    0.0,
+    0.02794
+   ],
+   "report_features_not_modelled": [
+    "tapered plaster wing-root fillets",
+    "very small fillets at the tail root",
+    "two support struts and a sting under the wing"
+   ]
+  },
+  {
+   "name": "low_tail_off",
+   "report_id": "307",
+   "surfaces": [
+    "wing_low"
+   ],
+   "body": true,
+   "incidence_deg": {},
+   "report_alpha_minus_body_alpha_deg": 0,
+   "moment_point_m": [
+    0.127,
+    0.0,
+    -0.02794
+   ],
+   "report_features_not_modelled": [
+    "tapered plaster wing-root fillets",
+    "two support struts and a sting under the wing"
+   ]
+  },
+  {
+   "name": "low_tail_0",
+   "report_id": "313",
+   "surfaces": [
+    "wing_low",
+    "htail"
+   ],
+   "body": true,
+   "incidence_deg": {
+    "htail": 0
+   },
+   "report_alpha_minus_body_alpha_deg": 0,
+   "moment_point_m": [
+    0.127,
+    0.0,
+    -0.02794
+   ],
+   "report_features_not_modelled": [
+    "tapered plaster wing-root fillets",
+    "very small fillets at the tail root",
+    "two support struts and a sting under the wing"
+   ]
+  },
+  {
+   "name": "low_tail_-4",
+   "report_id": "328",
+   "surfaces": [
+    "wing_low",
+    "htail"
+   ],
+   "body": true,
+   "incidence_deg": {
+    "htail": -4
+   },
+   "report_alpha_minus_body_alpha_deg": 0,
+   "moment_point_m": [
+    0.127,
+    0.0,
+    -0.02794
+   ],
+   "report_features_not_modelled": [
+    "tapered plaster wing-root fillets",
+    "very small fillets at the tail root",
+    "two support struts and a sting under the wing"
+   ]
+  },
+  {
+   "name": "low_tail_+4",
+   "report_id": "330",
+   "surfaces": [
+    "wing_low",
+    "htail"
+   ],
+   "body": true,
+   "incidence_deg": {
+    "htail": 4
+   },
+   "report_alpha_minus_body_alpha_deg": 0,
+   "moment_point_m": [
+    0.127,
+    0.0,
+    -0.02794
+   ],
+   "report_features_not_modelled": [
+    "tapered plaster wing-root fillets",
+    "very small fillets at the tail root",
+    "two support struts and a sting under the wing"
+   ]
+  },
+  {
+   "name": "low_tail_off_no_fillet",
+   "report_id": "187",
+   "surfaces": [
+    "wing_low"
+   ],
+   "body": true,
+   "incidence_deg": {},
+   "report_alpha_minus_body_alpha_deg": 0,
+   "moment_point_m": [
+    0.127,
+    0.0,
+    -0.02794
+   ],
+   "report_features_not_modelled": [
+    "two support struts and a sting under the wing"
+   ]
+  },
+  {
+   "name": "low_tail_-4_no_fillet",
+   "report_id": "329",
+   "surfaces": [
+    "wing_low",
+    "htail"
+   ],
+   "body": true,
+   "incidence_deg": {
+    "htail": -4
+   },
+   "report_alpha_minus_body_alpha_deg": 0,
+   "moment_point_m": [
+    0.127,
+    0.0,
+    -0.02794
+   ],
+   "report_features_not_modelled": [
+    "very small fillets at the tail root",
+    "two support struts and a sting under the wing"
+   ]
+  }
+ ],
+ "sensitivities": [
+  {
+   "what": "wing quarter-chord station",
+   "nominal_in": 5.0,
+   "low_in": 4.95,
+   "high_in": 5.05,
+   "basis": "Report 540 measures the quarter point from station 0, and its fig. 1 scales to 5.00. Report 678 says 'quarter-length point', which from the nose would be 4.883; the drawing rules that out. Move the wing and the moment point together, the tail stays put."
+  },
+  {
+   "what": "wing dihedral",
+   "nominal_deg": 0.0,
+   "low_deg": -0.5,
+   "high_deg": 0.5,
+   "basis": "never stated; the front-view sketches in Report 678 table V are straight"
+  },
+  {
+   "what": "horizontal tail x",
+   "nominal_in": 0.0,
+   "low_in": -0.03,
+   "high_in": 0.03,
+   "basis": "assumed model tolerance; both drawings put the trailing edge at the fuselage tip"
+  },
+  {
+   "what": "tail setting",
+   "nominal_deg": 0.0,
+   "low_deg": -0.1,
+   "high_deg": 0.1,
+   "basis": "assumed; the report gives no setting tolerance"
+  },
+  {
+   "what": "high and low wing height k/c",
+   "nominal": 0.22,
+   "low": 0.215,
+   "high": 0.225,
+   "basis": "printed rounding"
+  }
+ ],
+ "provenance": {
+  "reference.area_m2": {
+   "value_as_printed": "150",
+   "units": "sq in",
+   "page": "678 p. 1 and 3; 540 p. 3",
+   "figure_or_table": "text",
+   "how": "printed",
+   "uncertainty": "exact by definition"
+  },
+  "reference.chord_m": {
+   "value_as_printed": "5",
+   "units": "in",
+   "page": "678 p. 3",
+   "figure_or_table": "text: 'the mean chord of 5 inches'",
+   "how": "printed",
+   "uncertainty": "exact by definition. This is S/b, not the 5.185 in aerodynamic mean chord"
+  },
+  "reference.span_m": {
+   "value_as_printed": "30.00",
+   "units": "in",
+   "page": "540 p. 19",
+   "figure_or_table": "fig. 18",
+   "how": "printed",
+   "uncertainty": "0.005 in"
+  },
+  "reference.moment_point_m": {
+   "value_as_printed": "quarter-chord axis of the wing",
+   "units": "",
+   "page": "540 p. 8; 678 p. 4",
+   "figure_or_table": "text",
+   "how": "derived",
+   "uncertainty": "x: 0.05 in. Moves with the wing, so every configuration carries its own moment_point_m"
+  },
+  "flow.reynolds_mac": {
+   "value_as_printed": "approximately 3,100,000",
+   "units": "",
+   "page": "678 p. 2",
+   "figure_or_table": "text",
+   "how": "printed",
+   "uncertainty": "about 3 percent; based on the 5 in chord"
+  },
+  "flow.speed_m_s": {
+   "value_as_printed": "69.7 ft/s at 3,090,000 and 20.5 atm",
+   "units": "",
+   "page": "627 p. 9",
+   "figure_or_table": "fig. 18",
+   "how": "derived",
+   "uncertainty": "3 percent; an earlier test of this wing alone, scaled to 3,100,000"
+  },
+  "flow.density_kg_m3": {
+   "value_as_printed": "20.5 atm",
+   "units": "",
+   "page": "627 p. 9",
+   "figure_or_table": "fig. 18",
+   "how": "assumed",
+   "uncertainty": "10 percent; tank temperature near 45 C assumed to match Re. No effect on inviscid coefficients"
+  },
+  "flow.mach": {
+   "value_as_printed": "",
+   "units": "",
+   "page": "",
+   "figure_or_table": "",
+   "how": "derived",
+   "uncertainty": "0.005"
+  },
+  "surfaces.wing_*.sections.chord_m": {
+   "value_as_printed": "6.667 and 3.333",
+   "units": "in",
+   "page": "540 p. 19",
+   "figure_or_table": "fig. 18",
+   "how": "printed",
+   "uncertainty": "0.0005 in"
+  },
+  "surfaces.wing_*.sections.le_m.x": {
+   "value_as_printed": "1.667 and 0.833 ahead of the line of quarter-chord points",
+   "units": "in",
+   "page": "540 p. 19",
+   "figure_or_table": "fig. 18",
+   "how": "printed",
+   "uncertainty": "0.0005 in relative to the quarter-chord line"
+  },
+  "surfaces.wing_*.sections.le_m.x origin": {
+   "value_as_printed": "d/c = 0; quarter point is 'one-quarter of the distance from the zero station to the tail'",
+   "units": "",
+   "page": "678 table V; 540 p. 7",
+   "figure_or_table": "text",
+   "how": "derived",
+   "uncertainty": "0.05 in, scaled from 540 fig. 1"
+  },
+  "surfaces.wing_high.sections.le_m.z": {
+   "value_as_printed": "k/c = 0.22",
+   "units": "of 5 in",
+   "page": "678 p. 9 and 10",
+   "figure_or_table": "table V",
+   "how": "printed",
+   "uncertainty": "0.025 in"
+  },
+  "surfaces.wing_low.sections.le_m.z": {
+   "value_as_printed": "k/c = -0.22",
+   "units": "of 5 in",
+   "page": "678 p. 9 and 10",
+   "figure_or_table": "table V",
+   "how": "printed",
+   "uncertainty": "0.025 in"
+  },
+  "surfaces.wing_*.sections.airfoil": {
+   "value_as_printed": "N.A.C.A. 0018 root, 0009 tip; 'straight-line elements were used between corresponding points'",
+   "units": "",
+   "page": "678 p. 1; 540 p. 3; 627 p. 2",
+   "figure_or_table": "text",
+   "how": "printed",
+   "uncertainty": "15.0 percent thick at mid semispan. Linear t/c, 13.5 percent there, is ruled out"
+  },
+  "surfaces.wing_*.sections.twist_deg": {
+   "value_as_printed": "0",
+   "units": "deg",
+   "page": "627 p. 17",
+   "figure_or_table": "table I, wing 0018-09",
+   "how": "printed",
+   "uncertainty": ""
+  },
+  "surfaces.wing_*.dihedral": {
+   "value_as_printed": "",
+   "units": "",
+   "page": "",
+   "figure_or_table": "",
+   "how": "assumed",
+   "uncertainty": "0.5 deg, see sensitivities"
+  },
+  "surfaces.htail.sections.le_m": {
+   "value_as_printed": "y1, y2 table; line of points 0.45c from the trailing edge",
+   "units": "in",
+   "page": "678 p. 2",
+   "figure_or_table": "fig. 4",
+   "how": "printed",
+   "uncertainty": "0.001 in. Built from the ellipse 3.118 sqrt(1 - (x/5.51)^2), which reproduces every printed ordinate"
+  },
+  "surfaces.htail.sections.le_m.x origin": {
+   "value_as_printed": "trailing edge at the fuselage tail tip",
+   "units": "",
+   "page": "678 p. 2; TN 642 fig. 4",
+   "figure_or_table": "fig. 4",
+   "how": "derived",
+   "uncertainty": "0.03 in"
+  },
+  "surfaces.htail.sections.le_m.z": {
+   "value_as_printed": "'their location on the fuselage axis'",
+   "units": "",
+   "page": "678 p. 2",
+   "figure_or_table": "text",
+   "how": "printed",
+   "uncertainty": "0.02 in assumed"
+  },
+  "surfaces.htail.sections.airfoil": {
+   "value_as_printed": "N.A.C.A. 0009",
+   "units": "",
+   "page": "678 p. 2",
+   "figure_or_table": "fig. 4",
+   "how": "printed",
+   "uncertainty": ""
+  },
+  "surfaces.htail.incidence_pivot_m": {
+   "value_as_printed": "2.323 ahead of the fuselage tail tip",
+   "units": "in",
+   "page": "678 p. 2",
+   "figure_or_table": "fig. 4",
+   "how": "printed",
+   "uncertainty": "0.001 in"
+  },
+  "surfaces.fin.sections": {
+   "value_as_printed": "'the vertical surface is identical with each of the horizontal surfaces'",
+   "units": "",
+   "page": "678 p. 2",
+   "figure_or_table": "text",
+   "how": "printed",
+   "uncertainty": ""
+  },
+  "body.stations": {
+   "value_as_printed": "round fuselage diameters",
+   "units": "in",
+   "page": "540 p. 3",
+   "figure_or_table": "fuselage dimensions table",
+   "how": "printed",
+   "uncertainty": "0.001 in"
+  },
+  "configurations.incidence_deg": {
+   "value_as_printed": "i_s relative to the wing; i_w relative to the body axis",
+   "units": "deg",
+   "page": "678 p. 4, 9, 10",
+   "figure_or_table": "table V",
+   "how": "printed",
+   "uncertainty": "0.1 deg assumed. JSON values are relative to the body axis, so with i_w = 4 the tail value is i_s + 4. No fillets on 186, 187, 321 to 323 and 329: read from the missing remark and the table V diagrams"
+  }
+ }
+}

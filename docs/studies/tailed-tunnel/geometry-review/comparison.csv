@@ -1,0 +1,633 @@
+case,item,reviewer,builder,unit,builder_minus_reviewer,tolerance,result,note
+678,wing_area,150.0,150.0,in^2,0.0,0.05,ok,
+678,wing_span,30.0,30.0,in,0.0,0.005,ok,
+678,ref_chord,5.0,5.0,in,0.0,0.001,ok,
+678,wing_root_chord,6.667,6.667,in,0.0,0.001,ok,
+678,wing_tip_chord,3.333,3.333,in,0.0,0.001,ok,
+678,planform area from chords,150.0,150.0,in^2,0.0,0.05,ok,
+678,wing_root_le_ahead_of_qc_line,1.667,1.66675,in,-0.00025,0.001,ok,
+678,wing_tip_le_ahead_of_qc_line,0.833,0.83325,in,0.00025,0.001,ok,
+678,wing_sweep_quarter_chord,0.0,2e-05,deg,2e-05,0.1,ok,
+678,wing_dihedral,0.0,0.0,deg,0.0,0.5,ok,not stated; 0 scaled from the table V sketches
+678,wing twist,0.0,0.0,deg,0.0,0.1,ok,Report 627 table I: aerodynamic twist 0 for this wing
+678,moment_point_x_station,5.0,5.0,in,0.0,0.12,ok,
+678,tail_span,11.02,10.92,in,-0.1,0.01,DIFFERS,builder stops the ellipse at 5.46 in to avoid a zero chord
+678,tail_area,27.0,26.86507,in^2,-0.13493,0.05,DIFFERS,straight segments inside the ellipse; 0.5 percent low
+678,tail_line_d_station,18.597,18.597,in,-0.0,0.005,ok,
+678,tail line spread along the span,0.0,0.0,in,0.0,0.002,ok,
+678,tail_pivot_ahead_of_tail_end,2.323,2.323,in,0.0,0.001,ok,
+678,tail_pivot_z,0.0,0.0,in,0.0,0.03,ok,
+678,tail_arm_moment_point_to_pivot,12.677,12.677,in,0.0,0.12,ok,
+678,"body diameters, largest error over 18 stations",0.0,0.0,in,0.0,0.001,ok,
+678,reynolds,3100000.0,3100000.0,-,0.0,100000.0,ok,
+678,"mach from 69.7 ft/s (Report 627 fig. 18, this wing)",0.06158,0.06,-,-0.00158,0.005,ok,
+678,186 wing height k,0.0,0.0,in,0.0,0.001,ok,
+678,"186 moment point to wing quarter-chord axis, x and z",0.0,0.0,in,0.0,0.001,ok,
+678,186 wing setting to body,0.0,0.0,deg,0.0,0,ok,
+678,186 report alpha minus body alpha,0.0,0.0,deg,0.0,0,ok,
+678,186 has horizontal tail,False,False,,,0,ok,
+678,186 has fin,False,False,,,0,ok,
+678,186 fillet flagged,False,False,,,0,ok,
+678,321 wing height k,0.0,0.0,in,0.0,0.001,ok,
+678,"321 moment point to wing quarter-chord axis, x and z",0.0,0.0,in,0.0,0.001,ok,
+678,321 wing setting to body,4.0,4.0,deg,0.0,0,ok,
+678,321 report alpha minus body alpha,4.0,4.0,deg,0.0,0,ok,
+678,321 has horizontal tail,False,False,,,0,ok,
+678,321 has fin,False,False,,,0,ok,
+678,321 fillet flagged,False,False,,,0,ok,
+678,322 wing height k,0.0,0.0,in,0.0,0.001,ok,
+678,"322 moment point to wing quarter-chord axis, x and z",0.0,0.0,in,0.0,0.001,ok,
+678,322 wing setting to body,4.0,4.0,deg,0.0,0,ok,
+678,322 report alpha minus body alpha,4.0,4.0,deg,0.0,0,ok,
+678,322 has horizontal tail,True,True,,,0,ok,
+678,322 has fin,True,True,,,0,ok,
+678,322 fillet flagged,False,False,,,0,ok,
+678,322 tail setting to body = i_s + i_w,4.0,4.0,deg,0.0,0,ok,
+678,"322 tail chord to wing chord, from 3D points",0.0,0.0,deg,0.0,1e-06,ok,
+678,323 wing height k,0.0,0.0,in,0.0,0.001,ok,
+678,"323 moment point to wing quarter-chord axis, x and z",0.0,0.0,in,0.0,0.001,ok,
+678,323 wing setting to body,4.0,4.0,deg,0.0,0,ok,
+678,323 report alpha minus body alpha,4.0,4.0,deg,0.0,0,ok,
+678,323 has horizontal tail,True,True,,,0,ok,
+678,323 has fin,True,True,,,0,ok,
+678,323 fillet flagged,False,False,,,0,ok,
+678,323 tail setting to body = i_s + i_w,0.0,0.0,deg,0.0,0,ok,
+678,"323 tail chord to wing chord, from 3D points",-4.0,-4.0,deg,0.0,1e-06,ok,
+678,230 wing height k,0.0,0.0,in,0.0,0.001,ok,
+678,"230 moment point to wing quarter-chord axis, x and z",0.0,0.0,in,0.0,0.001,ok,
+678,230 wing setting to body,0.0,0.0,deg,0.0,0,ok,
+678,230 report alpha minus body alpha,0.0,0.0,deg,0.0,0,ok,
+678,230 has horizontal tail,False,False,,,0,ok,
+678,230 has fin,False,False,,,0,ok,
+678,230 fillet flagged,True,True,,,0,ok,
+678,325 wing height k,0.0,0.0,in,0.0,0.001,ok,
+678,"325 moment point to wing quarter-chord axis, x and z",0.0,0.0,in,0.0,0.001,ok,
+678,325 wing setting to body,0.0,0.0,deg,0.0,0,ok,
+678,325 report alpha minus body alpha,0.0,0.0,deg,0.0,0,ok,
+678,325 has horizontal tail,True,True,,,0,ok,
+678,325 has fin,False,False,,,0,ok,
+678,325 fillet flagged,True,True,,,0,ok,
+678,325 tail setting to body = i_s + i_w,0.0,0.0,deg,0.0,0,ok,
+678,"325 tail chord to wing chord, from 3D points",0.0,0.0,deg,0.0,1e-06,ok,
+678,314 wing height k,0.0,0.0,in,0.0,0.001,ok,
+678,"314 moment point to wing quarter-chord axis, x and z",0.0,0.0,in,0.0,0.001,ok,
+678,314 wing setting to body,0.0,0.0,deg,0.0,0,ok,
+678,314 report alpha minus body alpha,0.0,0.0,deg,0.0,0,ok,
+678,314 has horizontal tail,True,True,,,0,ok,
+678,314 has fin,True,True,,,0,ok,
+678,314 fillet flagged,True,True,,,0,ok,
+678,314 tail setting to body = i_s + i_w,0.0,0.0,deg,0.0,0,ok,
+678,"314 tail chord to wing chord, from 3D points",0.0,0.0,deg,0.0,1e-06,ok,
+678,315 wing height k,0.0,0.0,in,0.0,0.001,ok,
+678,"315 moment point to wing quarter-chord axis, x and z",0.0,0.0,in,0.0,0.001,ok,
+678,315 wing setting to body,0.0,0.0,deg,0.0,0,ok,
+678,315 report alpha minus body alpha,0.0,0.0,deg,0.0,0,ok,
+678,315 has horizontal tail,True,True,,,0,ok,
+678,315 has fin,True,True,,,0,ok,
+678,315 fillet flagged,True,True,,,0,ok,
+678,315 tail setting to body = i_s + i_w,-4.0,-4.0,deg,0.0,0,ok,
+678,"315 tail chord to wing chord, from 3D points",-4.0,-4.0,deg,-0.0,1e-06,ok,
+678,306 wing height k,1.1,1.1,in,0.0,0.001,ok,
+678,"306 moment point to wing quarter-chord axis, x and z",0.0,0.0,in,0.0,0.001,ok,
+678,306 wing setting to body,0.0,0.0,deg,0.0,0,ok,
+678,306 report alpha minus body alpha,0.0,0.0,deg,0.0,0,ok,
+678,306 has horizontal tail,False,False,,,0,ok,
+678,306 has fin,False,False,,,0,ok,
+678,306 fillet flagged,True,True,,,0,ok,
+678,312 wing height k,1.1,1.1,in,0.0,0.001,ok,
+678,"312 moment point to wing quarter-chord axis, x and z",0.0,0.0,in,0.0,0.001,ok,
+678,312 wing setting to body,0.0,0.0,deg,0.0,0,ok,
+678,312 report alpha minus body alpha,0.0,0.0,deg,0.0,0,ok,
+678,312 has horizontal tail,True,True,,,0,ok,
+678,312 has fin,False,False,,,0,ok,
+678,312 fillet flagged,True,True,,,0,ok,
+678,312 tail setting to body = i_s + i_w,0.0,0.0,deg,0.0,0,ok,
+678,"312 tail chord to wing chord, from 3D points",0.0,0.0,deg,0.0,1e-06,ok,
+678,326 wing height k,1.1,1.1,in,0.0,0.001,ok,
+678,"326 moment point to wing quarter-chord axis, x and z",0.0,0.0,in,0.0,0.001,ok,
+678,326 wing setting to body,0.0,0.0,deg,0.0,0,ok,
+678,326 report alpha minus body alpha,0.0,0.0,deg,0.0,0,ok,
+678,326 has horizontal tail,True,True,,,0,ok,
+678,326 has fin,False,False,,,0,ok,
+678,326 fillet flagged,True,True,,,0,ok,
+678,326 tail setting to body = i_s + i_w,-4.0,-4.0,deg,0.0,0,ok,
+678,"326 tail chord to wing chord, from 3D points",-4.0,-4.0,deg,-0.0,1e-06,ok,
+678,327 wing height k,1.1,1.1,in,0.0,0.001,ok,
+678,"327 moment point to wing quarter-chord axis, x and z",0.0,0.0,in,0.0,0.001,ok,
+678,327 wing setting to body,0.0,0.0,deg,0.0,0,ok,
+678,327 report alpha minus body alpha,0.0,0.0,deg,0.0,0,ok,
+678,327 has horizontal tail,True,True,,,0,ok,
+678,327 has fin,False,False,,,0,ok,
+678,327 fillet flagged,True,True,,,0,ok,
+678,327 tail setting to body = i_s + i_w,4.0,4.0,deg,0.0,0,ok,
+678,"327 tail chord to wing chord, from 3D points",4.0,4.0,deg,0.0,1e-06,ok,
+678,307 wing height k,-1.1,-1.1,in,0.0,0.001,ok,
+678,"307 moment point to wing quarter-chord axis, x and z",0.0,0.0,in,0.0,0.001,ok,
+678,307 wing setting to body,0.0,0.0,deg,0.0,0,ok,
+678,307 report alpha minus body alpha,0.0,0.0,deg,0.0,0,ok,
+678,307 has horizontal tail,False,False,,,0,ok,
+678,307 has fin,False,False,,,0,ok,
+678,307 fillet flagged,True,True,,,0,ok,
+678,313 wing height k,-1.1,-1.1,in,0.0,0.001,ok,
+678,"313 moment point to wing quarter-chord axis, x and z",0.0,0.0,in,0.0,0.001,ok,
+678,313 wing setting to body,0.0,0.0,deg,0.0,0,ok,
+678,313 report alpha minus body alpha,0.0,0.0,deg,0.0,0,ok,
+678,313 has horizontal tail,True,True,,,0,ok,
+678,313 has fin,False,False,,,0,ok,
+678,313 fillet flagged,True,True,,,0,ok,
+678,313 tail setting to body = i_s + i_w,0.0,0.0,deg,0.0,0,ok,
+678,"313 tail chord to wing chord, from 3D points",0.0,0.0,deg,0.0,1e-06,ok,
+678,328 wing height k,-1.1,-1.1,in,0.0,0.001,ok,
+678,"328 moment point to wing quarter-chord axis, x and z",0.0,0.0,in,0.0,0.001,ok,
+678,328 wing setting to body,0.0,0.0,deg,0.0,0,ok,
+678,328 report alpha minus body alpha,0.0,0.0,deg,0.0,0,ok,
+678,328 has horizontal tail,True,True,,,0,ok,
+678,328 has fin,False,False,,,0,ok,
+678,328 fillet flagged,True,True,,,0,ok,
+678,328 tail setting to body = i_s + i_w,-4.0,-4.0,deg,0.0,0,ok,
+678,"328 tail chord to wing chord, from 3D points",-4.0,-4.0,deg,-0.0,1e-06,ok,
+678,330 wing height k,-1.1,-1.1,in,0.0,0.001,ok,
+678,"330 moment point to wing quarter-chord axis, x and z",0.0,0.0,in,0.0,0.001,ok,
+678,330 wing setting to body,0.0,0.0,deg,0.0,0,ok,
+678,330 report alpha minus body alpha,0.0,0.0,deg,0.0,0,ok,
+678,330 has horizontal tail,True,True,,,0,ok,
+678,330 has fin,False,False,,,0,ok,
+678,330 fillet flagged,True,True,,,0,ok,
+678,330 tail setting to body = i_s + i_w,4.0,4.0,deg,0.0,0,ok,
+678,"330 tail chord to wing chord, from 3D points",4.0,4.0,deg,0.0,1e-06,ok,
+678,187 wing height k,-1.1,-1.1,in,0.0,0.001,ok,
+678,"187 moment point to wing quarter-chord axis, x and z",0.0,0.0,in,0.0,0.001,ok,
+678,187 wing setting to body,0.0,0.0,deg,0.0,0,ok,
+678,187 report alpha minus body alpha,0.0,0.0,deg,0.0,0,ok,
+678,187 has horizontal tail,False,False,,,0,ok,
+678,187 has fin,False,False,,,0,ok,
+678,187 fillet flagged,False,False,,,0,ok,
+678,329 wing height k,-1.1,-1.1,in,0.0,0.001,ok,
+678,"329 moment point to wing quarter-chord axis, x and z",0.0,0.0,in,0.0,0.001,ok,
+678,329 wing setting to body,0.0,0.0,deg,0.0,0,ok,
+678,329 report alpha minus body alpha,0.0,0.0,deg,0.0,0,ok,
+678,329 has horizontal tail,True,True,,,0,ok,
+678,329 has fin,False,False,,,0,ok,
+678,329 fillet flagged,False,False,,,0,ok,
+678,329 tail setting to body = i_s + i_w,-4.0,-4.0,deg,0.0,0,ok,
+678,"329 tail chord to wing chord, from 3D points",-4.0,-4.0,deg,-0.0,1e-06,ok,
+1478,wing_area,1170.0,1170.0,in^2,0.0,0.1,ok,
+1478,wing_span,84.0,84.0,in,0.0,0.01,ok,
+1478,wing_mac,14.43,14.43,in,0.0,0.01,ok,
+1478,wing_root_chord,18.56,18.56,in,0.0,0.01,ok,
+1478,wing_tip_chord,9.28,9.28,in,0.0,0.01,ok,
+1478,wing_incidence_root,2.5,2.5,deg,0.0,0.05,ok,
+1478,wing_incidence_tip,1.5,1.5,deg,0.0,0.05,ok,
+1478,wing_40pct_line_station,45.42,45.42,in,0.0,0.01,ok,
+1478,wing_sweep_40pct,0.0,0.0,deg,0.0,0.1,ok,
+1478,wing_z,0.0,0.0,in,0.0,0.2,ok,
+1478,wing_dihedral,0.0,0.0,deg,0.0,0.3,ok,Report RM L7L12 table I prints 0 for the airplane
+1478,cg_ahead_of_40pct,2.17,2.17,in,0.0,0.01,ok,
+1478,cg_z,0.0,0.0,in,0.0,0.2,ok,
+1478,body_length,93.0,93.0,in,0.0,0.01,ok,
+1478,body_max_diameter,13.75,13.75,in,0.0,0.01,ok,
+1478,body plan-view width at station 6.0,6.15,6.28,in,0.13,0.3,ok,scaled from fig. 4
+1478,body plan-view width at station 11.6,10.14,10.1032,in,-0.0368,0.3,ok,scaled from fig. 4
+1478,body plan-view width at station 16.2,12.05,12.0448,in,-0.0052,0.3,ok,scaled from fig. 4
+1478,body plan-view width at station 20.8,13.13,13.0656,in,-0.0644,0.3,ok,scaled from fig. 4
+1478,body plan-view width at station 25.5,13.65,13.626,in,-0.024,0.3,ok,scaled from fig. 4
+1478,body plan-view width at station 30.1,13.71,13.6814,in,-0.0286,0.3,ok,scaled from fig. 4
+1478,body plan-view width at station 56.0,12.56,12.516,in,-0.044,0.3,ok,scaled from fig. 4
+1478,body plan-view width at station 63.4,11.43,11.4216,in,-0.0084,0.3,ok,scaled from fig. 4
+1478,body plan-view width at station 67.1,10.73,10.6612,in,-0.0688,0.3,ok,scaled from fig. 4
+1478,body plan-view width at station 70.8,9.82,9.7728,in,-0.0472,0.3,ok,scaled from fig. 4
+1478,body plan-view width at station 76.4,8.17,8.146,in,-0.024,0.3,ok,scaled from fig. 4
+1478,body plan-view width at station 77.3,7.91,7.87075,in,-0.03925,0.3,ok,scaled from fig. 4
+1478,body plan-view width at station 92.1,3.44,3.464,in,0.024,0.3,ok,scaled from fig. 4
+1478,body side-view height at station 7.4,6.73,6.63,in,-0.1,0.3,ok,scaled from fig. 4
+1478,body side-view height at station 11.2,9.21,9.1964,in,-0.0136,0.3,ok,scaled from fig. 4
+1478,body side-view height at station 14.9,11.06,11.044,in,-0.016,0.3,ok,scaled from fig. 4
+1478,body side-view height at station 20.5,12.56,12.57,in,0.01,0.3,ok,scaled from fig. 4
+1478,body side-view height at station 25.2,13.36,13.3084,in,-0.0516,0.3,ok,scaled from fig. 4
+1478,body side-view height at station 29.8,13.85,13.7316,in,-0.1184,0.3,ok,scaled from fig. 4
+1478,body side-view height at station 50.2,13.33,13.3392,in,0.0092,0.3,ok,scaled from fig. 4
+1478,body side-view height at station 55.8,12.77,12.744,in,-0.026,0.3,ok,scaled from fig. 4
+1478,body side-view height at station 59.5,12.34,12.3,in,-0.04,0.3,ok,scaled from fig. 4
+1478,body side-view height at station 65.1,11.37,11.3806,in,0.0106,0.3,ok,scaled from fig. 4
+1478,body side-view height at station 70.7,10.3,10.2928,in,-0.0072,0.3,ok,scaled from fig. 4
+1478,body side-view height at station 74.4,9.59,9.5676,in,-0.0224,0.3,ok,scaled from fig. 4
+1478,body side-view height at station 77.2,8.96,8.9865,in,0.0265,0.3,ok,scaled from fig. 4
+1478,body side-view height at station 81.9,8.03,7.96425,in,-0.06575,0.3,ok,scaled from fig. 4
+1478,body side-view height at station 85.6,7.14,7.15543,in,0.01543,0.3,ok,scaled from fig. 4
+1478,body side-view height at station 89.3,6.32,6.32557,in,0.00557,0.3,ok,scaled from fig. 4
+1478,body side-view height at station 92.8,5.5,5.584,in,0.084,0.3,ok,scaled from fig. 4
+1478,vtail_panel_span,24.35,24.35,in,-0.0,0.01,ok,35 deg
+1478,vtail_root_chord,13.0,13.0,in,0.0,0.01,ok,35 deg
+1478,vtail_tip_chord,6.5,6.5,in,0.0,0.01,ok,35 deg
+1478,vtail_root_le_station,77.5,77.5,in,0.0,0.02,ok,35 deg
+1478,vtail_vertex_z,6.25,6.25,in,0.0,0.02,ok,35 deg
+1478,dihedral 35,35.0,35.0,deg,0.0,0.01,ok,
+1478,hinge line unswept 35,0.0,0.0,in,0.0,0.002,ok,
+1478,tail hinge behind wing 40 percent line 35,42.48,42.48,in,-0.0,0.01,ok,
+1478,vtail_area,476.6,474.82497,in^2,-1.77503,0.7,DIFFERS,35 deg; printed chords and span give 474.8
+1478,vtail_panel_span,24.35,24.35,in,0.0,0.01,ok,47 deg
+1478,vtail_root_chord,13.0,13.0,in,0.0,0.01,ok,47 deg
+1478,vtail_tip_chord,6.5,6.5,in,0.0,0.01,ok,47 deg
+1478,vtail_root_le_station,77.5,77.5,in,0.0,0.02,ok,47 deg
+1478,vtail_vertex_z,6.25,6.25,in,0.0,0.02,ok,47 deg
+1478,dihedral 47,47.0,47.0,deg,0.0,0.01,ok,
+1478,hinge line unswept 47,0.0,0.0,in,0.0,0.002,ok,
+1478,tail hinge behind wing 40 percent line 47,42.48,42.48,in,-0.0,0.01,ok,
+1478,vtail_area,476.6,474.82505,in^2,-1.77495,0.7,DIFFERS,47 deg; printed chords and span give 474.8
+1478,vtail_panel_span,24.35,24.35,in,-0.0,0.01,ok,55 deg
+1478,vtail_root_chord,13.0,13.0,in,0.0,0.01,ok,55 deg
+1478,vtail_tip_chord,6.5,6.5,in,0.0,0.01,ok,55 deg
+1478,vtail_root_le_station,77.5,77.5,in,0.0,0.02,ok,55 deg
+1478,vtail_vertex_z,6.25,6.25,in,0.0,0.02,ok,55 deg
+1478,dihedral 55,55.0,55.0,deg,-0.0,0.01,ok,
+1478,hinge line unswept 55,0.0,0.0,in,0.0,0.002,ok,
+1478,tail hinge behind wing 40 percent line 55,42.48,42.48,in,-0.0,0.01,ok,
+1478,vtail_area,476.6,474.82497,in^2,-1.77503,0.7,DIFFERS,55 deg; printed chords and span give 474.8
+1478,mach_main,0.35,0.35,-,0.0,0.005,ok,
+1478,reynolds_main,2820000.0,2820000.0,-,0.0,20000.0,ok,
+1478,vtail47_it+4.5 setting,4.5,4.5,deg,0.0,0,ok,
+1478,vtail47_it+0 setting,0.0,0.0,deg,0.0,0,ok,
+1478,vtail47_it-5 setting,-5.0,-5.0,deg,0.0,0,ok,
+1478,vtail47_it-9.5 setting,-9.5,-9.5,deg,0.0,0,ok,
+1478,vtail35_it+0 setting,0.0,0.0,deg,0.0,0,ok,
+1478,vtail35_it-5 setting,-5.0,-5.0,deg,0.0,0,ok,
+1478,vtail55_it+0 setting,0.0,0.0,deg,0.0,0,ok,
+1478,vtail55_it-5 setting,-5.0,-5.0,deg,0.0,0,ok,
+airfoil,"naca0018 against the four-digit equation, every point",0.0,0.00037,percent chord,0.00037,0.001,ok,
+airfoil,"naca0009 against the four-digit equation, every point",0.0,0.00013,percent chord,0.00013,0.001,ok,
+airfoil,naca65-008 against Report 824 p. 82 ahead of the hinge,0.0,0.00177,percent chord,0.00177,0.02,ok,linear interpolation in the .dat included
+airfoil,naca65-008-flat80 against Report 824 p. 82 ahead of the hinge,0.0,0.00177,percent chord,0.00177,0.02,ok,linear interpolation in the .dat included
+airfoil,"naca65-008-flat80 straight aft of the hinge, upper",0.0,5e-05,percent chord,5e-05,0.001,ok,
+airfoil,"naca65-008-flat80 straight aft of the hinge, lower",0.0,5e-05,percent chord,5e-05,0.001,ok,
+airfoil,naca65-110 against Report 824 p. 82 ahead of the hinge,0.0,0.00241,percent chord,0.00241,0.02,ok,linear interpolation in the .dat included
+airfoil,naca65-110-flat80 against Report 824 p. 82 ahead of the hinge,0.0,0.00241,percent chord,0.00241,0.02,ok,linear interpolation in the .dat included
+airfoil,"naca65-110-flat80 straight aft of the hinge, upper",0.0,6e-05,percent chord,6e-05,0.001,ok,
+airfoil,"naca65-110-flat80 straight aft of the hinge, lower",0.0,7e-05,percent chord,7e-05,0.001,ok,
+airfoil,naca65-110-flat85 against Report 824 p. 82 ahead of the hinge,0.0,0.00241,percent chord,0.00241,0.02,ok,linear interpolation in the .dat included
+airfoil,"naca65-110-flat85 straight aft of the hinge, upper",0.0,5e-05,percent chord,5e-05,0.001,ok,
+airfoil,"naca65-110-flat85 straight aft of the hinge, lower",0.0,6e-05,percent chord,6e-05,0.001,ok,
+measurements,678 wing alone alpha 0 CL,0.0,0.0,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 wing alone alpha 0 Cm,0.0,0.0,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 wing alone alpha 0 CD_effective_profile,0.0093,0.0093,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 wing alone alpha 0 free-air alpha,0.0,0.0,deg,0.0,0.001,ok,
+measurements,678 186 alpha 0 CL,0.0,0.0,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 186 alpha 0 Cm,0.0,0.0,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 186 alpha 0 CD_effective_profile,0.0115,0.0115,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 186 alpha 0 free-air alpha,0.0,0.0,deg,0.0,0.001,ok,
+measurements,678 187 alpha 0 CL,0.009,0.009,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 187 alpha 0 Cm,-0.008,-0.008,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 187 alpha 0 CD_effective_profile,0.0124,0.0124,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 187 alpha 0 free-air alpha,0.00342,0.003,deg,-0.00042,0.001,ok,
+measurements,678 321 alpha 0 CL,-0.02,-0.02,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 321 alpha 0 Cm,-0.022,-0.022,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 321 alpha 0 CD_effective_profile,0.0121,0.0121,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 321 alpha 0 free-air alpha,-0.0076,-0.008,deg,-0.0004,0.001,ok,
+measurements,678 230 alpha 0 CL,0.003,0.003,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 230 alpha 0 Cm,-0.003,-0.003,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 230 alpha 0 CD_effective_profile,0.0117,0.0117,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 230 alpha 0 free-air alpha,0.00114,0.001,deg,-0.00014,0.001,ok,
+measurements,678 306 alpha 0 CL,0.008,0.008,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 306 alpha 0 Cm,-0.001,-0.001,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 306 alpha 0 CD_effective_profile,0.0122,0.0122,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 306 alpha 0 free-air alpha,0.00304,0.003,deg,-4e-05,0.001,ok,
+measurements,678 307 alpha 0 CL,-0.008,-0.008,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 307 alpha 0 Cm,0.001,0.001,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 307 alpha 0 CD_effective_profile,0.0122,0.0122,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 307 alpha 0 free-air alpha,-0.00304,-0.003,deg,4e-05,0.001,ok,
+measurements,678 312 alpha 0 CL,0.005,0.005,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 312 alpha 0 Cm,0.019,0.019,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 312 alpha 0 CD_effective_profile,0.0129,0.0129,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 312 alpha 0 free-air alpha,0.0019,0.002,deg,0.0001,0.001,ok,
+measurements,678 313 alpha 0 CL,-0.005,-0.005,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 313 alpha 0 Cm,-0.019,-0.019,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 313 alpha 0 CD_effective_profile,0.0129,0.0129,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 313 alpha 0 free-air alpha,-0.0019,-0.002,deg,-0.0001,0.001,ok,
+measurements,678 314 alpha 0 CL,0.018,0.018,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 314 alpha 0 Cm,0.0,0.0,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 314 alpha 0 CD_effective_profile,0.0128,0.0128,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 314 alpha 0 free-air alpha,0.00684,0.007,deg,0.00016,0.001,ok,
+measurements,678 315 alpha 0 CL,-0.032,-0.032,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 315 alpha 0 Cm,0.104,0.104,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 315 alpha 0 CD_effective_profile,0.0135,0.0135,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 315 alpha 0 free-air alpha,-0.01216,-0.012,deg,0.00016,0.001,ok,
+measurements,678 322 alpha 0 CL,-0.014,-0.014,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 322 alpha 0 Cm,-0.038,-0.038,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 322 alpha 0 CD_effective_profile,0.0133,0.0133,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 322 alpha 0 free-air alpha,-0.00532,-0.005,deg,0.00032,0.001,ok,
+measurements,678 323 alpha 0 CL,-0.057,-0.057,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 323 alpha 0 Cm,0.069,0.069,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 323 alpha 0 CD_effective_profile,0.0142,0.0142,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 323 alpha 0 free-air alpha,-0.02166,-0.022,deg,-0.00034,0.001,ok,
+measurements,678 325 alpha 0 CL,0.022,0.022,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 325 alpha 0 Cm,0.003,0.003,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 325 alpha 0 CD_effective_profile,0.0127,0.0127,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 325 alpha 0 free-air alpha,0.00836,0.008,deg,-0.00036,0.001,ok,
+measurements,678 326 alpha 0 CL,-0.048,-0.048,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 326 alpha 0 Cm,0.124,0.124,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 326 alpha 0 CD_effective_profile,0.0137,0.0137,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 326 alpha 0 free-air alpha,-0.01824,-0.018,deg,0.00024,0.001,ok,
+measurements,678 327 alpha 0 CL,0.05,0.05,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 327 alpha 0 Cm,-0.083,-0.083,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 327 alpha 0 CD_effective_profile,0.0137,0.0137,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 327 alpha 0 free-air alpha,0.019,0.019,deg,0.0,0.001,ok,
+measurements,678 328 alpha 0 CL,-0.05,-0.05,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 328 alpha 0 Cm,0.083,0.083,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 328 alpha 0 CD_effective_profile,0.0137,0.0137,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 328 alpha 0 free-air alpha,-0.019,-0.019,deg,-0.0,0.001,ok,
+measurements,678 329 alpha 0 CL,-0.029,-0.029,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 329 alpha 0 Cm,0.099,0.099,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 329 alpha 0 CD_effective_profile,0.0139,0.0139,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 329 alpha 0 free-air alpha,-0.01102,-0.011,deg,2e-05,0.001,ok,
+measurements,678 330 alpha 0 CL,0.048,0.048,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 330 alpha 0 Cm,-0.124,-0.124,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 330 alpha 0 CD_effective_profile,0.0137,0.0137,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 330 alpha 0 free-air alpha,0.01824,0.018,deg,-0.00024,0.001,ok,
+measurements,678 wing alone alpha 4 CL,0.305,0.305,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 wing alone alpha 4 Cm,0.006,0.006,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 wing alone alpha 4 CD_effective_profile,0.0099,0.0099,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 wing alone alpha 4 free-air alpha,4.11588,4.116,deg,0.00012,0.001,ok,
+measurements,678 186 alpha 4 CL,0.323,0.323,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 186 alpha 4 Cm,0.011,0.011,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 186 alpha 4 CD_effective_profile,0.0123,0.0123,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 186 alpha 4 free-air alpha,4.12272,4.123,deg,0.00028,0.001,ok,
+measurements,678 187 alpha 4 CL,0.331,0.331,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 187 alpha 4 Cm,0.005,0.005,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 187 alpha 4 CD_effective_profile,0.0135,0.0135,-,-0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 187 alpha 4 free-air alpha,4.12576,4.126,deg,0.00024,0.001,ok,
+measurements,678 321 alpha 4 CL,0.301,0.301,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 321 alpha 4 Cm,-0.01,-0.01,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 321 alpha 4 CD_effective_profile,0.0126,0.0126,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 321 alpha 4 free-air alpha,4.11436,4.114,deg,-0.00036,0.001,ok,
+measurements,678 230 alpha 4 CL,0.328,0.328,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 230 alpha 4 Cm,0.009,0.009,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 230 alpha 4 CD_effective_profile,0.0123,0.0123,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 230 alpha 4 free-air alpha,4.12462,4.125,deg,0.00038,0.001,ok,
+measurements,678 306 alpha 4 CL,0.324,0.324,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 306 alpha 4 Cm,0.009,0.009,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 306 alpha 4 CD_effective_profile,0.0132,0.0132,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 306 alpha 4 free-air alpha,4.1231,4.123,deg,-0.0001,0.001,ok,
+measurements,678 307 alpha 4 CL,0.318,0.318,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 307 alpha 4 Cm,0.011,0.011,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 307 alpha 4 CD_effective_profile,0.0127,0.0127,-,-0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 307 alpha 4 free-air alpha,4.12082,4.121,deg,0.00018,0.001,ok,
+measurements,678 312 alpha 4 CL,0.351,0.351,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 312 alpha 4 Cm,-0.028,-0.028,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 312 alpha 4 CD_effective_profile,0.014,0.014,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 312 alpha 4 free-air alpha,4.13336,4.133,deg,-0.00036,0.001,ok,
+measurements,678 313 alpha 4 CL,0.345,0.345,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 313 alpha 4 Cm,-0.062,-0.062,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 313 alpha 4 CD_effective_profile,0.0141,0.0141,-,-0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 313 alpha 4 free-air alpha,4.13108,4.131,deg,-8e-05,0.001,ok,
+measurements,678 314 alpha 4 CL,0.361,0.361,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 314 alpha 4 Cm,-0.034,-0.034,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 314 alpha 4 CD_effective_profile,0.0138,0.0138,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 314 alpha 4 free-air alpha,4.13715,4.137,deg,-0.00015,0.001,ok,
+measurements,678 315 alpha 4 CL,0.321,0.321,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 315 alpha 4 Cm,0.072,0.072,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 315 alpha 4 CD_effective_profile,0.0133,0.0133,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 315 alpha 4 free-air alpha,4.12196,4.122,deg,4e-05,0.001,ok,
+measurements,678 322 alpha 4 CL,0.332,0.332,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 322 alpha 4 Cm,-0.077,-0.077,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 322 alpha 4 CD_effective_profile,0.0142,0.0142,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 322 alpha 4 free-air alpha,4.12614,4.126,deg,-0.00014,0.001,ok,
+measurements,678 323 alpha 4 CL,0.284,0.284,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 323 alpha 4 Cm,0.025,0.025,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 323 alpha 4 CD_effective_profile,0.0143,0.0143,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 323 alpha 4 free-air alpha,4.1079,4.108,deg,0.0001,0.001,ok,
+measurements,678 325 alpha 4 CL,0.367,0.367,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 325 alpha 4 Cm,-0.033,-0.033,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 325 alpha 4 CD_effective_profile,0.0136,0.0136,-,-0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 325 alpha 4 free-air alpha,4.13943,4.139,deg,-0.00043,0.001,ok,
+measurements,678 326 alpha 4 CL,0.292,0.292,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 326 alpha 4 Cm,0.077,0.077,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 326 alpha 4 CD_effective_profile,0.014,0.014,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 326 alpha 4 free-air alpha,4.11094,4.111,deg,6e-05,0.001,ok,
+measurements,678 327 alpha 4 CL,0.395,0.395,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 327 alpha 4 Cm,-0.133,-0.133,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 327 alpha 4 CD_effective_profile,0.0159,0.0159,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 327 alpha 4 free-air alpha,4.15007,4.15,deg,-7e-05,0.001,ok,
+measurements,678 328 alpha 4 CL,0.297,0.297,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 328 alpha 4 Cm,0.04,0.04,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 328 alpha 4 CD_effective_profile,0.0136,0.0136,-,-0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 328 alpha 4 free-air alpha,4.11284,4.113,deg,0.00016,0.001,ok,
+measurements,678 329 alpha 4 CL,0.314,0.314,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 329 alpha 4 Cm,0.05,0.05,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 329 alpha 4 CD_effective_profile,0.0143,0.0143,-,-0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 329 alpha 4 free-air alpha,4.1193,4.119,deg,-0.0003,0.001,ok,
+measurements,678 330 alpha 4 CL,0.393,0.393,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 330 alpha 4 Cm,-0.167,-0.167,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 330 alpha 4 CD_effective_profile,0.016,0.016,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 330 alpha 4 free-air alpha,4.14931,4.149,deg,-0.00031,0.001,ok,
+measurements,678 wing alone alpha 12 CL,0.91,0.91,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 wing alone alpha 12 Cm,0.013,0.013,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 wing alone alpha 12 CD_effective_profile,0.0146,0.0146,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 wing alone alpha 12 free-air alpha,12.34574,12.346,deg,0.00026,0.001,ok,
+measurements,678 186 alpha 12 CL,0.942,0.942,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 186 alpha 12 Cm,0.033,0.033,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 186 alpha 12 CD_effective_profile,0.0184,0.0184,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 186 alpha 12 free-air alpha,12.35789,12.358,deg,0.00011,0.001,ok,
+measurements,678 187 alpha 12 CL,0.939,0.939,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 187 alpha 12 Cm,0.023,0.023,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 187 alpha 12 CD_effective_profile,0.0215,0.0215,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 187 alpha 12 free-air alpha,12.35675,12.357,deg,0.00025,0.001,ok,
+measurements,678 321 alpha 12 CL,0.929,0.929,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 321 alpha 12 Cm,0.011,0.011,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 321 alpha 12 CD_effective_profile,0.0181,0.0181,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 321 alpha 12 free-air alpha,12.35295,12.353,deg,5e-05,0.001,ok,
+measurements,678 230 alpha 12 CL,0.952,0.952,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 230 alpha 12 Cm,0.025,0.025,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 230 alpha 12 CD_effective_profile,0.0186,0.0186,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 230 alpha 12 free-air alpha,12.36169,12.362,deg,0.00031,0.001,ok,
+measurements,678 306 alpha 12 CL,0.954,0.954,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 306 alpha 12 Cm,0.025,0.025,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 306 alpha 12 CD_effective_profile,0.0205,0.0205,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 306 alpha 12 free-air alpha,12.36245,12.363,deg,0.00055,0.001,ok,
+measurements,678 307 alpha 12 CL,0.947,0.947,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 307 alpha 12 Cm,0.024,0.024,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 307 alpha 12 CD_effective_profile,0.019,0.019,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 307 alpha 12 free-air alpha,12.35979,12.36,deg,0.00021,0.001,ok,
+measurements,678 312 alpha 12 CL,1.037,1.037,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 312 alpha 12 Cm,-0.147,-0.147,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 312 alpha 12 CD_effective_profile,0.022,0.022,-,-0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 312 alpha 12 free-air alpha,12.39399,12.394,deg,1e-05,0.001,ok,
+measurements,678 313 alpha 12 CL,1.008,1.008,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 313 alpha 12 Cm,-0.147,-0.147,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 313 alpha 12 CD_effective_profile,0.0228,0.0228,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 313 alpha 12 free-air alpha,12.38297,12.383,deg,3e-05,0.001,ok,
+measurements,678 314 alpha 12 CL,1.049,1.049,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 314 alpha 12 Cm,-0.142,-0.142,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 314 alpha 12 CD_effective_profile,0.0232,0.0232,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 314 alpha 12 free-air alpha,12.39855,12.399,deg,0.00045,0.001,ok,
+measurements,678 315 alpha 12 CL,0.998,0.998,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 315 alpha 12 Cm,-0.027,-0.027,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 315 alpha 12 CD_effective_profile,0.0192,0.0192,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 315 alpha 12 free-air alpha,12.37917,12.379,deg,-0.00017,0.001,ok,
+measurements,678 322 alpha 12 CL,1.003,1.003,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 322 alpha 12 Cm,-0.153,-0.153,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 322 alpha 12 CD_effective_profile,0.0222,0.0222,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 322 alpha 12 free-air alpha,12.38107,12.381,deg,-7e-05,0.001,ok,
+measurements,678 323 alpha 12 CL,0.951,0.951,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 323 alpha 12 Cm,-0.047,-0.047,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 323 alpha 12 CD_effective_profile,0.0208,0.0208,-,-0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 323 alpha 12 free-air alpha,12.36131,12.361,deg,-0.00031,0.001,ok,
+measurements,678 325 alpha 12 CL,1.051,1.051,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 325 alpha 12 Cm,-0.139,-0.139,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 325 alpha 12 CD_effective_profile,0.0222,0.0222,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 325 alpha 12 free-air alpha,12.39931,12.399,deg,-0.00031,0.001,ok,
+measurements,678 326 alpha 12 CL,0.97,0.97,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 326 alpha 12 Cm,-0.036,-0.036,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 326 alpha 12 CD_effective_profile,0.0212,0.0212,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 326 alpha 12 free-air alpha,12.36853,12.369,deg,0.00047,0.001,ok,
+measurements,678 327 alpha 12 CL,1.082,1.082,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 327 alpha 12 Cm,-0.258,-0.258,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 327 alpha 12 CD_effective_profile,0.0263,0.0263,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 327 alpha 12 free-air alpha,12.41108,12.411,deg,-8e-05,0.001,ok,
+measurements,678 328 alpha 12 CL,0.967,0.967,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 328 alpha 12 Cm,-0.045,-0.045,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 328 alpha 12 CD_effective_profile,0.0209,0.0209,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 328 alpha 12 free-air alpha,12.36739,12.367,deg,-0.00039,0.001,ok,
+measurements,678 329 alpha 12 CL,0.977,0.977,-,-0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 329 alpha 12 Cm,-0.042,-0.042,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 329 alpha 12 CD_effective_profile,0.0236,0.0236,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 329 alpha 12 free-air alpha,12.37119,12.371,deg,-0.00019,0.001,ok,
+measurements,678 330 alpha 12 CL,1.065,1.065,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 330 alpha 12 Cm,-0.257,-0.257,-,0.0,0.0001,ok,tables I + III + IIIa
+measurements,678 330 alpha 12 CD_effective_profile,0.0274,0.0274,-,0.0,1e-05,ok,tables I + III + IIIa
+measurements,678 330 alpha 12 free-air alpha,12.40463,12.405,deg,0.00037,0.001,ok,
+measurements,678 body alone alpha 0 CL,0.0,0.0,-,0.0,1e-06,ok,table II
+measurements,678 body alone alpha 0 CD,0.0041,0.0041,-,0.0,1e-06,ok,table II
+measurements,678 body alone alpha 0 Cm,0.0,0.0,-,0.0,1e-06,ok,table II
+measurements,678 body alone alpha 4 CL,0.001,0.001,-,0.0,1e-06,ok,table II
+measurements,678 body alone alpha 4 CD,0.0042,0.0042,-,0.0,1e-06,ok,table II
+measurements,678 body alone alpha 4 Cm,0.016,0.016,-,0.0,1e-06,ok,table II
+measurements,678 body alone alpha 8 CL,0.005,0.005,-,0.0,1e-06,ok,table II
+measurements,678 body alone alpha 8 CD,0.0049,0.0049,-,0.0,1e-06,ok,table II
+measurements,678 body alone alpha 8 Cm,0.028,0.028,-,0.0,1e-06,ok,table II
+measurements,678 body alone alpha 12 CL,0.011,0.011,-,0.0,1e-06,ok,table II
+measurements,678 body alone alpha 12 CD,0.0062,0.0062,-,0.0,1e-06,ok,table II
+measurements,678 body alone alpha 12 Cm,0.035,0.035,-,0.0,1e-06,ok,table II
+measurements,678 body alone alpha 16 CL,0.019,0.019,-,0.0,1e-06,ok,table II
+measurements,678 body alone alpha 16 CD,0.0085,0.0085,-,0.0,1e-06,ok,table II
+measurements,678 body alone alpha 16 Cm,0.038,0.038,-,0.0,1e-06,ok,table II
+measurements,1478 vtail47_it+0 Cm near CL -0.215,0.105,0.1059,-,0.0009,0.004,ok,
+measurements,1478 vtail47_it+0 Cm near CL -0.028,0.068,0.0682,-,0.0002,0.004,ok,
+measurements,1478 vtail47_it+0 Cm near CL 0.156,0.027,0.0278,-,0.0008,0.004,ok,
+measurements,1478 vtail47_it+0 Cm near CL 0.344,-0.009,-0.0077,-,0.0013,0.004,ok,
+measurements,1478 vtail47_it+0 Cm near CL 0.545,-0.046,-0.0448,-,0.0012,0.004,ok,
+measurements,1478 vtail47_it+0 Cm near CL 0.729,-0.078,-0.0772,-,0.0008,0.004,ok,
+measurements,1478 vtail47_it+0 Cm near CL 0.824,-0.094,-0.0923,-,0.0017,0.004,ok,
+measurements,1478 vtail47_it-5 Cm near CL -0.276,0.293,0.2925,-,-0.0005,0.004,ok,
+measurements,1478 vtail47_it-5 Cm near CL -0.084,0.265,0.2652,-,0.0002,0.004,ok,
+measurements,1478 vtail47_it-5 Cm near CL 0.087,0.233,0.2328,-,-0.0002,0.004,ok,
+measurements,1478 vtail47_it-5 Cm near CL 0.276,0.193,0.1936,-,0.0006,0.004,ok,
+measurements,1478 vtail47_it-5 Cm near CL 0.485,0.151,0.1507,-,-0.0003,0.004,ok,
+measurements,1478 vtail47_it-5 Cm near CL 0.664,0.124,0.1228,-,-0.0012,0.004,ok,
+measurements,1478 vtail47_it-5 Cm near CL 0.755,0.11,0.1087,-,-0.0013,0.004,ok,
+measurements,1478 vtail47_it-9.5 Cm near CL -0.323,0.448,0.445,-,-0.003,0.004,ok,
+measurements,1478 vtail47_it-9.5 Cm near CL -0.149,0.421,0.4194,-,-0.0016,0.004,ok,
+measurements,1478 vtail47_it-9.5 Cm near CL 0.029,0.387,0.3843,-,-0.0027,0.004,ok,
+measurements,1478 vtail47_it-9.5 Cm near CL 0.217,0.362,0.3613,-,-0.0007,0.004,ok,
+measurements,1478 vtail47_it-9.5 Cm near CL 0.419,0.334,0.3326,-,-0.0014,0.004,ok,
+measurements,1478 vtail47_it-9.5 Cm near CL 0.625,0.302,0.3013,-,-0.0007,0.004,ok,
+measurements,1478 vtail47_it-9.5 Cm near CL 0.714,0.286,0.2849,-,-0.0011,0.004,ok,
+measurements,1478 vtail47_it+4.5 Cm near CL -0.166,-0.07,-0.0673,-,0.0027,0.004,ok,
+measurements,1478 vtail47_it+4.5 Cm near CL 0.014,-0.113,-0.1106,-,0.0024,0.004,ok,
+measurements,1478 vtail47_it+4.5 Cm near CL 0.196,-0.152,-0.1489,-,0.0031,0.004,ok,
+measurements,1478 vtail47_it+4.5 Cm near CL 0.37,-0.178,-0.1763,-,0.0017,0.004,ok,
+measurements,1478 vtail47_it+4.5 Cm near CL 0.578,-0.214,-0.2117,-,0.0023,0.004,ok,
+measurements,1478 vtail47_it+4.5 Cm near CL 0.768,-0.252,-0.2494,-,0.0026,0.004,ok,
+measurements,1478 vtail47_it+4.5 Cm near CL 0.854,-0.263,-0.2604,-,0.0026,0.004,ok,
+measurements,1478 tail_off Cm near CL -0.218,-0.067,-0.0673,-,-0.0003,0.004,ok,
+measurements,1478 tail_off Cm near CL -0.015,-0.044,-0.0441,-,-0.0001,0.004,ok,
+measurements,1478 tail_off Cm near CL 0.158,-0.017,-0.018,-,-0.001,0.004,ok,
+measurements,1478 tail_off Cm near CL 0.322,0.008,0.0051,-,-0.0029,0.004,ok,
+measurements,1478 tail_off Cm near CL 0.512,0.04,0.039,-,-0.001,0.004,ok,
+measurements,1478 tail_off Cm near CL 0.69,0.068,0.0673,-,-0.0007,0.004,ok,
+measurements,1478 tail_off Cm near CL 0.763,0.082,0.0806,-,-0.0014,0.004,ok,
+measurements,1478 vtail47_it+0 alpha near CL -0.218,-4.15,-4.08,deg,0.07,0.2,ok,
+measurements,1478 vtail47_it+0 alpha near CL -0.027,-2.05,-1.98,deg,0.07,0.2,ok,
+measurements,1478 vtail47_it+0 alpha near CL 0.156,0.1,0.11,deg,0.01,0.2,ok,
+measurements,1478 vtail47_it+0 alpha near CL 0.342,2.3,2.36,deg,0.06,0.2,ok,
+measurements,1478 vtail47_it+0 alpha near CL 0.545,4.45,4.52,deg,0.07,0.2,ok,
+measurements,1478 vtail47_it+0 alpha near CL 0.729,6.6,6.64,deg,0.04,0.2,ok,
+measurements,1478 vtail47_it+0 alpha near CL 0.822,7.7,7.72,deg,0.02,0.2,ok,
+measurements,1478 vtail47_it-5 alpha near CL -0.27,-4.2,-4.12,deg,0.08,0.2,ok,
+measurements,1478 vtail47_it-5 alpha near CL -0.086,-2.1,-2.04,deg,0.06,0.2,ok,
+measurements,1478 vtail47_it-5 alpha near CL 0.087,0.1,0.12,deg,0.02,0.2,ok,
+measurements,1478 vtail47_it-5 alpha near CL 0.276,2.25,2.26,deg,0.01,0.2,ok,
+measurements,1478 vtail47_it-5 alpha near CL 0.483,4.45,4.49,deg,0.04,0.2,ok,
+measurements,1478 vtail47_it-5 alpha near CL 0.665,6.6,6.63,deg,0.03,0.2,ok,
+measurements,1478 vtail47_it-5 alpha near CL 0.757,7.7,7.74,deg,0.04,0.2,ok,
+measurements,1478 tail_off alpha near CL -0.22,-4.15,-4.03,deg,0.12,0.2,ok,
+measurements,1478 tail_off alpha near CL -0.015,-2.05,-2.0,deg,0.05,0.2,ok,
+measurements,1478 tail_off alpha near CL 0.155,0.1,0.2,deg,0.1,0.2,ok,
+measurements,1478 tail_off alpha near CL 0.32,2.3,2.27,deg,-0.03,0.2,ok,
+measurements,1478 tail_off alpha near CL 0.505,4.45,4.48,deg,0.03,0.2,ok,
+measurements,1478 tail_off alpha near CL 0.69,6.6,6.6,deg,0.0,0.2,ok,
+measurements,1478 tail_off alpha near CL 0.76,7.7,7.79,deg,0.09,0.2,ok,
+measurements,1478 vtail35_it+0 Cm near CL -0.199,0.151,0.1508,-,-0.0002,0.004,ok,
+measurements,1478 vtail35_it+0 Cm near CL -0.023,0.113,0.1134,-,0.0004,0.004,ok,
+measurements,1478 vtail35_it+0 Cm near CL 0.166,0.065,0.065,-,0.0,0.004,ok,
+measurements,1478 vtail35_it+0 Cm near CL 0.343,0.013,0.0139,-,0.0009,0.004,ok,
+measurements,1478 vtail35_it+0 Cm near CL 0.548,-0.028,-0.0288,-,-0.0008,0.004,ok,
+measurements,1478 vtail35_it+0 Cm near CL 0.722,-0.082,-0.0824,-,-0.0004,0.004,ok,
+measurements,1478 vtail35_it+0 Cm near CL 0.797,-0.099,-0.1,-,-0.001,0.004,ok,
+measurements,1478 vtail35_it-5 Cm near CL -0.279,0.371,0.3688,-,-0.0022,0.004,ok,
+measurements,1478 vtail35_it-5 Cm near CL -0.124,0.33,0.3287,-,-0.0013,0.004,ok,
+measurements,1478 vtail35_it-5 Cm near CL 0.059,0.275,0.2741,-,-0.0009,0.004,ok,
+measurements,1478 vtail35_it-5 Cm near CL 0.235,0.231,0.2301,-,-0.0009,0.004,ok,
+measurements,1478 vtail35_it-5 Cm near CL 0.425,0.184,0.1837,-,-0.0003,0.004,ok,
+measurements,1478 vtail35_it-5 Cm near CL 0.598,0.134,0.1328,-,-0.0012,0.004,ok,
+measurements,1478 vtail35_it-5 Cm near CL 0.673,0.112,0.1116,-,-0.0004,0.004,ok,
+measurements,1478 vtail55_it+0 Cm near CL -0.199,0.06,0.0603,-,0.0003,0.004,ok,
+measurements,1478 vtail55_it+0 Cm near CL -0.018,0.044,0.0442,-,0.0002,0.004,ok,
+measurements,1478 vtail55_it+0 Cm near CL 0.162,0.027,0.027,-,0.0,0.004,ok,
+measurements,1478 vtail55_it+0 Cm near CL 0.338,0.01,0.0103,-,0.0003,0.004,ok,
+measurements,1478 vtail55_it+0 Cm near CL 0.537,-0.003,-0.0031,-,-0.0001,0.004,ok,
+measurements,1478 vtail55_it+0 Cm near CL 0.709,-0.024,-0.0239,-,0.0001,0.004,ok,
+measurements,1478 vtail55_it+0 Cm near CL 0.789,-0.028,-0.0274,-,0.0006,0.004,ok,
+measurements,1478 vtail55_it-5 Cm near CL -0.229,0.186,0.1873,-,0.0013,0.004,ok,
+measurements,1478 vtail55_it-5 Cm near CL -0.024,0.165,0.1654,-,0.0004,0.004,ok,
+measurements,1478 vtail55_it-5 Cm near CL 0.12,0.151,0.1519,-,0.0009,0.004,ok,
+measurements,1478 vtail55_it-5 Cm near CL 0.296,0.138,0.1393,-,0.0013,0.004,ok,
+measurements,1478 vtail55_it-5 Cm near CL 0.479,0.123,0.1238,-,0.0008,0.004,ok,
+measurements,1478 vtail55_it-5 Cm near CL 0.667,0.111,0.1127,-,0.0017,0.004,ok,
+measurements,1478 vtail55_it-5 Cm near CL 0.738,0.11,0.1123,-,0.0023,0.004,ok,
+measurements,678 330 fig. 7 alpha -6 CL,-0.454,-0.454,-,0.0,0.006,ok,not blind
+measurements,678 330 fig. 7 alpha -6 Cm,-0.0517,-0.0507,-,0.001,0.003,ok,not blind
+measurements,678 330 fig. 7 alpha -4 CL,-0.286,-0.2864,-,-0.0004,0.006,ok,not blind
+measurements,678 330 fig. 7 alpha -4 Cm,-0.079,-0.0788,-,0.0002,0.003,ok,not blind
+measurements,678 330 fig. 7 alpha 0 CL,0.056,0.0555,-,-0.0005,0.006,ok,not blind
+measurements,678 330 fig. 7 alpha 0 Cm,-0.1257,-0.1256,-,0.0001,0.003,ok,not blind
+measurements,678 330 fig. 7 alpha 6 CL,0.57,0.5684,-,-0.0016,0.006,ok,not blind
+measurements,678 330 fig. 7 alpha 6 Cm,-0.188,-0.1888,-,-0.0008,0.003,ok,not blind
+measurements,678 330 fig. 7 alpha 8 CL,0.7325,0.7316,-,-0.0009,0.006,ok,not blind
+measurements,678 330 fig. 7 alpha 8 Cm,-0.2097,-0.2094,-,0.0003,0.003,ok,not blind
+measurements,678 330 fig. 7 alpha 10 CL,0.899,0.8978,-,-0.0012,0.006,ok,not blind
+measurements,678 330 fig. 7 alpha 10 Cm,-0.233,-0.2333,-,-0.0003,0.003,ok,not blind
+measurements,678 313 fig. 7 alpha -4 CL,-0.351,-0.3509,-,0.0001,0.006,ok,not blind
+measurements,678 313 fig. 7 alpha -4 Cm,0.0273,0.0275,-,0.0002,0.003,ok,not blind
+measurements,678 313 fig. 7 alpha -2 CL,-0.174,-0.171,-,0.003,0.006,ok,not blind
+measurements,678 313 fig. 7 alpha -2 Cm,0.005,0.0065,-,0.0015,0.003,ok,not blind
+measurements,678 313 fig. 7 alpha 2 CL,0.176,0.1756,-,-0.0004,0.006,ok,not blind
+measurements,678 313 fig. 7 alpha 2 Cm,-0.0417,-0.0417,-,0.0,0.003,ok,not blind
+measurements,678 313 fig. 7 alpha 8 CL,0.6875,0.6857,-,-0.0018,0.006,ok,not blind
+measurements,678 313 fig. 7 alpha 8 Cm,-0.107,-0.1077,-,-0.0007,0.003,ok,not blind
+measurements,678 328 fig. 7 alpha -2 CL,-0.224,-0.2241,-,-0.0001,0.006,ok,not blind
+measurements,678 328 fig. 7 alpha -2 Cm,0.1057,0.1061,-,0.0004,0.003,ok,not blind
+measurements,678 328 fig. 7 alpha 2 CL,0.13,0.1318,-,0.0018,0.006,ok,not blind
+measurements,678 328 fig. 7 alpha 2 Cm,0.0607,0.0607,-,0.0,0.003,ok,not blind
+measurements,678 328 fig. 7 alpha 8 CL,0.639,0.6398,-,0.0008,0.006,ok,not blind
+measurements,678 328 fig. 7 alpha 8 Cm,-0.0027,-0.0032,-,-0.0005,0.003,ok,not blind
+measurements,678 328 fig. 7 alpha 10 CL,0.814,0.8134,-,-0.0006,0.006,ok,not blind
+measurements,678 328 fig. 7 alpha 10 Cm,-0.026,-0.0261,-,-0.0001,0.003,ok,not blind
+measurements,678 307 fig. 7 alpha -2 CL,-0.1575,-0.1587,-,-0.0012,0.006,ok,not blind
+measurements,678 307 fig. 7 alpha -2 Cm,-0.004,-0.0035,-,0.0005,0.003,ok,not blind
+measurements,678 307 fig. 7 alpha 2 CL,0.161,0.1603,-,-0.0007,0.006,ok,not blind
+measurements,678 307 fig. 7 alpha 2 Cm,0.0073,0.0066,-,-0.0007,0.003,ok,not blind
+measurements,678 307 fig. 7 alpha 6 CL,0.479,0.4786,-,-0.0004,0.006,ok,not blind
+measurements,678 307 fig. 7 alpha 6 Cm,0.014,0.0145,-,0.0005,0.003,ok,not blind
+measurements,678 307 fig. 7 alpha 8 CL,0.64,0.6407,-,0.0007,0.006,ok,not blind
+measurements,678 307 fig. 7 alpha 8 Cm,0.0173,0.0172,-,-0.0001,0.003,ok,not blind
+measurements,678 307 fig. 7 alpha 10 CL,0.7925,0.7905,-,-0.002,0.006,ok,not blind
+measurements,678 307 fig. 7 alpha 10 Cm,0.02,0.02,-,0.0,0.003,ok,not blind

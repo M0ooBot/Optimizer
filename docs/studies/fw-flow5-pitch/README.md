@@ -39,13 +39,17 @@ The remainder is about the same size as flow5's unconverged mesh effect. The aud
 
 The archived tunnel decks carry the same `CLAF` cards. **`CLAF` 1 improves the moment slope on the NACA wings and makes their absolute moment slightly worse.** On the strongly cambered FX wing it gives no overall gain.
 
-NACA TN 2284 wings. Slopes use −2° to 6°. Absolute error is at matched CL over all digitised points, which carry a reading allowance of ±0.006.
+**Corrected after a [geometry audit](../tunnel-geometry-audit/README.md).** The archived NACA models had tips 0.3 to 1.3% too far out and, on the swept wings, sections 4 to 6% too thin. The table uses the corrected wings. The direction of the result did not change, but the near-zero slope error first reported at 35° was partly luck.
 
-| Sweep | Measured dCm/dCL | Slope error, archived | Slope error, `CLAF` 1 | Slope error, flow5 thick | Mean absolute Cm error, archived | Same, `CLAF` 1 |
+NACA TN 2284 wings. Slopes use −2° to 6°. Absolute error is at matched CL over the digitised points, which leave out the lowest mark of each panel and carry a reading allowance of ±0.006. The flow5 meshes are 28 × 8.
+
+| Sweep | Measured dCm/dCL | Slope error, `CLAF` as written | Slope error, `CLAF` 1 | Slope error, flow5 thick | Mean absolute Cm error, as written | Same, `CLAF` 1 |
 |---|---:|---:|---:|---:|---:|---:|
-| 0° | +0.0242 | +0.0202 | −0.0022 | −0.0129 | 0.0065 | 0.0108 |
-| 35° | −0.0059 | +0.0194 | −0.0003 | −0.0157 | 0.0044 | 0.0100 |
-| 45° | −0.0426 | +0.0148 | −0.0033 | mesh refused | 0.0048 | 0.0095 |
+| 0° | +0.0242 | +0.0190 | −0.0034 | −0.0143 | 0.0073 | 0.0107 |
+| 35° | −0.0059 | +0.0270 | +0.0063 | −0.0092 | 0.0046 | 0.0094 |
+| 45° | −0.0426 | +0.0245 | +0.0052 | mesh refused | 0.0064 | 0.0090 |
+
+Slope errors below about 0.01 are within the uncertainty of the tunnel marks and of the moment point, which the report does not locate. Absolute Cm on the swept wings also depends on a tip thickness shape the report does not give, by more than the `CLAF` effect.
 
 FX 63-137 wing, attached points, 0° to 8°:
 
@@ -60,7 +64,7 @@ FX 63-137 wing, attached points, 0° to 8°:
 | | AVL, `CLAF` 1 | +0.028 | −0.075 | −0.079 |
 | | flow5 thick + XFOIL | +0.017 | −0.028 | |
 
-The flow5 rows are archived results. Those on the NACA wings may carry the same chordwise mesh error as B19. Part of the agreement with `CLAF` 1 may be thickness and viscous effects cancelling. [NACA](tunnel/naca.csv) · [FX](tunnel/fx.csv)
+The FX flow5 rows are archived results. The FX model matches the published wing in every dimension the audit could check, so geometry does not explain its errors. The NACA flow5 rows may carry the same chordwise mesh error as B19. Part of the agreement with `CLAF` 1 may be thickness and viscous effects cancelling. [NACA, corrected](../tunnel-geometry-audit/reruns.csv) · [NACA, archived decks](tunnel/naca.csv) · [FX](tunnel/fx.csv)
 
 ## What `CLAF` 1 changes on B19
 
