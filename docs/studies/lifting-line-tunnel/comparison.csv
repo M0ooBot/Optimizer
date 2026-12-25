@@ -233,6 +233,9 @@ dCm/dCL,mid_tail_off,"AVL, CLAF as written",Munk,0.1067,0.03711,0.06959,187.52,,
 CL per degree,mid_tail_off,"AVL, CLAF 1",none,0.07572,0.07698,-0.00126,-1.6368,,True
 dCm/dCL,mid_tail_off,"AVL, CLAF 1",none,0.01008,0.03711,-0.02703,-72.838,,True
 dCm/dCL,mid_tail_off,"AVL, CLAF 1",Munk,0.08086,0.03711,0.04375,117.89,,True
+CL per degree,mid_tail_off,"AVL, CLAF 1, AeroSandbox strips",none,0.07537,0.07698,-0.00161,-2.0915,,True
+dCm/dCL,mid_tail_off,"AVL, CLAF 1, AeroSandbox strips",none,0.01015,0.03711,-0.02696,-72.649,,True
+dCm/dCL,mid_tail_off,"AVL, CLAF 1, AeroSandbox strips",Munk,0.08126,0.03711,0.04415,118.97,,True
 CL per degree,mid_tail_off,"flow5, settled wake",none,0.08067,0.07698,0.00369,4.7935,,True
 dCm/dCL,mid_tail_off,"flow5, settled wake",none,-0.00035,0.03711,-0.03746,-100.94,,True
 dCm/dCL,mid_tail_off,"flow5, settled wake",Munk,0.06608,0.03711,0.02897,78.065,,True
@@ -242,6 +245,9 @@ dCm/dCL,mid_tail_fin_0,"AVL, CLAF as written",Munk,-0.06008,-0.11096,0.05088,-45
 CL per degree,mid_tail_fin_0,"AVL, CLAF 1",none,0.08209,0.08225,-0.00016,-0.19453,,True
 dCm/dCL,mid_tail_fin_0,"AVL, CLAF 1",none,-0.17135,-0.11096,-0.06039,54.425,,True
 dCm/dCL,mid_tail_fin_0,"AVL, CLAF 1",Munk,-0.10607,-0.11096,0.00489,-4.407,,True
+CL per degree,mid_tail_fin_0,"AVL, CLAF 1, AeroSandbox strips",none,0.08101,0.08225,-0.00124,-1.5076,,True
+dCm/dCL,mid_tail_fin_0,"AVL, CLAF 1, AeroSandbox strips",none,-0.1515,-0.11096,-0.04054,36.536,,True
+dCm/dCL,mid_tail_fin_0,"AVL, CLAF 1, AeroSandbox strips",Munk,-0.08534,-0.11096,0.02562,-23.089,,True
 CL per degree,mid_tail_fin_0,"flow5, settled wake",none,0.08727,0.08225,0.00502,6.1033,,True
 dCm/dCL,mid_tail_fin_0,"flow5, settled wake",none,-0.17096,-0.11096,-0.06,54.074,,True
 dCm/dCL,mid_tail_fin_0,"flow5, settled wake",Munk,-0.10956,-0.11096,0.0014,-1.2617,,True
@@ -251,6 +257,9 @@ dCm/dCL,mid_tail_fin_-4,"AVL, CLAF as written",Munk,-0.06285,-0.10777,0.04492,-4
 CL per degree,mid_tail_fin_-4,"AVL, CLAF 1",none,0.08212,0.08377,-0.00165,-1.9697,,True
 dCm/dCL,mid_tail_fin_-4,"AVL, CLAF 1",none,-0.17406,-0.10777,-0.06629,61.511,,True
 dCm/dCL,mid_tail_fin_-4,"AVL, CLAF 1",Munk,-0.1088,-0.10777,-0.00103,0.95574,,True
+CL per degree,mid_tail_fin_-4,"AVL, CLAF 1, AeroSandbox strips",none,0.081,0.08377,-0.00277,-3.3067,,True
+dCm/dCL,mid_tail_fin_-4,"AVL, CLAF 1, AeroSandbox strips",none,-0.15305,-0.10777,-0.04528,42.015,,True
+dCm/dCL,mid_tail_fin_-4,"AVL, CLAF 1, AeroSandbox strips",Munk,-0.08688,-0.10777,0.02089,-19.384,,True
 CL per degree,mid_tail_fin_-4,"flow5, settled wake",none,0.08732,0.08377,0.00355,4.2378,,True
 dCm/dCL,mid_tail_fin_-4,"flow5, settled wake",none,-0.17261,-0.10777,-0.06484,60.165,,True
 dCm/dCL,mid_tail_fin_-4,"flow5, settled wake",Munk,-0.11124,-0.10777,-0.00347,3.2198,,True
@@ -260,6 +269,9 @@ dCm/dCL,high_tail_off,"AVL, CLAF as written",Munk,0.10669,0.03204,0.07465,232.99
 CL per degree,high_tail_off,"AVL, CLAF 1",none,0.07574,0.07793,-0.00219,-2.8102,,True
 dCm/dCL,high_tail_off,"AVL, CLAF 1",none,0.01008,0.03204,-0.02196,-68.539,,True
 dCm/dCL,high_tail_off,"AVL, CLAF 1",Munk,0.08084,0.03204,0.0488,152.31,,True
+CL per degree,high_tail_off,"AVL, CLAF 1, AeroSandbox strips",none,0.07539,0.07793,-0.00254,-3.2593,,True
+dCm/dCL,high_tail_off,"AVL, CLAF 1, AeroSandbox strips",none,0.01015,0.03204,-0.02189,-68.321,,True
+dCm/dCL,high_tail_off,"AVL, CLAF 1, AeroSandbox strips",Munk,0.08124,0.03204,0.0492,153.56,,True
 CL per degree,high_tail_off,"flow5, settled wake",none,0.0807,0.07793,0.00277,3.5545,,True
 dCm/dCL,high_tail_off,"flow5, settled wake",none,-0.00035,0.03204,-0.03239,-101.09,,True
 dCm/dCL,high_tail_off,"flow5, settled wake",Munk,0.06606,0.03204,0.03402,106.18,,True
@@ -269,6 +281,9 @@ dCm/dCL,high_tail_0,"AVL, CLAF as written",Munk,-0.0777,-0.13357,0.05587,-41.828
 CL per degree,high_tail_0,"AVL, CLAF 1",none,0.08299,0.08441,-0.00142,-1.6823,,True
 dCm/dCL,high_tail_0,"AVL, CLAF 1",none,-0.18726,-0.13357,-0.05369,40.196,,True
 dCm/dCL,high_tail_0,"AVL, CLAF 1",Munk,-0.12268,-0.13357,0.01089,-8.153,,True
+CL per degree,high_tail_0,"AVL, CLAF 1, AeroSandbox strips",none,0.08217,0.08441,-0.00224,-2.6537,,True
+dCm/dCL,high_tail_0,"AVL, CLAF 1, AeroSandbox strips",none,-0.17567,-0.13357,-0.0421,31.519,,True
+dCm/dCL,high_tail_0,"AVL, CLAF 1, AeroSandbox strips",Munk,-0.11045,-0.13357,0.02312,-17.309,,True
 CL per degree,high_tail_0,"flow5, settled wake",none,0.08786,0.08441,0.00345,4.0872,,True
 dCm/dCL,high_tail_0,"flow5, settled wake",none,-0.1798,-0.13357,-0.04623,34.611,,True
 dCm/dCL,high_tail_0,"flow5, settled wake",Munk,-0.1188,-0.13357,0.01477,-11.058,,True
@@ -278,6 +293,9 @@ dCm/dCL,high_tail_-4,"AVL, CLAF as written",Munk,-0.07972,-0.15257,0.07285,-47.7
 CL per degree,high_tail_-4,"AVL, CLAF 1",none,0.08257,0.08327,-0.0007,-0.84064,,True
 dCm/dCL,high_tail_-4,"AVL, CLAF 1",none,-0.18931,-0.15257,-0.03674,24.081,,True
 dCm/dCL,high_tail_-4,"AVL, CLAF 1",Munk,-0.12441,-0.15257,0.02816,-18.457,,True
+CL per degree,high_tail_-4,"AVL, CLAF 1, AeroSandbox strips",none,0.08175,0.08327,-0.00152,-1.8254,,True
+dCm/dCL,high_tail_-4,"AVL, CLAF 1, AeroSandbox strips",none,-0.17774,-0.15257,-0.02517,16.497,,True
+dCm/dCL,high_tail_-4,"AVL, CLAF 1, AeroSandbox strips",Munk,-0.11218,-0.15257,0.04039,-26.473,,True
 CL per degree,high_tail_-4,"flow5, settled wake",none,0.08791,0.08327,0.00464,5.5722,,True
 dCm/dCL,high_tail_-4,"flow5, settled wake",none,-0.18921,-0.15257,-0.03664,24.015,,True
 dCm/dCL,high_tail_-4,"flow5, settled wake",Munk,-0.12825,-0.15257,0.02432,-15.94,,True
@@ -287,6 +305,9 @@ dCm/dCL,high_tail_+4,"AVL, CLAF as written",Munk,-0.07355,-0.14386,0.07031,-48.8
 CL per degree,high_tail_+4,"AVL, CLAF 1",none,0.08252,0.08386,-0.00134,-1.5979,,True
 dCm/dCL,high_tail_+4,"AVL, CLAF 1",none,-0.18317,-0.14386,-0.03931,27.325,,True
 dCm/dCL,high_tail_+4,"AVL, CLAF 1",Munk,-0.11823,-0.14386,0.02563,-17.816,,True
+CL per degree,high_tail_+4,"AVL, CLAF 1, AeroSandbox strips",none,0.08167,0.08386,-0.00219,-2.6115,,True
+dCm/dCL,high_tail_+4,"AVL, CLAF 1, AeroSandbox strips",none,-0.17084,-0.14386,-0.02698,18.754,,True
+dCm/dCL,high_tail_+4,"AVL, CLAF 1, AeroSandbox strips",Munk,-0.10523,-0.14386,0.03863,-26.852,,True
 CL per degree,high_tail_+4,"flow5, settled wake",none,0.08787,0.08386,0.00401,4.7818,,True
 dCm/dCL,high_tail_+4,"flow5, settled wake",none,-0.18552,-0.14386,-0.04166,28.959,,True
 dCm/dCL,high_tail_+4,"flow5, settled wake",Munk,-0.12453,-0.14386,0.01933,-13.437,,True
@@ -296,6 +317,9 @@ dCm/dCL,low_tail_off,"AVL, CLAF as written",Munk,0.10669,0.02758,0.07911,286.84,
 CL per degree,low_tail_off,"AVL, CLAF 1",none,0.07574,0.07753,-0.00179,-2.3088,,True
 dCm/dCL,low_tail_off,"AVL, CLAF 1",none,0.01008,0.02758,-0.0175,-63.452,,True
 dCm/dCL,low_tail_off,"AVL, CLAF 1",Munk,0.08084,0.02758,0.05326,193.11,,True
+CL per degree,low_tail_off,"AVL, CLAF 1, AeroSandbox strips",none,0.07539,0.07753,-0.00214,-2.7602,,True
+dCm/dCL,low_tail_off,"AVL, CLAF 1, AeroSandbox strips",none,0.01015,0.02758,-0.01743,-63.198,,True
+dCm/dCL,low_tail_off,"AVL, CLAF 1, AeroSandbox strips",Munk,0.08124,0.02758,0.05366,194.56,,True
 CL per degree,low_tail_off,"flow5, settled wake",none,0.0807,0.07753,0.00317,4.0887,,True
 dCm/dCL,low_tail_off,"flow5, settled wake",none,-0.00035,0.02758,-0.02793,-101.27,,True
 dCm/dCL,low_tail_off,"flow5, settled wake",Munk,0.06606,0.02758,0.03848,139.52,,True
@@ -305,6 +329,9 @@ dCm/dCL,low_tail_0,"AVL, CLAF as written",Munk,-0.07784,-0.13082,0.05298,-40.498
 CL per degree,low_tail_0,"AVL, CLAF 1",none,0.08266,0.08358,-0.00092,-1.1007,,True
 dCm/dCL,low_tail_0,"AVL, CLAF 1",none,-0.1876,-0.13082,-0.05678,43.403,,True
 dCm/dCL,low_tail_0,"AVL, CLAF 1",Munk,-0.12277,-0.13082,0.00805,-6.1535,,True
+CL per degree,low_tail_0,"AVL, CLAF 1, AeroSandbox strips",none,0.08185,0.08358,-0.00173,-2.0699,,True
+dCm/dCL,low_tail_0,"AVL, CLAF 1, AeroSandbox strips",none,-0.17632,-0.13082,-0.0455,34.781,,True
+dCm/dCL,low_tail_0,"AVL, CLAF 1, AeroSandbox strips",Munk,-0.11084,-0.13082,0.01998,-15.273,,True
 CL per degree,low_tail_0,"flow5, settled wake",none,0.08747,0.08358,0.00389,4.6542,,True
 dCm/dCL,low_tail_0,"flow5, settled wake",none,-0.17562,-0.13082,-0.0448,34.246,,True
 dCm/dCL,low_tail_0,"flow5, settled wake",Munk,-0.11435,-0.13082,0.01647,-12.59,,True
@@ -314,6 +341,9 @@ dCm/dCL,low_tail_-4,"AVL, CLAF as written",Munk,-0.07976,-0.12604,0.04628,-36.71
 CL per degree,low_tail_-4,"AVL, CLAF 1",none,0.08266,0.0836,-0.00094,-1.1244,,True
 dCm/dCL,low_tail_-4,"AVL, CLAF 1",none,-0.18949,-0.12604,-0.06345,50.341,,True
 dCm/dCL,low_tail_-4,"AVL, CLAF 1",Munk,-0.12466,-0.12604,0.00138,-1.0949,,True
+CL per degree,low_tail_-4,"AVL, CLAF 1, AeroSandbox strips",none,0.08184,0.0836,-0.00176,-2.1053,,True
+dCm/dCL,low_tail_-4,"AVL, CLAF 1, AeroSandbox strips",none,-0.17791,-0.12604,-0.05187,41.154,,True
+dCm/dCL,low_tail_-4,"AVL, CLAF 1, AeroSandbox strips",Munk,-0.11243,-0.12604,0.01361,-10.798,,True
 CL per degree,low_tail_-4,"flow5, settled wake",none,0.08733,0.0836,0.00373,4.4617,,True
 dCm/dCL,low_tail_-4,"flow5, settled wake",none,-0.17417,-0.12604,-0.04813,38.186,,True
 dCm/dCL,low_tail_-4,"flow5, settled wake",Munk,-0.1128,-0.12604,0.01324,-10.505,,True
@@ -323,15 +353,21 @@ dCm/dCL,low_tail_+4,"AVL, CLAF as written",Munk,-0.07672,-0.12779,0.05107,-39.96
 CL per degree,low_tail_+4,"AVL, CLAF 1",none,0.08258,0.08241,0.00017,0.20629,,True
 dCm/dCL,low_tail_+4,"AVL, CLAF 1",none,-0.18659,-0.12779,-0.0588,46.013,,True
 dCm/dCL,low_tail_+4,"AVL, CLAF 1",Munk,-0.12169,-0.12779,0.0061,-4.7735,,True
+CL per degree,low_tail_+4,"AVL, CLAF 1, AeroSandbox strips",none,0.08179,0.08241,-0.00062,-0.75234,,True
+dCm/dCL,low_tail_+4,"AVL, CLAF 1, AeroSandbox strips",none,-0.17573,-0.12779,-0.04794,37.515,,True
+dCm/dCL,low_tail_+4,"AVL, CLAF 1, AeroSandbox strips",Munk,-0.11021,-0.12779,0.01758,-13.757,,True
 CL per degree,low_tail_+4,"flow5, settled wake",none,0.08756,0.08241,0.00515,6.2492,,True
 dCm/dCL,low_tail_+4,"flow5, settled wake",none,-0.17709,-0.12779,-0.0493,38.579,,True
 dCm/dCL,low_tail_+4,"flow5, settled wake",Munk,-0.11589,-0.12779,0.0119,-9.3122,,True
-CL per degree,vtail47_it+4.5,"AVL, CLAF as written",none,0.09601,0.08587,0.01014,11.809,,True
-dCm/dCL,vtail47_it+4.5,"AVL, CLAF as written",none,-0.32846,-0.18616,-0.1423,76.44,,True
-dCm/dCL,vtail47_it+4.5,"AVL, CLAF as written",Munk,-0.15787,-0.18616,0.02829,-15.197,,True
-CL per degree,vtail47_it+4.5,"AVL, CLAF 1",none,0.09179,0.08587,0.00592,6.8941,,True
-dCm/dCL,vtail47_it+4.5,"AVL, CLAF 1",none,-0.35423,-0.18616,-0.16807,90.283,,True
-dCm/dCL,vtail47_it+4.5,"AVL, CLAF 1",Munk,-0.1758,-0.18616,0.01036,-5.5651,,True
+CL per degree,vtail47_it+4.5,"AVL, CLAF as written",none,0.09601,0.08587,0.01014,11.809,,False
+dCm/dCL,vtail47_it+4.5,"AVL, CLAF as written",none,-0.32846,-0.18616,-0.1423,76.44,,False
+dCm/dCL,vtail47_it+4.5,"AVL, CLAF as written",Munk,-0.15787,-0.18616,0.02829,-15.197,,False
+CL per degree,vtail47_it+4.5,"AVL, CLAF 1",none,0.09179,0.08587,0.00592,6.8941,,False
+dCm/dCL,vtail47_it+4.5,"AVL, CLAF 1",none,-0.35423,-0.18616,-0.16807,90.283,,False
+dCm/dCL,vtail47_it+4.5,"AVL, CLAF 1",Munk,-0.1758,-0.18616,0.01036,-5.5651,,False
+CL per degree,vtail47_it+4.5,"AVL, CLAF 1, AeroSandbox strips",none,0.09139,0.08587,0.00552,6.4283,,False
+dCm/dCL,vtail47_it+4.5,"AVL, CLAF 1, AeroSandbox strips",none,-0.3532,-0.18616,-0.16704,89.729,,False
+dCm/dCL,vtail47_it+4.5,"AVL, CLAF 1, AeroSandbox strips",Munk,-0.17399,-0.18616,0.01217,-6.5374,,False
 CL per degree,vtail47_it+4.5,"flow5, settled wake",none,0.09437,0.08587,0.0085,9.8987,,True
 dCm/dCL,vtail47_it+4.5,"flow5, settled wake",none,-0.3082,-0.18616,-0.12204,65.557,,True
 dCm/dCL,vtail47_it+4.5,"flow5, settled wake",Munk,-0.13465,-0.18616,0.05151,-27.67,,True
@@ -341,24 +377,33 @@ dCm/dCL,vtail47_it+0,"AVL, CLAF as written",Munk,-0.13356,-0.1917,0.05814,-30.32
 CL per degree,vtail47_it+0,"AVL, CLAF 1",none,0.09143,0.08775,0.00368,4.1937,,True
 dCm/dCL,vtail47_it+0,"AVL, CLAF 1",none,-0.33074,-0.1917,-0.13904,72.53,,True
 dCm/dCL,vtail47_it+0,"AVL, CLAF 1",Munk,-0.1516,-0.1917,0.0401,-20.918,,True
+CL per degree,vtail47_it+0,"AVL, CLAF 1, AeroSandbox strips",none,0.09095,0.08775,0.0032,3.6467,,True
+dCm/dCL,vtail47_it+0,"AVL, CLAF 1, AeroSandbox strips",none,-0.32792,-0.1917,-0.13622,71.059,,True
+dCm/dCL,vtail47_it+0,"AVL, CLAF 1, AeroSandbox strips",Munk,-0.14784,-0.1917,0.04386,-22.879,,True
 CL per degree,vtail47_it+0,"flow5, settled wake",none,0.09411,0.08775,0.00636,7.2479,,True
 dCm/dCL,vtail47_it+0,"flow5, settled wake",none,-0.29676,-0.1917,-0.10506,54.804,,True
 dCm/dCL,vtail47_it+0,"flow5, settled wake",Munk,-0.12273,-0.1917,0.06897,-35.978,,True
-CL per degree,vtail47_it-5,"AVL, CLAF as written",none,0.09501,0.08681,0.0082,9.4459,,True
-dCm/dCL,vtail47_it-5,"AVL, CLAF as written",none,-0.27769,-0.18507,-0.09262,50.046,,True
-dCm/dCL,vtail47_it-5,"AVL, CLAF as written",Munk,-0.10529,-0.18507,0.07978,-43.108,,True
-CL per degree,vtail47_it-5,"AVL, CLAF 1",none,0.09085,0.08681,0.00404,4.6538,,True
-dCm/dCL,vtail47_it-5,"AVL, CLAF 1",none,-0.30373,-0.18507,-0.11866,64.116,,True
-dCm/dCL,vtail47_it-5,"AVL, CLAF 1",Munk,-0.12345,-0.18507,0.06162,-33.296,,True
+CL per degree,vtail47_it-5,"AVL, CLAF as written",none,0.09501,0.08681,0.0082,9.4459,,False
+dCm/dCL,vtail47_it-5,"AVL, CLAF as written",none,-0.27769,-0.18507,-0.09262,50.046,,False
+dCm/dCL,vtail47_it-5,"AVL, CLAF as written",Munk,-0.10529,-0.18507,0.07978,-43.108,,False
+CL per degree,vtail47_it-5,"AVL, CLAF 1",none,0.09085,0.08681,0.00404,4.6538,,False
+dCm/dCL,vtail47_it-5,"AVL, CLAF 1",none,-0.30373,-0.18507,-0.11866,64.116,,False
+dCm/dCL,vtail47_it-5,"AVL, CLAF 1",Munk,-0.12345,-0.18507,0.06162,-33.296,,False
+CL per degree,vtail47_it-5,"AVL, CLAF 1, AeroSandbox strips",none,0.09027,0.08681,0.00346,3.9857,,False
+dCm/dCL,vtail47_it-5,"AVL, CLAF 1, AeroSandbox strips",none,-0.2986,-0.18507,-0.11353,61.344,,False
+dCm/dCL,vtail47_it-5,"AVL, CLAF 1, AeroSandbox strips",Munk,-0.11717,-0.18507,0.0679,-36.689,,False
 CL per degree,vtail47_it-5,"flow5, settled wake",none,0.09372,0.08681,0.00691,7.9599,,True
 dCm/dCL,vtail47_it-5,"flow5, settled wake",none,-0.28207,-0.18507,-0.097,52.413,,True
 dCm/dCL,vtail47_it-5,"flow5, settled wake",Munk,-0.10731,-0.18507,0.07776,-42.017,,True
-CL per degree,vtail47_it-9.5,"AVL, CLAF as written",none,0.09433,0.088,0.00633,7.1932,,True
-dCm/dCL,vtail47_it-9.5,"AVL, CLAF as written",none,-0.25233,-0.15254,-0.09979,65.419,,True
-dCm/dCL,vtail47_it-9.5,"AVL, CLAF as written",Munk,-0.07869,-0.15254,0.07385,-48.414,,True
-CL per degree,vtail47_it-9.5,"AVL, CLAF 1",none,0.09022,0.088,0.00222,2.5227,,True
-dCm/dCL,vtail47_it-9.5,"AVL, CLAF 1",none,-0.27848,-0.15254,-0.12594,82.562,,True
-dCm/dCL,vtail47_it-9.5,"AVL, CLAF 1",Munk,-0.09693,-0.15254,0.05561,-36.456,,True
+CL per degree,vtail47_it-9.5,"AVL, CLAF as written",none,0.09433,0.088,0.00633,7.1932,,False
+dCm/dCL,vtail47_it-9.5,"AVL, CLAF as written",none,-0.25233,-0.15254,-0.09979,65.419,,False
+dCm/dCL,vtail47_it-9.5,"AVL, CLAF as written",Munk,-0.07869,-0.15254,0.07385,-48.414,,False
+CL per degree,vtail47_it-9.5,"AVL, CLAF 1",none,0.09022,0.088,0.00222,2.5227,,False
+dCm/dCL,vtail47_it-9.5,"AVL, CLAF 1",none,-0.27848,-0.15254,-0.12594,82.562,,False
+dCm/dCL,vtail47_it-9.5,"AVL, CLAF 1",Munk,-0.09693,-0.15254,0.05561,-36.456,,False
+CL per degree,vtail47_it-9.5,"AVL, CLAF 1, AeroSandbox strips",none,0.08955,0.088,0.00155,1.7614,,False
+dCm/dCL,vtail47_it-9.5,"AVL, CLAF 1, AeroSandbox strips",none,-0.27113,-0.15254,-0.11859,77.744,,False
+dCm/dCL,vtail47_it-9.5,"AVL, CLAF 1, AeroSandbox strips",Munk,-0.08822,-0.15254,0.06432,-42.166,,False
 CL per degree,vtail47_it-9.5,"flow5, settled wake",none,0.09333,0.088,0.00533,6.0568,,True
 dCm/dCL,vtail47_it-9.5,"flow5, settled wake",none,-0.26643,-0.15254,-0.11389,74.662,,True
 dCm/dCL,vtail47_it-9.5,"flow5, settled wake",Munk,-0.09093,-0.15254,0.06161,-40.389,,True
@@ -368,6 +413,9 @@ dCm/dCL,tail_off,"AVL, CLAF as written",Munk,0.22492,0.15405,0.07087,46.005,,Tru
 CL per degree,tail_off,"AVL, CLAF 1",none,0.07938,0.08233,-0.00295,-3.5831,,True
 dCm/dCL,tail_off,"AVL, CLAF 1",none,0.00911,0.15405,-0.14494,-94.086,,True
 dCm/dCL,tail_off,"AVL, CLAF 1",Munk,0.21543,0.15405,0.06138,39.844,,True
+CL per degree,tail_off,"AVL, CLAF 1, AeroSandbox strips",none,0.07906,0.08233,-0.00327,-3.9718,,True
+dCm/dCL,tail_off,"AVL, CLAF 1, AeroSandbox strips",none,0.0093,0.15405,-0.14475,-93.963,,True
+dCm/dCL,tail_off,"AVL, CLAF 1, AeroSandbox strips",Munk,0.21648,0.15405,0.06243,40.526,,True
 CL per degree,tail_off,"flow5, settled wake",none,0.0829,0.08233,0.00057,0.69234,,True
 dCm/dCL,tail_off,"flow5, settled wake",none,0.00378,0.15405,-0.15027,-97.546,,True
 dCm/dCL,tail_off,"flow5, settled wake",Munk,0.20135,0.15405,0.0473,30.704,,True
@@ -377,15 +425,21 @@ dCm/dCL,vtail35_it+0,"AVL, CLAF as written",Munk,-0.22431,-0.25497,0.03066,-12.0
 CL per degree,vtail35_it+0,"AVL, CLAF 1",none,0.09523,0.08481,0.01042,12.286,,True
 dCm/dCL,vtail35_it+0,"AVL, CLAF 1",none,-0.41838,-0.25497,-0.16341,64.09,,True
 dCm/dCL,vtail35_it+0,"AVL, CLAF 1",Munk,-0.24639,-0.25497,0.00858,-3.3651,,True
+CL per degree,vtail35_it+0,"AVL, CLAF 1, AeroSandbox strips",none,0.09472,0.08481,0.00991,11.685,,True
+dCm/dCL,vtail35_it+0,"AVL, CLAF 1, AeroSandbox strips",none,-0.41544,-0.25497,-0.16047,62.937,,True
+dCm/dCL,vtail35_it+0,"AVL, CLAF 1, AeroSandbox strips",Munk,-0.24253,-0.25497,0.01244,-4.879,,True
 CL per degree,vtail35_it+0,"flow5, settled wake",none,0.09818,0.08481,0.01337,15.765,,True
 dCm/dCL,vtail35_it+0,"flow5, settled wake",none,-0.39208,-0.25497,-0.13711,53.775,,True
 dCm/dCL,vtail35_it+0,"flow5, settled wake",Munk,-0.22526,-0.25497,0.02971,-11.652,,True
-CL per degree,vtail35_it-5,"AVL, CLAF as written",none,0.09884,0.08139,0.01745,21.44,,True
-dCm/dCL,vtail35_it-5,"AVL, CLAF as written",none,-0.36152,-0.26947,-0.09205,34.16,,True
-dCm/dCL,vtail35_it-5,"AVL, CLAF as written",Munk,-0.19581,-0.26947,0.07366,-27.335,,True
-CL per degree,vtail35_it-5,"AVL, CLAF 1",none,0.09468,0.08139,0.01329,16.329,,True
-dCm/dCL,vtail35_it-5,"AVL, CLAF 1",none,-0.39085,-0.26947,-0.12138,45.044,,True
-dCm/dCL,vtail35_it-5,"AVL, CLAF 1",Munk,-0.21785,-0.26947,0.05162,-19.156,,True
+CL per degree,vtail35_it-5,"AVL, CLAF as written",none,0.09884,0.08139,0.01745,21.44,,False
+dCm/dCL,vtail35_it-5,"AVL, CLAF as written",none,-0.36152,-0.26947,-0.09205,34.16,,False
+dCm/dCL,vtail35_it-5,"AVL, CLAF as written",Munk,-0.19581,-0.26947,0.07366,-27.335,,False
+CL per degree,vtail35_it-5,"AVL, CLAF 1",none,0.09468,0.08139,0.01329,16.329,,False
+dCm/dCL,vtail35_it-5,"AVL, CLAF 1",none,-0.39085,-0.26947,-0.12138,45.044,,False
+dCm/dCL,vtail35_it-5,"AVL, CLAF 1",Munk,-0.21785,-0.26947,0.05162,-19.156,,False
+CL per degree,vtail35_it-5,"AVL, CLAF 1, AeroSandbox strips",none,0.09408,0.08139,0.01269,15.592,,False
+dCm/dCL,vtail35_it-5,"AVL, CLAF 1, AeroSandbox strips",none,-0.38618,-0.26947,-0.11671,43.311,,False
+dCm/dCL,vtail35_it-5,"AVL, CLAF 1, AeroSandbox strips",Munk,-0.21208,-0.26947,0.05739,-21.297,,False
 CL per degree,vtail35_it-5,"flow5, settled wake",none,0.09781,0.08139,0.01642,20.174,,True
 dCm/dCL,vtail35_it-5,"flow5, settled wake",none,-0.37606,-0.26947,-0.10659,39.555,,True
 dCm/dCL,vtail35_it-5,"flow5, settled wake",Munk,-0.20861,-0.26947,0.06086,-22.585,,True
@@ -395,15 +449,21 @@ dCm/dCL,vtail55_it+0,"AVL, CLAF as written",Munk,-0.06003,-0.09014,0.03011,-33.4
 CL per degree,vtail55_it+0,"AVL, CLAF 1",none,0.08859,0.08425,0.00434,5.1513,,True
 dCm/dCL,vtail55_it+0,"AVL, CLAF 1",none,-0.26007,-0.09014,-0.16993,188.52,,True
 dCm/dCL,vtail55_it+0,"AVL, CLAF 1",Munk,-0.07519,-0.09014,0.01495,-16.585,,True
+CL per degree,vtail55_it+0,"AVL, CLAF 1, AeroSandbox strips",none,0.08814,0.08425,0.00389,4.6172,,True
+dCm/dCL,vtail55_it+0,"AVL, CLAF 1, AeroSandbox strips",none,-0.25744,-0.09014,-0.1673,185.6,,True
+dCm/dCL,vtail55_it+0,"AVL, CLAF 1, AeroSandbox strips",Munk,-0.07161,-0.09014,0.01853,-20.557,,True
 CL per degree,vtail55_it+0,"flow5, settled wake",none,0.09112,0.08425,0.00687,8.1543,,True
 dCm/dCL,vtail55_it+0,"flow5, settled wake",none,-0.22117,-0.09014,-0.13103,145.36,,True
 dCm/dCL,vtail55_it+0,"flow5, settled wake",Munk,-0.04142,-0.09014,0.04872,-54.049,,True
-CL per degree,vtail55_it-5,"AVL, CLAF as written",none,0.09222,0.08164,0.01058,12.959,,True
-dCm/dCL,vtail55_it-5,"AVL, CLAF as written",none,-0.21166,-0.07783,-0.13383,171.95,,True
-dCm/dCL,vtail55_it-5,"AVL, CLAF as written",Munk,-0.03405,-0.07783,0.04378,-56.251,,True
-CL per degree,vtail55_it-5,"AVL, CLAF 1",none,0.08809,0.08164,0.00645,7.9005,,True
-dCm/dCL,vtail55_it-5,"AVL, CLAF 1",none,-0.23541,-0.07783,-0.15758,202.47,,True
-dCm/dCL,vtail55_it-5,"AVL, CLAF 1",Munk,-0.04949,-0.07783,0.02834,-36.413,,True
+CL per degree,vtail55_it-5,"AVL, CLAF as written",none,0.09222,0.08164,0.01058,12.959,,False
+dCm/dCL,vtail55_it-5,"AVL, CLAF as written",none,-0.21166,-0.07783,-0.13383,171.95,,False
+dCm/dCL,vtail55_it-5,"AVL, CLAF as written",Munk,-0.03405,-0.07783,0.04378,-56.251,,False
+CL per degree,vtail55_it-5,"AVL, CLAF 1",none,0.08809,0.08164,0.00645,7.9005,,False
+dCm/dCL,vtail55_it-5,"AVL, CLAF 1",none,-0.23541,-0.07783,-0.15758,202.47,,False
+dCm/dCL,vtail55_it-5,"AVL, CLAF 1",Munk,-0.04949,-0.07783,0.02834,-36.413,,False
+CL per degree,vtail55_it-5,"AVL, CLAF 1, AeroSandbox strips",none,0.08753,0.08164,0.00589,7.2146,,False
+dCm/dCL,vtail55_it-5,"AVL, CLAF 1, AeroSandbox strips",none,-0.23012,-0.07783,-0.15229,195.67,,False
+dCm/dCL,vtail55_it-5,"AVL, CLAF 1, AeroSandbox strips",Munk,-0.04299,-0.07783,0.03484,-44.764,,False
 CL per degree,vtail55_it-5,"flow5, settled wake",none,0.09081,0.08164,0.00917,11.232,,True
 dCm/dCL,vtail55_it-5,"flow5, settled wake",none,-0.20889,-0.07783,-0.13106,168.39,,True
 dCm/dCL,vtail55_it-5,"flow5, settled wake",Munk,-0.02852,-0.07783,0.04931,-63.356,,True
@@ -411,6 +471,8 @@ CL per degree,wing_alone,"AVL, CLAF as written",none,0.0816,0.0741,0.0075,10.121
 dCm/dCL,wing_alone,"AVL, CLAF as written",none,0.04089,0.01967,0.02122,107.88,,True
 CL per degree,wing_alone,"AVL, CLAF 1",none,0.07597,0.0741,0.00187,2.5236,,True
 dCm/dCL,wing_alone,"AVL, CLAF 1",none,0.0101,0.01967,-0.00957,-48.653,,True
+CL per degree,wing_alone,"AVL, CLAF 1, AeroSandbox strips",none,0.07563,0.0741,0.00153,2.0648,,True
+dCm/dCL,wing_alone,"AVL, CLAF 1, AeroSandbox strips",none,0.01018,0.01967,-0.00949,-48.246,,True
 CL per degree,wing_alone,"flow5, settled wake",none,0.08096,0.0741,0.00686,9.2578,,True
 dCm/dCL,wing_alone,"flow5, settled wake",none,-0.00035,0.01967,-0.02002,-101.78,,True
 CL per degree,mid_tail_off_no_fillet,"AVL, CLAF as written",none,0.0816,0.07834,0.00326,4.1613,,True
@@ -419,6 +481,9 @@ dCm/dCL,mid_tail_off_no_fillet,"AVL, CLAF as written",Munk,0.10656,0.03406,0.072
 CL per degree,mid_tail_off_no_fillet,"AVL, CLAF 1",none,0.07597,0.07834,-0.00237,-3.0253,,True
 dCm/dCL,mid_tail_off_no_fillet,"AVL, CLAF 1",none,0.0101,0.03406,-0.02396,-70.346,,True
 dCm/dCL,mid_tail_off_no_fillet,"AVL, CLAF 1",Munk,0.08064,0.03406,0.04658,136.76,,True
+CL per degree,mid_tail_off_no_fillet,"AVL, CLAF 1, AeroSandbox strips",none,0.07563,0.07834,-0.00271,-3.4593,,True
+dCm/dCL,mid_tail_off_no_fillet,"AVL, CLAF 1, AeroSandbox strips",none,0.01018,0.03406,-0.02388,-70.112,,True
+dCm/dCL,mid_tail_off_no_fillet,"AVL, CLAF 1, AeroSandbox strips",Munk,0.08104,0.03406,0.04698,137.93,,True
 CL per degree,mid_tail_off_no_fillet,"flow5, settled wake",none,0.08096,0.07834,0.00262,3.3444,,True
 dCm/dCL,mid_tail_off_no_fillet,"flow5, settled wake",none,-0.00035,0.03406,-0.03441,-101.03,,True
 dCm/dCL,mid_tail_off_no_fillet,"flow5, settled wake",Munk,0.06584,0.03406,0.03178,93.306,,True
@@ -428,6 +493,9 @@ dCm/dCL,low_tail_off_no_fillet,"AVL, CLAF as written",Munk,0.10656,0.04037,0.066
 CL per degree,low_tail_off_no_fillet,"AVL, CLAF 1",none,0.07597,0.0781,-0.00213,-2.7273,,True
 dCm/dCL,low_tail_off_no_fillet,"AVL, CLAF 1",none,0.0101,0.04037,-0.03027,-74.981,,True
 dCm/dCL,low_tail_off_no_fillet,"AVL, CLAF 1",Munk,0.08064,0.04037,0.04027,99.752,,True
+CL per degree,low_tail_off_no_fillet,"AVL, CLAF 1, AeroSandbox strips",none,0.07563,0.0781,-0.00247,-3.1626,,True
+dCm/dCL,low_tail_off_no_fillet,"AVL, CLAF 1, AeroSandbox strips",none,0.01018,0.04037,-0.03019,-74.783,,True
+dCm/dCL,low_tail_off_no_fillet,"AVL, CLAF 1, AeroSandbox strips",Munk,0.08104,0.04037,0.04067,100.74,,True
 CL per degree,low_tail_off_no_fillet,"flow5, settled wake",none,0.08096,0.0781,0.00286,3.662,,True
 dCm/dCL,low_tail_off_no_fillet,"flow5, settled wake",none,-0.00035,0.04037,-0.04072,-100.87,,True
 dCm/dCL,low_tail_off_no_fillet,"flow5, settled wake",Munk,0.06584,0.04037,0.02547,63.091,,True
@@ -437,6 +505,9 @@ dCm/dCL,mid_set4_tail_off_no_fillet,"AVL, CLAF as written",Munk,0.10603,0.03738,
 CL per degree,mid_set4_tail_off_no_fillet,"AVL, CLAF 1",none,0.07624,0.07787,-0.00163,-2.0932,,True
 dCm/dCL,mid_set4_tail_off_no_fillet,"AVL, CLAF 1",none,0.00973,0.03738,-0.02765,-73.97,,True
 dCm/dCL,mid_set4_tail_off_no_fillet,"AVL, CLAF 1",Munk,0.08003,0.03738,0.04265,114.1,,True
+CL per degree,mid_set4_tail_off_no_fillet,"AVL, CLAF 1, AeroSandbox strips",none,0.07589,0.07787,-0.00198,-2.5427,,True
+dCm/dCL,mid_set4_tail_off_no_fillet,"AVL, CLAF 1, AeroSandbox strips",none,0.00981,0.03738,-0.02757,-73.756,,True
+dCm/dCL,mid_set4_tail_off_no_fillet,"AVL, CLAF 1, AeroSandbox strips",Munk,0.08043,0.03738,0.04305,115.17,,True
 CL per degree,mid_set4_tail_off_no_fillet,"flow5, settled wake",none,0.08111,0.07787,0.00324,4.1608,,True
 dCm/dCL,mid_set4_tail_off_no_fillet,"flow5, settled wake",none,-0.00055,0.03738,-0.03793,-101.47,,True
 dCm/dCL,mid_set4_tail_off_no_fillet,"flow5, settled wake",Munk,0.06552,0.03738,0.02814,75.281,,True
@@ -446,6 +517,9 @@ dCm/dCL,mid_set4_tail_fin_0_no_fillet,"AVL, CLAF as written",Munk,-0.06243,-0.11
 CL per degree,mid_set4_tail_fin_0_no_fillet,"AVL, CLAF 1",none,0.0827,0.08376,-0.00106,-1.2655,,True
 dCm/dCL,mid_set4_tail_fin_0_no_fillet,"AVL, CLAF 1",none,-0.17331,-0.11272,-0.06059,53.753,,True
 dCm/dCL,mid_set4_tail_fin_0_no_fillet,"AVL, CLAF 1",Munk,-0.10851,-0.11272,0.00421,-3.7349,,True
+CL per degree,mid_set4_tail_fin_0_no_fillet,"AVL, CLAF 1, AeroSandbox strips",none,0.08147,0.08376,-0.00229,-2.734,,True
+dCm/dCL,mid_set4_tail_fin_0_no_fillet,"AVL, CLAF 1, AeroSandbox strips",none,-0.15151,-0.11272,-0.03879,34.413,,True
+dCm/dCL,mid_set4_tail_fin_0_no_fillet,"AVL, CLAF 1, AeroSandbox strips",Munk,-0.08574,-0.11272,0.02698,-23.935,,True
 CL per degree,mid_set4_tail_fin_0_no_fillet,"flow5, settled wake",none,0.08754,0.08376,0.00378,4.5129,,True
 dCm/dCL,mid_set4_tail_fin_0_no_fillet,"flow5, settled wake",none,-0.17201,-0.11272,-0.05929,52.599,,True
 dCm/dCL,mid_set4_tail_fin_0_no_fillet,"flow5, settled wake",Munk,-0.11079,-0.11272,0.00193,-1.7122,,True
@@ -455,6 +529,9 @@ dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"AVL, CLAF as written",Munk,-0.06096,-0.1
 CL per degree,mid_set4_tail_fin_-4_no_fillet,"AVL, CLAF 1",none,0.08267,0.08257,0.0001,0.12111,,True
 dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"AVL, CLAF 1",none,-0.17179,-0.12903,-0.04276,33.14,,True
 dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"AVL, CLAF 1",Munk,-0.10696,-0.12903,0.02207,-17.105,,True
+CL per degree,mid_set4_tail_fin_-4_no_fillet,"AVL, CLAF 1, AeroSandbox strips",none,0.08142,0.08257,-0.00115,-1.3928,,True
+dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"AVL, CLAF 1, AeroSandbox strips",none,-0.14944,-0.12903,-0.02041,15.818,,True
+dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"AVL, CLAF 1, AeroSandbox strips",Munk,-0.08362,-0.12903,0.04541,-35.193,,True
 CL per degree,mid_set4_tail_fin_-4_no_fillet,"flow5, settled wake",none,0.08754,0.08257,0.00497,6.0191,,True
 dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"flow5, settled wake",none,-0.17243,-0.12903,-0.0434,33.636,,True
 dCm/dCL,mid_set4_tail_fin_-4_no_fillet,"flow5, settled wake",Munk,-0.11121,-0.12903,0.01782,-13.811,,True
@@ -464,6 +541,9 @@ dCm/dCL,mid_tail_0,"AVL, CLAF as written",Munk,-0.06054,-0.10435,0.04381,-41.984
 CL per degree,mid_tail_0,"AVL, CLAF 1",none,0.08237,0.08351,-0.00114,-1.3651,,True
 dCm/dCL,mid_tail_0,"AVL, CLAF 1",none,-0.17172,-0.10435,-0.06737,64.562,,True
 dCm/dCL,mid_tail_0,"AVL, CLAF 1",Munk,-0.10666,-0.10435,-0.00231,2.2137,,True
+CL per degree,mid_tail_0,"AVL, CLAF 1, AeroSandbox strips",none,0.08124,0.08351,-0.00227,-2.7182,,True
+dCm/dCL,mid_tail_0,"AVL, CLAF 1, AeroSandbox strips",none,-0.15189,-0.10435,-0.04754,45.558,,True
+dCm/dCL,mid_tail_0,"AVL, CLAF 1, AeroSandbox strips",Munk,-0.08592,-0.10435,0.01843,-17.662,,True
 CL per degree,mid_tail_0,"flow5, settled wake",none,0.08736,0.08351,0.00385,4.6102,,True
 dCm/dCL,mid_tail_0,"flow5, settled wake",none,-0.16852,-0.10435,-0.06417,61.495,,True
 dCm/dCL,mid_tail_0,"flow5, settled wake",Munk,-0.10717,-0.10435,-0.00282,2.7024,,True
@@ -473,99 +553,133 @@ dCm/dCL,low_tail_-4_no_fillet,"AVL, CLAF as written",Munk,-0.07903,-0.14286,0.06
 CL per degree,low_tail_-4_no_fillet,"AVL, CLAF 1",none,0.08301,0.08305,-4e-05,-0.048164,,True
 dCm/dCL,low_tail_-4_no_fillet,"AVL, CLAF 1",none,-0.18859,-0.14286,-0.04573,32.01,,True
 dCm/dCL,low_tail_-4_no_fillet,"AVL, CLAF 1",Munk,-0.12403,-0.14286,0.01883,-13.181,,True
+CL per degree,low_tail_-4_no_fillet,"AVL, CLAF 1, AeroSandbox strips",none,0.08218,0.08305,-0.00087,-1.0476,,True
+dCm/dCL,low_tail_-4_no_fillet,"AVL, CLAF 1, AeroSandbox strips",none,-0.17685,-0.14286,-0.03399,23.793,,True
+dCm/dCL,low_tail_-4_no_fillet,"AVL, CLAF 1, AeroSandbox strips",Munk,-0.11164,-0.14286,0.03122,-21.854,,True
 CL per degree,low_tail_-4_no_fillet,"flow5, settled wake",none,0.08766,0.08305,0.00461,5.5509,,True
 dCm/dCL,low_tail_-4_no_fillet,"flow5, settled wake",none,-0.17595,-0.14286,-0.03309,23.163,,True
 dCm/dCL,low_tail_-4_no_fillet,"flow5, settled wake",Munk,-0.11482,-0.14286,0.02804,-19.628,,True
 tail share of dCm/dalpha,mid_set4_tail_fin_0_no_fillet,"AVL, CLAF as written",none,-0.01418,-0.01235,-0.00183,14.818,0.00011,True
 tail share of dCm/dalpha,mid_set4_tail_fin_0_no_fillet,"AVL, CLAF 1",none,-0.01508,-0.01235,-0.00273,22.105,0.00011,True
+tail share of dCm/dalpha,mid_set4_tail_fin_0_no_fillet,"AVL, CLAF 1, AeroSandbox strips",none,-0.01309,-0.01235,-0.00074,5.9919,0.00011,True
 tail share of dCm/dalpha,mid_set4_tail_fin_0_no_fillet,"flow5, settled wake",none,-0.01501,-0.01235,-0.00266,21.538,0.00011,True
 tail share of dCm/dalpha,mid_set4_tail_fin_-4_no_fillet,"AVL, CLAF as written",none,-0.01405,-0.01356,-0.00049,3.6136,0.00011,True
 tail share of dCm/dalpha,mid_set4_tail_fin_-4_no_fillet,"AVL, CLAF 1",none,-0.01494,-0.01356,-0.00138,10.177,0.0001,True
+tail share of dCm/dalpha,mid_set4_tail_fin_-4_no_fillet,"AVL, CLAF 1, AeroSandbox strips",none,-0.01291,-0.01356,0.00065,-4.7935,0.0001,True
 tail share of dCm/dalpha,mid_set4_tail_fin_-4_no_fillet,"flow5, settled wake",none,-0.01505,-0.01356,-0.00149,10.988,0.00011,True
 tail share of dCm/dalpha,low_tail_-4_no_fillet,"AVL, CLAF as written",none,-0.01568,-0.01502,-0.00066,4.3941,0.00011,True
 tail share of dCm/dalpha,low_tail_-4_no_fillet,"AVL, CLAF 1",none,-0.01642,-0.01502,-0.0014,9.3209,0.0001,True
+tail share of dCm/dalpha,low_tail_-4_no_fillet,"AVL, CLAF 1, AeroSandbox strips",none,-0.0153,-0.01502,-0.00028,1.8642,0.0001,True
 tail share of dCm/dalpha,low_tail_-4_no_fillet,"flow5, settled wake",none,-0.0154,-0.01502,-0.00038,2.53,0.00011,True
 tail share of dCm/dalpha,mid_tail_0,"AVL, CLAF as written",none,-0.014,-0.01162,-0.00238,20.482,0.00011,True
 tail share of dCm/dalpha,mid_tail_0,"AVL, CLAF 1",none,-0.01491,-0.01162,-0.00329,28.313,0.0001,True
+tail share of dCm/dalpha,mid_tail_0,"AVL, CLAF 1, AeroSandbox strips",none,-0.01311,-0.01162,-0.00149,12.823,0.0001,True
 tail share of dCm/dalpha,mid_tail_0,"flow5, settled wake",none,-0.01469,-0.01162,-0.00307,26.42,0.00011,True
 tail share of dCm/dalpha,mid_tail_fin_0,"AVL, CLAF as written",none,-0.01392,-0.01193,-0.00199,16.681,0.00011,True
 tail share of dCm/dalpha,mid_tail_fin_0,"AVL, CLAF 1",none,-0.01482,-0.01193,-0.00289,24.225,0.0001,True
+tail share of dCm/dalpha,mid_tail_fin_0,"AVL, CLAF 1, AeroSandbox strips",none,-0.01303,-0.01193,-0.0011,9.2205,0.0001,True
 tail share of dCm/dalpha,mid_tail_fin_0,"flow5, settled wake",none,-0.0149,-0.01193,-0.00297,24.895,0.00011,True
 tail share of dCm/dalpha,mid_tail_fin_-4,"AVL, CLAF as written",none,-0.01417,-0.01182,-0.00235,19.882,0.00011,True
 tail share of dCm/dalpha,mid_tail_fin_-4,"AVL, CLAF 1",none,-0.01505,-0.01182,-0.00323,27.327,0.00011,True
+tail share of dCm/dalpha,mid_tail_fin_-4,"AVL, CLAF 1, AeroSandbox strips",none,-0.01316,-0.01182,-0.00134,11.337,0.00011,True
 tail share of dCm/dalpha,mid_tail_fin_-4,"flow5, settled wake",none,-0.01507,-0.01182,-0.00325,27.496,0.00011,True
 tail share of dCm/dalpha,high_tail_0,"AVL, CLAF as written",none,-0.01557,-0.01388,-0.00169,12.176,0.00011,True
 tail share of dCm/dalpha,high_tail_0,"AVL, CLAF 1",none,-0.01631,-0.01388,-0.00243,17.507,0.00011,True
+tail share of dCm/dalpha,high_tail_0,"AVL, CLAF 1, AeroSandbox strips",none,-0.0152,-0.01388,-0.00132,9.5101,0.00011,True
 tail share of dCm/dalpha,high_tail_0,"flow5, settled wake",none,-0.01577,-0.01388,-0.00189,13.617,0.00011,True
 tail share of dCm/dalpha,high_tail_-4,"AVL, CLAF as written",none,-0.01567,-0.01508,-0.00059,3.9125,0.00011,True
 tail share of dCm/dalpha,high_tail_-4,"AVL, CLAF 1",none,-0.01639,-0.01508,-0.00131,8.687,0.0001,True
+tail share of dCm/dalpha,high_tail_-4,"AVL, CLAF 1, AeroSandbox strips",none,-0.01529,-0.01508,-0.00021,1.3926,0.0001,True
 tail share of dCm/dalpha,high_tail_-4,"flow5, settled wake",none,-0.0166,-0.01508,-0.00152,10.08,0.00011,True
 tail share of dCm/dalpha,high_tail_+4,"AVL, CLAF as written",none,-0.01514,-0.01457,-0.00057,3.9121,0.00011,True
 tail share of dCm/dalpha,high_tail_+4,"AVL, CLAF 1",none,-0.01588,-0.01457,-0.00131,8.9911,0.00011,True
+tail share of dCm/dalpha,high_tail_+4,"AVL, CLAF 1, AeroSandbox strips",none,-0.01472,-0.01457,-0.00015,1.0295,0.00011,True
 tail share of dCm/dalpha,high_tail_+4,"flow5, settled wake",none,-0.01627,-0.01457,-0.0017,11.668,0.00011,True
 tail share of dCm/dalpha,low_tail_0,"AVL, CLAF as written",none,-0.01553,-0.01306,-0.00247,18.913,0.00011,True
 tail share of dCm/dalpha,low_tail_0,"AVL, CLAF 1",none,-0.01627,-0.01306,-0.00321,24.579,0.0001,True
+tail share of dCm/dalpha,low_tail_0,"AVL, CLAF 1, AeroSandbox strips",none,-0.0152,-0.01306,-0.00214,16.386,0.0001,True
 tail share of dCm/dalpha,low_tail_0,"flow5, settled wake",none,-0.01533,-0.01306,-0.00227,17.381,0.00011,True
 tail share of dCm/dalpha,low_tail_-4,"AVL, CLAF as written",none,-0.01569,-0.01257,-0.00312,24.821,0.00011,True
 tail share of dCm/dalpha,low_tail_-4,"AVL, CLAF 1",none,-0.01643,-0.01257,-0.00386,30.708,0.00011,True
+tail share of dCm/dalpha,low_tail_-4,"AVL, CLAF 1, AeroSandbox strips",none,-0.01533,-0.01257,-0.00276,21.957,0.00011,True
 tail share of dCm/dalpha,low_tail_-4,"flow5, settled wake",none,-0.01518,-0.01257,-0.00261,20.764,0.00011,True
 tail share of dCm/dalpha,low_tail_+4,"AVL, CLAF as written",none,-0.01543,-0.01267,-0.00276,21.784,0.00011,True
 tail share of dCm/dalpha,low_tail_+4,"AVL, CLAF 1",none,-0.01617,-0.01267,-0.0035,27.624,0.0001,True
+tail share of dCm/dalpha,low_tail_+4,"AVL, CLAF 1, AeroSandbox strips",none,-0.01514,-0.01267,-0.00247,19.495,0.0001,True
 tail share of dCm/dalpha,low_tail_+4,"flow5, settled wake",none,-0.01548,-0.01267,-0.00281,22.178,0.00011,True
 tail share of dCm/dalpha,vtail35_it+0,"AVL, CLAF as written",none,-0.04103,-0.03434,-0.00669,19.482,0.0,True
 tail share of dCm/dalpha,vtail35_it+0,"AVL, CLAF 1",none,-0.04057,-0.03434,-0.00623,18.142,0.0,True
+tail share of dCm/dalpha,vtail35_it+0,"AVL, CLAF 1, AeroSandbox strips",none,-0.04009,-0.03434,-0.00575,16.744,0.0,True
 tail share of dCm/dalpha,vtail35_it+0,"flow5, settled wake",none,-0.03881,-0.03434,-0.00447,13.017,0.0,True
-tail share of dCm/dalpha,vtail35_it-5,"AVL, CLAF as written",none,-0.03808,-0.03464,-0.00344,9.9307,0.0,True
-tail share of dCm/dalpha,vtail35_it-5,"AVL, CLAF 1",none,-0.03773,-0.03464,-0.00309,8.9203,0.0,True
+tail share of dCm/dalpha,vtail35_it-5,"AVL, CLAF as written",none,-0.03808,-0.03464,-0.00344,9.9307,0.0,False
+tail share of dCm/dalpha,vtail35_it-5,"AVL, CLAF 1",none,-0.03773,-0.03464,-0.00309,8.9203,0.0,False
+tail share of dCm/dalpha,vtail35_it-5,"AVL, CLAF 1, AeroSandbox strips",none,-0.03707,-0.03464,-0.00243,7.015,0.0,False
 tail share of dCm/dalpha,vtail35_it-5,"flow5, settled wake",none,-0.0371,-0.03464,-0.00246,7.1016,0.0,True
-tail share of dCm/dalpha,vtail47_it+4.5,"AVL, CLAF as written",none,-0.03389,-0.0287,-0.00519,18.084,0.0,True
-tail share of dCm/dalpha,vtail47_it+4.5,"AVL, CLAF 1",none,-0.03324,-0.0287,-0.00454,15.819,0.0,True
+tail share of dCm/dalpha,vtail47_it+4.5,"AVL, CLAF as written",none,-0.03389,-0.0287,-0.00519,18.084,0.0,False
+tail share of dCm/dalpha,vtail47_it+4.5,"AVL, CLAF 1",none,-0.03324,-0.0287,-0.00454,15.819,0.0,False
+tail share of dCm/dalpha,vtail47_it+4.5,"AVL, CLAF 1, AeroSandbox strips",none,-0.03302,-0.0287,-0.00432,15.052,0.0,False
 tail share of dCm/dalpha,vtail47_it+4.5,"flow5, settled wake",none,-0.0294,-0.0287,-0.0007,2.439,0.0,True
 tail share of dCm/dalpha,vtail47_it+0,"AVL, CLAF as written",none,-0.0315,-0.02953,-0.00197,6.6712,0.0,True
 tail share of dCm/dalpha,vtail47_it+0,"AVL, CLAF 1",none,-0.03096,-0.02953,-0.00143,4.8425,0.0,True
+tail share of dCm/dalpha,vtail47_it+0,"AVL, CLAF 1, AeroSandbox strips",none,-0.03056,-0.02953,-0.00103,3.488,0.0,True
 tail share of dCm/dalpha,vtail47_it+0,"flow5, settled wake",none,-0.02824,-0.02953,0.00129,-4.3684,0.0,True
-tail share of dCm/dalpha,vtail47_it-5,"AVL, CLAF as written",none,-0.02873,-0.02877,4e-05,-0.13903,0.0,True
-tail share of dCm/dalpha,vtail47_it-5,"AVL, CLAF 1",none,-0.02832,-0.02877,0.00045,-1.5641,0.0,True
+tail share of dCm/dalpha,vtail47_it-5,"AVL, CLAF as written",none,-0.02873,-0.02877,4e-05,-0.13903,0.0,False
+tail share of dCm/dalpha,vtail47_it-5,"AVL, CLAF 1",none,-0.02832,-0.02877,0.00045,-1.5641,0.0,False
+tail share of dCm/dalpha,vtail47_it-5,"AVL, CLAF 1, AeroSandbox strips",none,-0.02769,-0.02877,0.00108,-3.7539,0.0,False
 tail share of dCm/dalpha,vtail47_it-5,"flow5, settled wake",none,-0.02675,-0.02877,0.00202,-7.0212,0.0,True
-tail share of dCm/dalpha,vtail47_it-9.5,"AVL, CLAF as written",none,-0.02615,-0.02614,-1e-05,0.038256,0.0,True
-tail share of dCm/dalpha,vtail47_it-9.5,"AVL, CLAF 1",none,-0.02585,-0.02614,0.00029,-1.1094,0.0,True
+tail share of dCm/dalpha,vtail47_it-9.5,"AVL, CLAF as written",none,-0.02615,-0.02614,-1e-05,0.038256,0.0,False
+tail share of dCm/dalpha,vtail47_it-9.5,"AVL, CLAF 1",none,-0.02585,-0.02614,0.00029,-1.1094,0.0,False
+tail share of dCm/dalpha,vtail47_it-9.5,"AVL, CLAF 1, AeroSandbox strips",none,-0.02502,-0.02614,0.00112,-4.2846,0.0,False
 tail share of dCm/dalpha,vtail47_it-9.5,"flow5, settled wake",none,-0.02518,-0.02614,0.00096,-3.6725,0.0,True
 tail share of dCm/dalpha,vtail55_it+0,"AVL, CLAF as written",none,-0.0243,-0.0203,-0.004,19.704,0.0,True
 tail share of dCm/dalpha,vtail55_it+0,"AVL, CLAF 1",none,-0.02377,-0.0203,-0.00347,17.094,0.0,True
+tail share of dCm/dalpha,vtail55_it+0,"AVL, CLAF 1, AeroSandbox strips",none,-0.02343,-0.0203,-0.00313,15.419,0.0,True
 tail share of dCm/dalpha,vtail55_it+0,"flow5, settled wake",none,-0.02047,-0.0203,-0.00017,0.83744,0.0,True
-tail share of dCm/dalpha,vtail55_it-5,"AVL, CLAF as written",none,-0.02187,-0.01905,-0.00282,14.803,0.0,True
-tail share of dCm/dalpha,vtail55_it-5,"AVL, CLAF 1",none,-0.02146,-0.01905,-0.00241,12.651,0.0,True
+tail share of dCm/dalpha,vtail55_it-5,"AVL, CLAF as written",none,-0.02187,-0.01905,-0.00282,14.803,0.0,False
+tail share of dCm/dalpha,vtail55_it-5,"AVL, CLAF 1",none,-0.02146,-0.01905,-0.00241,12.651,0.0,False
+tail share of dCm/dalpha,vtail55_it-5,"AVL, CLAF 1, AeroSandbox strips",none,-0.02088,-0.01905,-0.00183,9.6063,0.0,False
 tail share of dCm/dalpha,vtail55_it-5,"flow5, settled wake",none,-0.01928,-0.01905,-0.00023,1.2073,0.0,True
 dCm per degree of tail setting,mid_set4_tail_fin_0_no_fillet less mid_set4_tail_fin_-4_no_fillet,"AVL, CLAF as written",none,-0.03229,-0.02608,-0.00621,23.811,,True
 dCm per degree of tail setting,mid_set4_tail_fin_0_no_fillet less mid_set4_tail_fin_-4_no_fillet,"AVL, CLAF 1",none,-0.03132,-0.02608,-0.00524,20.092,,True
+dCm per degree of tail setting,mid_set4_tail_fin_0_no_fillet less mid_set4_tail_fin_-4_no_fillet,"AVL, CLAF 1, AeroSandbox strips",none,-0.03101,-0.02608,-0.00493,18.903,,True
 dCm per degree of tail setting,mid_set4_tail_fin_0_no_fillet less mid_set4_tail_fin_-4_no_fillet,"flow5, settled wake",none,-0.03227,-0.02608,-0.00619,23.735,,True
 dCm per degree of tail setting,mid_tail_fin_0 less mid_tail_fin_-4,"AVL, CLAF as written",none,-0.03213,-0.02685,-0.00528,19.665,,True
 dCm per degree of tail setting,mid_tail_fin_0 less mid_tail_fin_-4,"AVL, CLAF 1",none,-0.03117,-0.02685,-0.00432,16.089,,True
+dCm per degree of tail setting,mid_tail_fin_0 less mid_tail_fin_-4,"AVL, CLAF 1, AeroSandbox strips",none,-0.03092,-0.02685,-0.00407,15.158,,True
 dCm per degree of tail setting,mid_tail_fin_0 less mid_tail_fin_-4,"flow5, settled wake",none,-0.0322,-0.02685,-0.00535,19.926,,True
 dCm per degree of tail setting,high_tail_0 less high_tail_-4,"AVL, CLAF as written",none,-0.03229,-0.02637,-0.00592,22.45,,True
 dCm per degree of tail setting,high_tail_0 less high_tail_-4,"AVL, CLAF 1",none,-0.03131,-0.02637,-0.00494,18.733,,True
+dCm per degree of tail setting,high_tail_0 less high_tail_-4,"AVL, CLAF 1, AeroSandbox strips",none,-0.03095,-0.02637,-0.00458,17.368,,True
 dCm per degree of tail setting,high_tail_0 less high_tail_-4,"flow5, settled wake",none,-0.03223,-0.02637,-0.00586,22.222,,True
 dCm per degree of tail setting,high_tail_+4 less high_tail_0,"AVL, CLAF as written",none,-0.0324,-0.02623,-0.00617,23.523,,True
 dCm per degree of tail setting,high_tail_+4 less high_tail_0,"AVL, CLAF 1",none,-0.03142,-0.02623,-0.00519,19.787,,True
+dCm per degree of tail setting,high_tail_+4 less high_tail_0,"AVL, CLAF 1, AeroSandbox strips",none,-0.03108,-0.02623,-0.00485,18.49,,True
 dCm per degree of tail setting,high_tail_+4 less high_tail_0,"flow5, settled wake",none,-0.03237,-0.02623,-0.00614,23.408,,True
 dCm per degree of tail setting,low_tail_0 less low_tail_-4,"AVL, CLAF as written",none,-0.03236,-0.02548,-0.00688,27.002,,True
 dCm per degree of tail setting,low_tail_0 less low_tail_-4,"AVL, CLAF 1",none,-0.03138,-0.02548,-0.0059,23.155,,True
+dCm per degree of tail setting,low_tail_0 less low_tail_-4,"AVL, CLAF 1, AeroSandbox strips",none,-0.03107,-0.02548,-0.00559,21.939,,True
 dCm per degree of tail setting,low_tail_0 less low_tail_-4,"flow5, settled wake",none,-0.03235,-0.02548,-0.00687,26.962,,True
 dCm per degree of tail setting,low_tail_+4 less low_tail_0,"AVL, CLAF as written",none,-0.03222,-0.02629,-0.00593,22.556,,True
 dCm per degree of tail setting,low_tail_+4 less low_tail_0,"AVL, CLAF 1",none,-0.03125,-0.02629,-0.00496,18.866,,True
+dCm per degree of tail setting,low_tail_+4 less low_tail_0,"AVL, CLAF 1, AeroSandbox strips",none,-0.03092,-0.02629,-0.00463,17.611,,True
 dCm per degree of tail setting,low_tail_+4 less low_tail_0,"flow5, settled wake",none,-0.03234,-0.02629,-0.00605,23.013,,True
-dCm per degree of tail setting,vtail35_it+0 less vtail35_it-5,"AVL, CLAF as written",none,-0.05986,-0.04217,-0.01769,41.949,,True
-dCm per degree of tail setting,vtail35_it+0 less vtail35_it-5,"AVL, CLAF 1",none,-0.05793,-0.04217,-0.01576,37.373,,True
+dCm per degree of tail setting,vtail35_it+0 less vtail35_it-5,"AVL, CLAF as written",none,-0.05986,-0.04217,-0.01769,41.949,,False
+dCm per degree of tail setting,vtail35_it+0 less vtail35_it-5,"AVL, CLAF 1",none,-0.05793,-0.04217,-0.01576,37.373,,False
+dCm per degree of tail setting,vtail35_it+0 less vtail35_it-5,"AVL, CLAF 1, AeroSandbox strips",none,-0.05722,-0.04217,-0.01505,35.689,,False
 dCm per degree of tail setting,vtail35_it+0 less vtail35_it-5,"flow5, settled wake",none,-0.05977,-0.04217,-0.0176,41.736,,True
-dCm per degree of tail setting,vtail47_it+0 less vtail47_it-5,"AVL, CLAF as written",none,-0.04424,-0.03951,-0.00473,11.972,,True
-dCm per degree of tail setting,vtail47_it+0 less vtail47_it-5,"AVL, CLAF 1",none,-0.04267,-0.03951,-0.00316,7.998,,True
+dCm per degree of tail setting,vtail47_it+0 less vtail47_it-5,"AVL, CLAF as written",none,-0.04424,-0.03951,-0.00473,11.972,,False
+dCm per degree of tail setting,vtail47_it+0 less vtail47_it-5,"AVL, CLAF 1",none,-0.04267,-0.03951,-0.00316,7.998,,False
+dCm per degree of tail setting,vtail47_it+0 less vtail47_it-5,"AVL, CLAF 1, AeroSandbox strips",none,-0.04203,-0.03951,-0.00252,6.3781,,False
 dCm per degree of tail setting,vtail47_it+0 less vtail47_it-5,"flow5, settled wake",none,-0.04348,-0.03951,-0.00397,10.048,,True
-dCm per degree of tail setting,vtail47_it-5 less vtail47_it-9.5,"AVL, CLAF as written",none,-0.04163,-0.03661,-0.00502,13.712,,True
-dCm per degree of tail setting,vtail47_it-5 less vtail47_it-9.5,"AVL, CLAF 1",none,-0.04021,-0.03661,-0.0036,9.8334,,True
+dCm per degree of tail setting,vtail47_it-5 less vtail47_it-9.5,"AVL, CLAF as written",none,-0.04163,-0.03661,-0.00502,13.712,,False
+dCm per degree of tail setting,vtail47_it-5 less vtail47_it-9.5,"AVL, CLAF 1",none,-0.04021,-0.03661,-0.0036,9.8334,,False
+dCm per degree of tail setting,vtail47_it-5 less vtail47_it-9.5,"AVL, CLAF 1, AeroSandbox strips",none,-0.03917,-0.03661,-0.00256,6.9926,,False
 dCm per degree of tail setting,vtail47_it-5 less vtail47_it-9.5,"flow5, settled wake",none,-0.04122,-0.03661,-0.00461,12.592,,True
-dCm per degree of tail setting,vtail47_it+4.5 less vtail47_it+0,"AVL, CLAF as written",none,-0.04647,-0.03809,-0.00838,22.001,,True
-dCm per degree of tail setting,vtail47_it+4.5 less vtail47_it+0,"AVL, CLAF 1",none,-0.04476,-0.03809,-0.00667,17.511,,True
+dCm per degree of tail setting,vtail47_it+4.5 less vtail47_it+0,"AVL, CLAF as written",none,-0.04647,-0.03809,-0.00838,22.001,,False
+dCm per degree of tail setting,vtail47_it+4.5 less vtail47_it+0,"AVL, CLAF 1",none,-0.04476,-0.03809,-0.00667,17.511,,False
+dCm per degree of tail setting,vtail47_it+4.5 less vtail47_it+0,"AVL, CLAF 1, AeroSandbox strips",none,-0.04447,-0.03809,-0.00638,16.75,,False
 dCm per degree of tail setting,vtail47_it+4.5 less vtail47_it+0,"flow5, settled wake",none,-0.04523,-0.03809,-0.00714,18.745,,True
-dCm per degree of tail setting,vtail55_it+0 less vtail55_it-5,"AVL, CLAF as written",none,-0.03352,-0.02576,-0.00776,30.124,,True
-dCm per degree of tail setting,vtail55_it+0 less vtail55_it-5,"AVL, CLAF 1",none,-0.0322,-0.02576,-0.00644,25,,True
+dCm per degree of tail setting,vtail55_it+0 less vtail55_it-5,"AVL, CLAF as written",none,-0.03352,-0.02576,-0.00776,30.124,,False
+dCm per degree of tail setting,vtail55_it+0 less vtail55_it-5,"AVL, CLAF 1",none,-0.0322,-0.02576,-0.00644,25,,False
+dCm per degree of tail setting,vtail55_it+0 less vtail55_it-5,"AVL, CLAF 1, AeroSandbox strips",none,-0.03164,-0.02576,-0.00588,22.826,,False
 dCm per degree of tail setting,vtail55_it+0 less vtail55_it-5,"flow5, settled wake",none,-0.03235,-0.02576,-0.00659,25.582,,True

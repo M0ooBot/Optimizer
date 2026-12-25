@@ -20,7 +20,7 @@ _spec = importlib.util.spec_from_file_location("tailed_compare", HERE.parent / "
 old = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(old)
 METHODS = {"lifting line, evaluator's mesh": 4, "lifting line, 8 strips": 8}
-BESIDE = ("AVL, CLAF as written", "AVL, CLAF 1", "flow5, settled wake")
+BESIDE = ("AVL, CLAF as written", "AVL, CLAF 1", "AVL, CLAF 1, AeroSandbox strips", "flow5, settled wake")
 
 
 def is_v(name):
@@ -28,7 +28,7 @@ def is_v(name):
 
 
 def turned(name):
-    """A V-tail setting other than zero, which the evaluator's geometry cannot hold exactly."""
+    """A V-tail setting other than zero. Neither the evaluator's geometry nor AVL's lattice holds it exactly, see turned-tails.csv."""
     return any(p.strip().startswith("vtail") and not p.strip().endswith("it+0") for p in name.split(" less "))
 
 
@@ -136,7 +136,7 @@ def main():
     out = pd.DataFrame(rows)
     out["error"] = out.value - out.measured
     out["error_percent"] = 100 * (out.value / out.measured - 1)
-    out["geometry_exact"] = [not (m.startswith("lifting") and turned(n)) for m, n in zip(out.method, out.configuration)]
+    out["geometry_exact"] = [m.startswith("flow5") or not turned(n) for m, n in zip(out.method, out.configuration)]
     order = ["quantity", "configuration", "method", "body", "value", "measured", "error", "error_percent", "wall_spread", "geometry_exact"]
     out[order].to_csv(HERE / "comparison.csv", index=False, float_format="%.5g", lineterminator="\n")
     # Which cases go together. A turned V-tail never enters the headline rows.
