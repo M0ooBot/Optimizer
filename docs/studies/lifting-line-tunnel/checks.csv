@@ -1,0 +1,323 @@
+check,source,configuration,exact,strips,stations,core_m,mach,quarter_chord,report_alpha_deg,panels,CL,Cm_surfaces,Cm_body,body_alpha_deg
+mesh,geometry.json,wing_alone,True,1,4,1e-06,0.06,False,-4,32,-0.335885,-3.881351e-05,-0,-4
+mesh,geometry.json,wing_alone,True,1,4,1e-06,0.06,False,-2,32,-0.1690379,9.421624e-05,-0,-2
+mesh,geometry.json,wing_alone,True,1,4,1e-06,0.06,False,0,32,-2.616592e-16,1.248499e-16,0,0
+mesh,geometry.json,wing_alone,True,1,4,1e-06,0.06,False,2,32,0.1690379,-9.421624e-05,0,2
+mesh,geometry.json,wing_alone,True,1,4,1e-06,0.06,False,4,32,0.335885,3.881351e-05,0,4
+mesh,geometry.json,wing_alone,True,1,4,1e-06,0.06,False,6,32,0.4973202,0.0003407711,0,6
+mesh,geometry.json,wing_alone,True,1,4,1e-06,0.06,False,8,32,0.6510066,0.001241764,0,8
+mesh,geometry.json,wing_alone,True,2,4,1e-06,0.06,False,-4,64,-0.3339058,-2.551913e-05,-0,-4
+mesh,geometry.json,wing_alone,True,2,4,1e-06,0.06,False,-2,64,-0.1680379,9.538437e-05,-0,-2
+mesh,geometry.json,wing_alone,True,2,4,1e-06,0.06,False,0,64,-3.993137e-16,1.651761e-16,0,0
+mesh,geometry.json,wing_alone,True,2,4,1e-06,0.06,False,2,64,0.1680379,-9.538437e-05,0,2
+mesh,geometry.json,wing_alone,True,2,4,1e-06,0.06,False,4,64,0.3339058,2.551913e-05,0,4
+mesh,geometry.json,wing_alone,True,2,4,1e-06,0.06,False,6,64,0.4943236,0.0003224003,0,6
+mesh,geometry.json,wing_alone,True,2,4,1e-06,0.06,False,8,64,0.6470391,0.001248686,0,8
+mesh,geometry.json,wing_alone,True,16,4,1e-06,0.06,False,-4,512,-0.3319688,-1.428035e-05,-0,-4
+mesh,geometry.json,wing_alone,True,16,4,1e-06,0.06,False,-2,512,-0.1670627,9.632975e-05,-0,-2
+mesh,geometry.json,wing_alone,True,16,4,1e-06,0.06,False,0,512,-4.301065e-16,1.952956e-16,0,0
+mesh,geometry.json,wing_alone,True,16,4,1e-06,0.06,False,2,512,0.1670627,-9.632975e-05,0,2
+mesh,geometry.json,wing_alone,True,16,4,1e-06,0.06,False,4,512,0.3319688,1.428035e-05,0,4
+mesh,geometry.json,wing_alone,True,16,4,1e-06,0.06,False,6,512,0.4913935,0.000302688,0,6
+mesh,geometry.json,wing_alone,True,16,4,1e-06,0.06,False,8,512,0.6431643,0.001239798,0,8
+mesh,geometry.json,mid_set4_tail_off_no_fillet,True,1,4,1e-06,0.06,False,-4,32,-0.3358449,-3.895797e-05,-0.04287362,-8
+mesh,geometry.json,mid_set4_tail_off_no_fillet,True,1,4,1e-06,0.06,False,-2,32,-0.169122,9.416004e-05,-0.03215522,-6
+mesh,geometry.json,mid_set4_tail_off_no_fillet,True,1,4,1e-06,0.06,False,0,32,-5.084533e-06,4.733518e-09,-0.02143681,-4
+mesh,geometry.json,mid_set4_tail_off_no_fillet,True,1,4,1e-06,0.06,False,2,32,0.1693184,-9.438051e-05,-0.01071841,-2
+mesh,geometry.json,mid_set4_tail_off_no_fillet,True,1,4,1e-06,0.06,False,4,32,0.3366499,3.937056e-05,0,0
+mesh,geometry.json,mid_set4_tail_off_no_fillet,True,1,4,1e-06,0.06,False,6,32,0.4987471,0.0003435407,0.01071841,2
+mesh,geometry.json,mid_set4_tail_off_no_fillet,True,1,4,1e-06,0.06,False,8,32,0.6532375,0.001251968,0.02143681,4
+mesh,geometry.json,mid_set4_tail_off_no_fillet,True,2,4,1e-06,0.06,False,-4,64,-0.3340275,-2.572254e-05,-0.04287362,-8
+mesh,geometry.json,mid_set4_tail_off_no_fillet,True,2,4,1e-06,0.06,False,-2,64,-0.1682039,9.537146e-05,-0.03215522,-6
+mesh,geometry.json,mid_set4_tail_off_no_fillet,True,2,4,1e-06,0.06,False,0,64,-5.056452e-06,4.715204e-09,-0.02143681,-4
+mesh,geometry.json,mid_set4_tail_off_no_fillet,True,2,4,1e-06,0.06,False,2,64,0.1684012,-9.559708e-05,-0.01071841,-2
+mesh,geometry.json,mid_set4_tail_off_no_fillet,True,2,4,1e-06,0.06,False,4,64,0.3348357,2.606527e-05,0,0
+mesh,geometry.json,mid_set4_tail_off_no_fillet,True,2,4,1e-06,0.06,False,6,64,0.4959956,0.0003254038,0.01071841,2
+mesh,geometry.json,mid_set4_tail_off_no_fillet,True,2,4,1e-06,0.06,False,8,64,0.6495902,0.001261314,0.02143681,4
+mesh,geometry.json,mid_set4_tail_off_no_fillet,True,16,4,1e-06,0.06,False,-4,512,-0.3532366,-1.641578e-05,-0.04287362,-8
+mesh,geometry.json,mid_set4_tail_off_no_fillet,True,16,4,1e-06,0.06,False,-2,512,-0.177851,0.0001005041,-0.03215522,-6
+mesh,geometry.json,mid_set4_tail_off_no_fillet,True,16,4,1e-06,0.06,False,0,512,-5.345212e-06,5.086569e-09,-0.02143681,-4
+mesh,geometry.json,mid_set4_tail_off_no_fillet,True,16,4,1e-06,0.06,False,2,512,0.1780157,-0.0001006682,-0.01071841,-2
+mesh,geometry.json,mid_set4_tail_off_no_fillet,True,16,4,1e-06,0.06,False,4,512,0.3539174,1.68452e-05,0,0
+mesh,geometry.json,mid_set4_tail_off_no_fillet,True,16,4,1e-06,0.06,False,6,512,0.5241199,0.0003588724,0.01071841,2
+mesh,geometry.json,mid_set4_tail_off_no_fillet,True,16,4,1e-06,0.06,False,8,512,0.6860461,0.001666587,0.02143681,4
+mesh,geometry.json,mid_set4_tail_fin_0_no_fillet,True,1,4,1e-06,0.06,False,-4,120,-0.3610809,0.06050868,-0.04287362,-8
+mesh,geometry.json,mid_set4_tail_fin_0_no_fillet,True,1,4,1e-06,0.06,False,-2,120,-0.1809734,0.02862369,-0.03215522,-6
+mesh,geometry.json,mid_set4_tail_fin_0_no_fillet,True,1,4,1e-06,0.06,False,0,120,-2.093628e-05,0.0001818041,-0.02143681,-4
+mesh,geometry.json,mid_set4_tail_fin_0_no_fillet,True,1,4,1e-06,0.06,False,2,120,0.181161,-0.02836337,-0.01071841,-2
+mesh,geometry.json,mid_set4_tail_fin_0_no_fillet,True,1,4,1e-06,0.06,False,4,120,0.3619503,-0.06058104,0,0
+mesh,geometry.json,mid_set4_tail_fin_0_no_fillet,True,1,4,1e-06,0.06,False,6,120,0.5388273,-0.09590445,0.01071841,2
+mesh,geometry.json,mid_set4_tail_fin_0_no_fillet,True,1,4,1e-06,0.06,False,8,120,0.7067282,-0.1275027,0.02143681,4
+mesh,geometry.json,mid_set4_tail_fin_0_no_fillet,True,2,4,1e-06,0.06,False,-4,240,-0.3577542,0.05692064,-0.04287362,-8
+mesh,geometry.json,mid_set4_tail_fin_0_no_fillet,True,2,4,1e-06,0.06,False,-2,240,-0.1792847,0.02678021,-0.03215522,-6
+mesh,geometry.json,mid_set4_tail_fin_0_no_fillet,True,2,4,1e-06,0.06,False,0,240,-2.018573e-05,0.0001800568,-0.02143681,-4
+mesh,geometry.json,mid_set4_tail_fin_0_no_fillet,True,2,4,1e-06,0.06,False,2,240,0.1794729,-0.02651325,-0.01071841,-2
+mesh,geometry.json,mid_set4_tail_fin_0_no_fillet,True,2,4,1e-06,0.06,False,4,240,0.3586212,-0.05695531,0,0
+mesh,geometry.json,mid_set4_tail_fin_0_no_fillet,True,2,4,1e-06,0.06,False,6,240,0.5338028,-0.09045573,0.01071841,2
+mesh,geometry.json,mid_set4_tail_fin_0_no_fillet,True,2,4,1e-06,0.06,False,8,240,0.7002099,-0.1205655,0.02143681,4
+mesh,geometry.json,high_tail_0,True,1,4,1e-06,0.06,False,-4,120,-0.3619971,0.0626993,-0.02143681,-4
+mesh,geometry.json,high_tail_0,True,1,4,1e-06,0.06,False,-2,120,-0.1813054,0.02943023,-0.01071841,-2
+mesh,geometry.json,high_tail_0,True,1,4,1e-06,0.06,False,0,120,-2.944183e-16,-0.0001782663,0,0
+mesh,geometry.json,high_tail_0,True,1,4,1e-06,0.06,False,2,120,0.1812896,-0.02967215,0.01071841,2
+mesh,geometry.json,high_tail_0,True,1,4,1e-06,0.06,False,4,120,0.3619306,-0.06257086,0.02143681,4
+mesh,geometry.json,high_tail_0,True,1,4,1e-06,0.06,False,6,120,0.5384267,-0.09828575,0.03215522,6
+mesh,geometry.json,high_tail_0,True,1,4,1e-06,0.06,False,8,120,0.7056705,-0.1297869,0.04287362,8
+mesh,geometry.json,high_tail_0,True,2,4,1e-06,0.06,False,-4,240,-0.3598081,0.0622382,-0.02143681,-4
+mesh,geometry.json,high_tail_0,True,2,4,1e-06,0.06,False,-2,240,-0.1802015,0.02919508,-0.01071841,-2
+mesh,geometry.json,high_tail_0,True,2,4,1e-06,0.06,False,0,240,-4.212812e-16,-0.0001782668,0,0
+mesh,geometry.json,high_tail_0,True,2,4,1e-06,0.06,False,2,240,0.1801854,-0.02943722,0.01071841,2
+mesh,geometry.json,high_tail_0,True,2,4,1e-06,0.06,False,4,240,0.3597405,-0.06211031,0.02143681,4
+mesh,geometry.json,high_tail_0,True,2,4,1e-06,0.06,False,6,240,0.5351185,-0.09760913,0.03215522,6
+mesh,geometry.json,high_tail_0,True,2,4,1e-06,0.06,False,8,240,0.7013058,-0.1289013,0.04287362,8
+mesh,geometry.json,low_tail_0,True,1,4,1e-06,0.06,False,-4,120,-0.3619306,0.06257086,-0.02143681,-4
+mesh,geometry.json,low_tail_0,True,1,4,1e-06,0.06,False,-2,120,-0.1812896,0.02967215,-0.01071841,-2
+mesh,geometry.json,low_tail_0,True,1,4,1e-06,0.06,False,0,120,-2.944183e-16,0.0001782663,0,0
+mesh,geometry.json,low_tail_0,True,1,4,1e-06,0.06,False,2,120,0.1813054,-0.02943023,0.01071841,2
+mesh,geometry.json,low_tail_0,True,1,4,1e-06,0.06,False,4,120,0.3619971,-0.0626993,0.02143681,4
+mesh,geometry.json,low_tail_0,True,1,4,1e-06,0.06,False,6,120,0.5385809,-0.0990733,0.03215522,6
+mesh,geometry.json,low_tail_0,True,1,4,1e-06,0.06,False,8,120,0.705928,-0.1314586,0.04287362,8
+mesh,geometry.json,low_tail_0,True,2,4,1e-06,0.06,False,-4,240,-0.3597405,0.06211031,-0.02143681,-4
+mesh,geometry.json,low_tail_0,True,2,4,1e-06,0.06,False,-2,240,-0.1801854,0.02943722,-0.01071841,-2
+mesh,geometry.json,low_tail_0,True,2,4,1e-06,0.06,False,0,240,-4.212812e-16,0.0001782668,0,0
+mesh,geometry.json,low_tail_0,True,2,4,1e-06,0.06,False,2,240,0.1802015,-0.02919508,0.01071841,2
+mesh,geometry.json,low_tail_0,True,2,4,1e-06,0.06,False,4,240,0.3598081,-0.0622382,0.02143681,4
+mesh,geometry.json,low_tail_0,True,2,4,1e-06,0.06,False,6,240,0.5352753,-0.09839612,0.03215522,6
+mesh,geometry.json,low_tail_0,True,2,4,1e-06,0.06,False,8,240,0.7015677,-0.1305685,0.04287362,8
+mesh,geometry-vtail.json,tail_off,True,1,4,1e-06,0.035,False,-4,16,-0.09891584,-0.01631912,-0.0655164,-4
+mesh,geometry-vtail.json,tail_off,True,1,4,1e-06,0.035,False,-2,16,0.06311856,-0.01623509,-0.0327582,-2
+mesh,geometry-vtail.json,tail_off,True,1,4,1e-06,0.035,False,0,16,0.2257419,-0.01725143,0,0
+mesh,geometry-vtail.json,tail_off,True,1,4,1e-06,0.035,False,2,16,0.3746881,-0.01417913,0.0327582,2
+mesh,geometry-vtail.json,tail_off,True,1,4,1e-06,0.035,False,4,16,0.5270411,-0.01264933,0.0655164,4
+mesh,geometry-vtail.json,tail_off,True,1,4,1e-06,0.035,False,6,16,0.6876383,-0.01065903,0.0982746,6
+mesh,geometry-vtail.json,tail_off,True,1,4,1e-06,0.035,False,8,16,0.8319334,-0.01203124,0.1310328,8
+mesh,geometry-vtail.json,tail_off,True,2,4,1e-06,0.035,False,-4,32,-0.09776069,-0.01634865,-0.0655164,-4
+mesh,geometry-vtail.json,tail_off,True,2,4,1e-06,0.035,False,-2,32,0.06264596,-0.01622548,-0.0327582,-2
+mesh,geometry-vtail.json,tail_off,True,2,4,1e-06,0.035,False,0,32,0.223596,-0.01719792,0,0
+mesh,geometry-vtail.json,tail_off,True,2,4,1e-06,0.035,False,2,32,0.371088,-0.01410336,0.0327582,2
+mesh,geometry-vtail.json,tail_off,True,2,4,1e-06,0.035,False,4,32,0.5219121,-0.01257375,0.0655164,4
+mesh,geometry-vtail.json,tail_off,True,2,4,1e-06,0.035,False,6,32,0.6809129,-0.01051454,0.0982746,6
+mesh,geometry-vtail.json,tail_off,True,2,4,1e-06,0.035,False,8,32,0.8238253,-0.01174754,0.1310328,8
+mesh,geometry-vtail.json,tail_off,True,16,4,1e-06,0.035,False,-4,256,-0.09730749,-0.01640072,-0.0655164,-4
+mesh,geometry-vtail.json,tail_off,True,16,4,1e-06,0.035,False,-2,256,0.0633675,-0.01621464,-0.0327582,-2
+mesh,geometry-vtail.json,tail_off,True,16,4,1e-06,0.035,False,0,256,0.2243777,-0.0170816,0,0
+mesh,geometry-vtail.json,tail_off,True,16,4,1e-06,0.035,False,2,256,0.3721668,-0.0139408,0.0327582,2
+mesh,geometry-vtail.json,tail_off,True,16,4,1e-06,0.035,False,4,256,0.5231505,-0.01233559,0.0655164,4
+mesh,geometry-vtail.json,tail_off,True,16,4,1e-06,0.035,False,6,256,0.6823521,-0.01022653,0.0982746,6
+mesh,geometry-vtail.json,tail_off,True,16,4,1e-06,0.035,False,8,256,0.825469,-0.01156326,0.1310328,8
+mesh,geometry-vtail.json,vtail47_it+0,True,1,4,1e-06,0.035,False,-4,24,-0.1535855,0.1238482,-0.0655164,-4
+mesh,geometry-vtail.json,vtail47_it+0,True,1,4,1e-06,0.035,False,-2,24,0.02619881,0.07965234,-0.0327582,-2
+mesh,geometry-vtail.json,vtail47_it+0,True,1,4,1e-06,0.035,False,0,24,0.2116962,0.020261,0,0
+mesh,geometry-vtail.json,vtail47_it+0,True,1,4,1e-06,0.035,False,2,24,0.3840486,-0.03752148,0.0327582,2
+mesh,geometry-vtail.json,vtail47_it+0,True,1,4,1e-06,0.035,False,4,24,0.5549833,-0.0851631,0.0655164,4
+mesh,geometry-vtail.json,vtail47_it+0,True,1,4,1e-06,0.035,False,6,24,0.7369145,-0.1399093,0.0982746,6
+mesh,geometry-vtail.json,vtail47_it+0,True,1,4,1e-06,0.035,False,8,24,0.9039323,-0.2026422,0.1310328,8
+mesh,geometry-vtail.json,vtail47_it+0,True,2,4,1e-06,0.035,False,-4,48,-0.1512536,0.1208668,-0.0655164,-4
+mesh,geometry-vtail.json,vtail47_it+0,True,2,4,1e-06,0.035,False,-2,48,0.0263761,0.07800932,-0.0327582,-2
+mesh,geometry-vtail.json,vtail47_it+0,True,2,4,1e-06,0.035,False,0,48,0.209588,0.02021034,0,0
+mesh,geometry-vtail.json,vtail47_it+0,True,2,4,1e-06,0.035,False,2,48,0.3798706,-0.03594277,0.0327582,2
+mesh,geometry-vtail.json,vtail47_it+0,True,2,4,1e-06,0.035,False,4,48,0.5488247,-0.08237443,0.0655164,4
+mesh,geometry-vtail.json,vtail47_it+0,True,2,4,1e-06,0.035,False,6,48,0.7286483,-0.1357029,0.0982746,6
+mesh,geometry-vtail.json,vtail47_it+0,True,2,4,1e-06,0.035,False,8,48,0.8937636,-0.1967894,0.1310328,8
+mesh,geometry-vtail.json,vtail47_it+0,True,16,4,1e-06,0.035,False,-4,384,-0.148019,0.1139002,-0.0655164,-4
+mesh,geometry-vtail.json,vtail47_it+0,True,16,4,1e-06,0.035,False,-2,384,0.02868742,0.07403804,-0.0327582,-2
+mesh,geometry-vtail.json,vtail47_it+0,True,16,4,1e-06,0.035,False,0,384,0.2105434,0.01990354,0,0
+mesh,geometry-vtail.json,vtail47_it+0,True,16,4,1e-06,0.035,False,2,384,0.3796999,-0.03253432,0.0327582,2
+mesh,geometry-vtail.json,vtail47_it+0,True,16,4,1e-06,0.035,False,4,384,0.5476927,-0.07595091,0.0655164,4
+mesh,geometry-vtail.json,vtail47_it+0,True,16,4,1e-06,0.035,False,6,384,0.7264532,-0.1259424,0.0982746,6
+mesh,geometry-vtail.json,vtail47_it+0,True,16,4,1e-06,0.035,False,8,384,0.8905013,-0.1837118,0.1310328,8
+core,geometry.json,wing_alone,True,4,4,1e-08,0.06,False,-4,128,-0.3329628,-1.986663e-05,,-4
+core,geometry.json,wing_alone,True,4,4,1e-08,0.06,False,-2,128,-0.1675632,9.587111e-05,,-2
+core,geometry.json,wing_alone,True,4,4,1e-08,0.06,False,0,128,-5.634415e-16,2.275329e-16,,0
+core,geometry.json,wing_alone,True,4,4,1e-08,0.06,False,2,128,0.1675632,-9.587111e-05,,2
+core,geometry.json,wing_alone,True,4,4,1e-08,0.06,False,4,128,0.3329628,1.986663e-05,,4
+core,geometry.json,wing_alone,True,4,4,1e-08,0.06,False,6,128,0.4928974,0.0003128559,,6
+core,geometry.json,wing_alone,True,4,4,1e-08,0.06,False,8,128,0.6451529,0.001244204,,8
+core,geometry.json,wing_alone,True,8,4,1e-08,0.06,False,-4,256,-0.3323242,-1.620425e-05,,-4
+core,geometry.json,wing_alone,True,8,4,1e-08,0.06,False,-2,256,-0.1672416,9.617559e-05,,-2
+core,geometry.json,wing_alone,True,8,4,1e-08,0.06,False,0,256,-5.206051e-16,2.197405e-16,,0
+core,geometry.json,wing_alone,True,8,4,1e-08,0.06,False,2,256,0.1672416,-9.617559e-05,,2
+core,geometry.json,wing_alone,True,8,4,1e-08,0.06,False,4,256,0.3323242,1.620425e-05,,4
+core,geometry.json,wing_alone,True,8,4,1e-08,0.06,False,6,256,0.4919311,0.0003062461,,6
+core,geometry.json,wing_alone,True,8,4,1e-08,0.06,False,8,256,0.6438751,0.001241693,,8
+core,geometry.json,mid_set4_tail_off_no_fillet,True,4,4,1e-08,0.06,False,-4,128,-0.3336354,-2.019748e-05,,-8
+core,geometry.json,mid_set4_tail_off_no_fillet,True,4,4,1e-08,0.06,False,-2,128,-0.1680061,9.599887e-05,,-6
+core,geometry.json,mid_set4_tail_off_no_fillet,True,4,4,1e-08,0.06,False,0,128,-5.050227e-06,4.71763e-09,,-4
+core,geometry.json,mid_set4_tail_off_no_fillet,True,4,4,1e-08,0.06,False,2,128,0.168203,-9.622581e-05,,-2
+core,geometry.json,mid_set4_tail_off_no_fillet,True,4,4,1e-08,0.06,False,4,128,0.334442,2.050818e-05,,0
+core,geometry.json,mid_set4_tail_off_no_fillet,True,4,4,1e-08,0.06,False,6,128,0.4953815,0.0003165111,,2
+core,geometry.json,mid_set4_tail_off_no_fillet,True,4,4,1e-08,0.06,False,8,128,0.6487593,0.001264006,,4
+core,geometry.json,mid_set4_tail_off_no_fillet,True,8,4,1e-08,0.06,False,-4,256,-0.3351985,-1.69756e-05,,-8
+core,geometry.json,mid_set4_tail_off_no_fillet,True,8,4,1e-08,0.06,False,-2,256,-0.1687908,9.684687e-05,,-6
+core,geometry.json,mid_set4_tail_off_no_fillet,True,8,4,1e-08,0.06,False,0,256,-5.07357e-06,4.752894e-09,,-4
+core,geometry.json,mid_set4_tail_off_no_fillet,True,8,4,1e-08,0.06,False,2,256,0.168985,-9.706935e-05,,-2
+core,geometry.json,mid_set4_tail_off_no_fillet,True,8,4,1e-08,0.06,False,4,256,0.3359944,1.727977e-05,,0
+core,geometry.json,mid_set4_tail_off_no_fillet,True,8,4,1e-08,0.06,False,6,256,0.4976532,0.0003127763,,2
+core,geometry.json,mid_set4_tail_off_no_fillet,True,8,4,1e-08,0.06,False,8,256,0.6516879,0.001291594,,4
+core,geometry.json,mid_set4_tail_fin_0_no_fillet,True,4,4,1e-08,0.06,False,-4,480,-0.3609067,0.0652564,,-8
+core,geometry.json,mid_set4_tail_fin_0_no_fillet,True,4,4,1e-08,0.06,False,-2,480,-0.1808911,0.03103521,,-6
+core,geometry.json,mid_set4_tail_fin_0_no_fillet,True,4,4,1e-08,0.06,False,0,480,-1.909869e-05,0.000177404,,-4
+core,geometry.json,mid_set4_tail_fin_0_no_fillet,True,4,4,1e-08,0.06,False,2,480,0.1810748,-0.0307693,,-2
+core,geometry.json,mid_set4_tail_fin_0_no_fillet,True,4,4,1e-08,0.06,False,4,480,0.3617465,-0.06527291,,0
+core,geometry.json,mid_set4_tail_fin_0_no_fillet,True,4,4,1e-08,0.06,False,6,480,0.5383361,-0.1026196,,2
+core,geometry.json,mid_set4_tail_fin_0_no_fillet,True,4,4,1e-08,0.06,False,8,480,0.7060569,-0.1363696,,4
+core,geometry.json,mid_set4_tail_fin_0_no_fillet,True,8,4,1e-08,0.06,False,-4,960,-0.3634426,0.06754997,,-8
+core,geometry.json,mid_set4_tail_fin_0_no_fillet,True,8,4,1e-08,0.06,False,-2,960,-0.1821625,0.03218665,,-6
+core,geometry.json,mid_set4_tail_fin_0_no_fillet,True,8,4,1e-08,0.06,False,0,960,-1.854051e-05,0.0001759761,,-4
+core,geometry.json,mid_set4_tail_fin_0_no_fillet,True,8,4,1e-08,0.06,False,2,960,0.1823435,-0.03192387,,-2
+core,geometry.json,mid_set4_tail_fin_0_no_fillet,True,8,4,1e-08,0.06,False,4,960,0.3642674,-0.06756898,,0
+core,geometry.json,mid_set4_tail_fin_0_no_fillet,True,8,4,1e-08,0.06,False,6,960,0.5420488,-0.106034,,2
+core,geometry.json,mid_set4_tail_fin_0_no_fillet,True,8,4,1e-08,0.06,False,8,960,0.7108257,-0.1407122,,4
+core,geometry.json,high_tail_0,True,4,4,1e-08,0.06,False,-4,480,-0.358353,0.0610105,,-4
+core,geometry.json,high_tail_0,True,4,4,1e-08,0.06,False,-2,480,-0.1794841,0.02861145,,-2
+core,geometry.json,high_tail_0,True,4,4,1e-08,0.06,False,0,480,-5.426313e-16,-0.0001782669,,0
+core,geometry.json,high_tail_0,True,4,4,1e-08,0.06,False,2,480,0.1794686,-0.02885779,,2
+core,geometry.json,high_tail_0,True,4,4,1e-08,0.06,False,4,480,0.3582878,-0.06090018,,4
+core,geometry.json,high_tail_0,True,4,4,1e-08,0.06,False,6,480,0.5329173,-0.09577838,,6
+core,geometry.json,high_tail_0,True,4,4,1e-08,0.06,False,8,480,0.6984164,-0.126528,,8
+core,geometry.json,high_tail_0,True,8,4,1e-08,0.06,False,-4,960,-0.3574378,0.06036305,,-4
+core,geometry.json,high_tail_0,True,8,4,1e-08,0.06,False,-2,960,-0.1790311,0.02830219,,-2
+core,geometry.json,high_tail_0,True,8,4,1e-08,0.06,False,0,960,-4.979854e-16,-0.000178267,,0
+core,geometry.json,high_tail_0,True,8,4,1e-08,0.06,False,2,960,0.1790156,-0.02854954,,2
+core,geometry.json,high_tail_0,True,8,4,1e-08,0.06,False,4,960,0.3573724,-0.06025688,,4
+core,geometry.json,high_tail_0,True,8,4,1e-08,0.06,False,6,960,0.5315308,-0.09480681,,6
+core,geometry.json,high_tail_0,True,8,4,1e-08,0.06,False,8,960,0.6965964,-0.125274,,8
+core,geometry.json,low_tail_0,True,4,4,1e-08,0.06,False,-4,480,-0.3582878,0.06090018,,-4
+core,geometry.json,low_tail_0,True,4,4,1e-08,0.06,False,-2,480,-0.1794686,0.02885779,,-2
+core,geometry.json,low_tail_0,True,4,4,1e-08,0.06,False,0,480,-5.426313e-16,0.0001782669,,0
+core,geometry.json,low_tail_0,True,4,4,1e-08,0.06,False,2,480,0.1794841,-0.02861145,,2
+core,geometry.json,low_tail_0,True,4,4,1e-08,0.06,False,4,480,0.358353,-0.0610105,,4
+core,geometry.json,low_tail_0,True,4,4,1e-08,0.06,False,6,480,0.533069,-0.09652508,,6
+core,geometry.json,low_tail_0,True,4,4,1e-08,0.06,False,8,480,0.6986701,-0.1281295,,8
+core,geometry.json,low_tail_0,True,8,4,1e-08,0.06,False,-4,960,-0.3573724,0.06025688,,-4
+core,geometry.json,low_tail_0,True,8,4,1e-08,0.06,False,-2,960,-0.1790156,0.02854954,,-2
+core,geometry.json,low_tail_0,True,8,4,1e-08,0.06,False,0,960,-4.979854e-16,0.000178267,,0
+core,geometry.json,low_tail_0,True,8,4,1e-08,0.06,False,2,960,0.1790311,-0.02830219,,2
+core,geometry.json,low_tail_0,True,8,4,1e-08,0.06,False,4,960,0.3574378,-0.06036305,,4
+core,geometry.json,low_tail_0,True,8,4,1e-08,0.06,False,6,960,0.5316831,-0.0955442,,6
+core,geometry.json,low_tail_0,True,8,4,1e-08,0.06,False,8,960,0.6968513,-0.1268571,,8
+core,geometry-vtail.json,tail_off,True,4,4,1e-08,0.035,False,-4,64,-0.09712332,-0.01635836,,-4
+core,geometry-vtail.json,tail_off,True,4,4,1e-08,0.035,False,-2,64,0.06246205,-0.01622325,,-2
+core,geometry-vtail.json,tail_off,True,4,4,1e-08,0.035,False,0,64,0.2225477,-0.01718077,,0
+core,geometry-vtail.json,tail_off,True,4,4,1e-08,0.035,False,2,64,0.3692958,-0.01407629,,2
+core,geometry-vtail.json,tail_off,True,4,4,1e-08,0.035,False,4,64,0.5193328,-0.01254665,,4
+core,geometry-vtail.json,tail_off,True,4,4,1e-08,0.035,False,6,64,0.6775167,-0.01048487,,6
+core,geometry-vtail.json,tail_off,True,4,4,1e-08,0.035,False,8,64,0.8197051,-0.01163512,,8
+core,geometry-vtail.json,tail_off,True,8,4,1e-08,0.035,False,-4,128,-0.09676765,-0.01636542,,-4
+core,geometry-vtail.json,tail_off,True,8,4,1e-08,0.035,False,-2,128,0.0625031,-0.01622204,,-2
+core,geometry-vtail.json,tail_off,True,8,4,1e-08,0.035,False,0,128,0.2222199,-0.01716469,,0
+core,geometry-vtail.json,tail_off,True,8,4,1e-08,0.035,False,2,128,0.3686927,-0.01405058,,2
+core,geometry-vtail.json,tail_off,True,8,4,1e-08,0.035,False,4,128,0.5184132,-0.01251784,,4
+core,geometry-vtail.json,tail_off,True,8,4,1e-08,0.035,False,6,128,0.6762748,-0.01044635,,6
+core,geometry-vtail.json,tail_off,True,8,4,1e-08,0.035,False,8,128,0.8181819,-0.01158467,,8
+core,geometry-vtail.json,vtail47_it+0,True,4,4,1e-08,0.035,False,-4,96,-0.1496016,0.1183331,,-4
+core,geometry-vtail.json,vtail47_it+0,True,4,4,1e-08,0.035,False,-2,96,0.02682461,0.07642899,,-2
+core,geometry-vtail.json,vtail47_it+0,True,4,4,1e-08,0.035,False,0,96,0.2087196,0.01978214,,0
+core,geometry-vtail.json,vtail47_it+0,True,4,4,1e-08,0.035,False,2,96,0.3778314,-0.03526,,2
+core,geometry-vtail.json,vtail47_it+0,True,4,4,1e-08,0.035,False,4,96,0.5456946,-0.0808901,,4
+core,geometry-vtail.json,vtail47_it+0,True,4,4,1e-08,0.035,False,6,96,0.724371,-0.1333477,,6
+core,geometry-vtail.json,vtail47_it+0,True,4,4,1e-08,0.035,False,8,96,0.8884455,-0.1934835,,8
+core,geometry-vtail.json,vtail47_it+0,True,8,4,1e-08,0.035,False,-4,192,-0.148303,0.1159991,,-4
+core,geometry-vtail.json,vtail47_it+0,True,8,4,1e-08,0.035,False,-2,192,0.02744231,0.07499848,,-2
+core,geometry-vtail.json,vtail47_it+0,True,8,4,1e-08,0.035,False,0,192,0.2085268,0.01946838,,0
+core,geometry-vtail.json,vtail47_it+0,True,8,4,1e-08,0.035,False,2,192,0.3769214,-0.03443395,,2
+core,geometry-vtail.json,vtail47_it+0,True,8,4,1e-08,0.035,False,4,192,0.5441343,-0.07919257,,4
+core,geometry-vtail.json,vtail47_it+0,True,8,4,1e-08,0.035,False,6,192,0.7221119,-0.1306678,,6
+core,geometry-vtail.json,vtail47_it+0,True,8,4,1e-08,0.035,False,8,192,0.8855238,-0.1897706,,8
+mach,geometry-vtail.json,tail_off,True,4,4,1e-06,0.35,False,-4,64,-0.1032125,-0.01734536,-0.0655164,-4
+mach,geometry-vtail.json,tail_off,True,4,4,1e-06,0.35,False,-2,64,0.06638496,-0.01722845,-0.0327582,-2
+mach,geometry-vtail.json,tail_off,True,4,4,1e-06,0.35,False,0,64,0.236502,-0.01829413,0,0
+mach,geometry-vtail.json,tail_off,True,4,4,1e-06,0.35,False,2,64,0.3923411,-0.01502467,0.0327582,2
+mach,geometry-vtail.json,tail_off,True,4,4,1e-06,0.35,False,4,64,0.55148,-0.0134743,0.0655164,4
+mach,geometry-vtail.json,tail_off,True,4,4,1e-06,0.35,False,6,64,0.7189821,-0.01138268,0.0982746,6
+mach,geometry-vtail.json,tail_off,True,4,4,1e-06,0.35,False,8,64,0.8691367,-0.0127342,0.1310328,8
+mach,geometry-vtail.json,vtail47_it+4.5,False,4,4,1e-06,0.35,False,-4,96,-0.08942096,-0.05073032,-0.0655164,-4
+mach,geometry-vtail.json,vtail47_it+4.5,False,4,4,1e-06,0.35,False,-2,96,0.1009211,-0.1048634,-0.0327582,-2
+mach,geometry-vtail.json,vtail47_it+4.5,False,4,4,1e-06,0.35,False,0,96,0.2891446,-0.1536825,0,0
+mach,geometry-vtail.json,vtail47_it+4.5,False,4,4,1e-06,0.35,False,2,96,0.4661277,-0.2068504,0.0327582,2
+mach,geometry-vtail.json,vtail47_it+4.5,False,4,4,1e-06,0.35,False,4,96,0.6468356,-0.2643844,0.0655164,4
+mach,geometry-vtail.json,vtail47_it+4.5,False,4,4,1e-06,0.35,False,6,96,0.8333248,-0.3156049,0.0982746,6
+mach,geometry-vtail.json,vtail47_it+4.5,False,4,4,1e-06,0.35,False,8,96,0.9899696,-0.3374565,0.1310328,8
+mach,geometry-vtail.json,vtail47_it+0,True,4,4,1e-06,0.35,False,-4,96,-0.1588818,0.1254368,-0.0655164,-4
+mach,geometry-vtail.json,vtail47_it+0,True,4,4,1e-06,0.35,False,-2,96,0.02856884,0.08099382,-0.0327582,-2
+mach,geometry-vtail.json,vtail47_it+0,True,4,4,1e-06,0.35,False,0,96,0.2218129,0.02086658,0,0
+mach,geometry-vtail.json,vtail47_it+0,True,4,4,1e-06,0.35,False,2,96,0.4013616,-0.03747917,0.0327582,2
+mach,geometry-vtail.json,vtail47_it+0,True,4,4,1e-06,0.35,False,4,96,0.5793753,-0.08584118,0.0655164,4
+mach,geometry-vtail.json,vtail47_it+0,True,4,4,1e-06,0.35,False,6,96,0.76855,-0.141498,0.0982746,6
+mach,geometry-vtail.json,vtail47_it+0,True,4,4,1e-06,0.35,False,8,96,0.9418089,-0.2050711,0.1310328,8
+mach,geometry-vtail.json,vtail47_it-5,False,4,4,1e-06,0.35,False,-4,96,-0.2281588,0.2976072,-0.0655164,-4
+mach,geometry-vtail.json,vtail47_it-5,False,4,4,1e-06,0.35,False,-2,96,-0.03909415,0.2508578,-0.0327582,-2
+mach,geometry-vtail.json,vtail47_it-5,False,4,4,1e-06,0.35,False,0,96,0.1507225,0.2012808,0,0
+mach,geometry-vtail.json,vtail47_it-5,False,4,4,1e-06,0.35,False,2,96,0.3252102,0.1579233,0.0327582,2
+mach,geometry-vtail.json,vtail47_it-5,False,4,4,1e-06,0.35,False,4,96,0.5039685,0.1096987,0.0655164,4
+mach,geometry-vtail.json,vtail47_it-5,False,4,4,1e-06,0.35,False,6,96,0.6938866,0.05416771,0.0982746,6
+mach,geometry-vtail.json,vtail47_it-5,False,4,4,1e-06,0.35,False,8,96,0.8641592,0.0002852081,0.1310328,8
+mach,geometry-vtail.json,vtail47_it-9.5,False,4,4,1e-06,0.35,False,-4,96,-0.2516239,0.354611,-0.0655164,-4
+mach,geometry-vtail.json,vtail47_it-9.5,False,4,4,1e-06,0.35,False,-2,96,-0.08768616,0.371723,-0.0327582,-2
+mach,geometry-vtail.json,vtail47_it-9.5,False,4,4,1e-06,0.35,False,0,96,0.09672054,0.3364745,0,0
+mach,geometry-vtail.json,vtail47_it-9.5,False,4,4,1e-06,0.35,False,2,96,0.2716322,0.2928802,0.0327582,2
+mach,geometry-vtail.json,vtail47_it-9.5,False,4,4,1e-06,0.35,False,4,96,0.4499763,0.246731,0.0655164,4
+mach,geometry-vtail.json,vtail47_it-9.5,False,4,4,1e-06,0.35,False,6,96,0.6355391,0.2035626,0.0982746,6
+mach,geometry-vtail.json,vtail47_it-9.5,False,4,4,1e-06,0.35,False,8,96,0.8030546,0.1582636,0.1310328,8
+mach,geometry-vtail.json,vtail35_it+0,True,4,4,1e-06,0.35,False,-4,96,-0.182327,0.1849554,-0.0655164,-4
+mach,geometry-vtail.json,vtail35_it+0,True,4,4,1e-06,0.35,False,-2,96,0.01286711,0.1208721,-0.0327582,-2
+mach,geometry-vtail.json,vtail35_it+0,True,4,4,1e-06,0.35,False,0,96,0.2141304,0.04033821,0,0
+mach,geometry-vtail.json,vtail35_it+0,True,4,4,1e-06,0.35,False,2,96,0.4018969,-0.03913816,0.0327582,2
+mach,geometry-vtail.json,vtail35_it+0,True,4,4,1e-06,0.35,False,4,96,0.5881071,-0.1087209,0.0655164,4
+mach,geometry-vtail.json,vtail35_it+0,True,4,4,1e-06,0.35,False,6,96,0.7858883,-0.1866984,0.0982746,6
+mach,geometry-vtail.json,vtail35_it+0,True,4,4,1e-06,0.35,False,8,96,0.9682368,-0.2742769,0.1310328,8
+mach,geometry-vtail.json,vtail35_it-5,False,4,4,1e-06,0.35,False,-4,96,-0.2861716,0.4429335,-0.0655164,-4
+mach,geometry-vtail.json,vtail35_it-5,False,4,4,1e-06,0.35,False,-2,96,-0.0916854,0.3833255,-0.0327582,-2
+mach,geometry-vtail.json,vtail35_it-5,False,4,4,1e-06,0.35,False,0,96,0.1067375,0.3124483,0,0
+mach,geometry-vtail.json,vtail35_it-5,False,4,4,1e-06,0.35,False,2,96,0.2909208,0.2449957,0.0327582,2
+mach,geometry-vtail.json,vtail35_it-5,False,4,4,1e-06,0.35,False,4,96,0.4762799,0.1802397,0.0655164,4
+mach,geometry-vtail.json,vtail35_it-5,False,4,4,1e-06,0.35,False,6,96,0.6756732,0.1006672,0.0982746,6
+mach,geometry-vtail.json,vtail35_it-5,False,4,4,1e-06,0.35,False,8,96,0.8533672,0.02795014,0.1310328,8
+mach,geometry-vtail.json,vtail55_it+0,True,4,4,1e-06,0.35,False,-4,96,-0.1435588,0.08661894,-0.0655164,-4
+mach,geometry-vtail.json,vtail55_it+0,True,4,4,1e-06,0.35,False,-2,96,0.0391621,0.05405037,-0.0327582,-2
+mach,geometry-vtail.json,vtail55_it+0,True,4,4,1e-06,0.35,False,0,96,0.2263106,0.009459723,0,0
+mach,geometry-vtail.json,vtail55_it+0,True,4,4,1e-06,0.35,False,2,96,0.3996172,-0.03274875,0.0327582,2
+mach,geometry-vtail.json,vtail55_it+0,True,4,4,1e-06,0.35,False,4,96,0.5726468,-0.06809395,0.0655164,4
+mach,geometry-vtail.json,vtail55_it+0,True,4,4,1e-06,0.35,False,6,96,0.7552728,-0.1065854,0.0982746,6
+mach,geometry-vtail.json,vtail55_it+0,True,4,4,1e-06,0.35,False,8,96,0.9218239,-0.1522245,0.1310328,8
+mach,geometry-vtail.json,vtail55_it-5,False,4,4,1e-06,0.35,False,-4,96,-0.1912835,0.2048848,-0.0655164,-4
+mach,geometry-vtail.json,vtail55_it-5,False,4,4,1e-06,0.35,False,-2,96,-0.007910265,0.1720377,-0.0327582,-2
+mach,geometry-vtail.json,vtail55_it-5,False,4,4,1e-06,0.35,False,0,96,0.176272,0.1363419,0,0
+mach,geometry-vtail.json,vtail55_it-5,False,4,4,1e-06,0.35,False,2,96,0.344496,0.108657,0.0327582,2
+mach,geometry-vtail.json,vtail55_it-5,False,4,4,1e-06,0.35,False,4,96,0.5186753,0.07208048,0.0655164,4
+mach,geometry-vtail.json,vtail55_it-5,False,4,4,1e-06,0.35,False,6,96,0.7023944,0.03239374,0.0982746,6
+mach,geometry-vtail.json,vtail55_it-5,False,4,4,1e-06,0.35,False,8,96,0.8680055,-0.009449013,0.1310328,8
+quarter chord,geometry-vtail.json,vtail47_it+4.5,False,4,4,1e-06,0.035,True,-4,96,-0.08293433,-0.05069896,-0.0655164,-4
+quarter chord,geometry-vtail.json,vtail47_it+4.5,False,4,4,1e-06,0.035,True,-2,96,0.09773823,-0.105626,-0.0327582,-2
+quarter chord,geometry-vtail.json,vtail47_it+4.5,False,4,4,1e-06,0.035,True,0,96,0.2764129,-0.1553583,0,0
+quarter chord,geometry-vtail.json,vtail47_it+4.5,False,4,4,1e-06,0.035,True,2,96,0.4449222,-0.2103575,0.0327582,2
+quarter chord,geometry-vtail.json,vtail47_it+4.5,False,4,4,1e-06,0.035,True,4,96,0.6173603,-0.2701526,0.0655164,4
+quarter chord,geometry-vtail.json,vtail47_it+4.5,False,4,4,1e-06,0.035,True,6,96,0.7955181,-0.3239917,0.0982746,6
+quarter chord,geometry-vtail.json,vtail47_it+4.5,False,4,4,1e-06,0.035,True,8,96,0.9451581,-0.3480549,0.1310328,8
+quarter chord,geometry-vtail.json,vtail47_it-5,False,4,4,1e-06,0.035,True,-4,96,-0.2187937,0.2906663,-0.0655164,-4
+quarter chord,geometry-vtail.json,vtail47_it-5,False,4,4,1e-06,0.035,True,-2,96,-0.03978877,0.243897,-0.0327582,-2
+quarter chord,geometry-vtail.json,vtail47_it-5,False,4,4,1e-06,0.035,True,0,96,0.1397485,0.1949696,0,0
+quarter chord,geometry-vtail.json,vtail47_it-5,False,4,4,1e-06,0.035,True,2,96,0.3047732,0.1523163,0.0327582,2
+quarter chord,geometry-vtail.json,vtail47_it-5,False,4,4,1e-06,0.035,True,4,96,0.473859,0.1054788,0.0655164,4
+quarter chord,geometry-vtail.json,vtail47_it-5,False,4,4,1e-06,0.035,True,6,96,0.6536584,0.05193837,0.0982746,6
+quarter chord,geometry-vtail.json,vtail47_it-5,False,4,4,1e-06,0.035,True,8,96,0.8151069,0.0004431667,0.1310328,8
+quarter chord,geometry-vtail.json,vtail47_it-9.5,False,4,4,1e-06,0.035,True,-4,96,-0.2488759,0.3630957,-0.0655164,-4
+quarter chord,geometry-vtail.json,vtail47_it-9.5,False,4,4,1e-06,0.035,True,-2,96,-0.09410003,0.3778273,-0.0327582,-2
+quarter chord,geometry-vtail.json,vtail47_it-9.5,False,4,4,1e-06,0.035,True,0,96,0.08074081,0.3417171,0,0
+quarter chord,geometry-vtail.json,vtail47_it-9.5,False,4,4,1e-06,0.035,True,2,96,0.2468139,0.2975812,0.0327582,2
+quarter chord,geometry-vtail.json,vtail47_it-9.5,False,4,4,1e-06,0.035,True,4,96,0.4162114,0.2512238,0.0655164,4
+quarter chord,geometry-vtail.json,vtail47_it-9.5,False,4,4,1e-06,0.035,True,6,96,0.5926009,0.2078386,0.0982746,6
+quarter chord,geometry-vtail.json,vtail47_it-9.5,False,4,4,1e-06,0.035,True,8,96,0.7522358,0.1626239,0.1310328,8
+quarter chord,geometry-vtail.json,vtail35_it-5,False,4,4,1e-06,0.035,True,-4,96,-0.2708996,0.4233873,-0.0655164,-4
+quarter chord,geometry-vtail.json,vtail35_it-5,False,4,4,1e-06,0.035,True,-2,96,-0.08621818,0.362326,-0.0327582,-2
+quarter chord,geometry-vtail.json,vtail35_it-5,False,4,4,1e-06,0.035,True,0,96,0.1017196,0.2920425,0,0
+quarter chord,geometry-vtail.json,vtail35_it-5,False,4,4,1e-06,0.035,True,2,96,0.2758562,0.2263533,0.0327582,2
+quarter chord,geometry-vtail.json,vtail35_it-5,False,4,4,1e-06,0.035,True,4,96,0.4508274,0.1645101,0.0655164,4
+quarter chord,geometry-vtail.json,vtail35_it-5,False,4,4,1e-06,0.035,True,6,96,0.6388642,0.08990518,0.0982746,6
+quarter chord,geometry-vtail.json,vtail35_it-5,False,4,4,1e-06,0.035,True,8,96,0.8064565,0.02266552,0.1310328,8
+quarter chord,geometry-vtail.json,vtail55_it-5,False,4,4,1e-06,0.035,True,-4,96,-0.1831765,0.2008133,-0.0655164,-4
+quarter chord,geometry-vtail.json,vtail55_it-5,False,4,4,1e-06,0.035,True,-2,96,-0.009914779,0.1682069,-0.0327582,-2
+quarter chord,geometry-vtail.json,vtail55_it-5,False,4,4,1e-06,0.035,True,0,96,0.1640527,0.1330812,0,0
+quarter chord,geometry-vtail.json,vtail55_it-5,False,4,4,1e-06,0.035,True,2,96,0.3229529,0.1057873,0.0327582,2
+quarter chord,geometry-vtail.json,vtail55_it-5,False,4,4,1e-06,0.035,True,4,96,0.4876426,0.07017019,0.0655164,4
+quarter chord,geometry-vtail.json,vtail55_it-5,False,4,4,1e-06,0.035,True,6,96,0.6615468,0.03172641,0.0982746,6
+quarter chord,geometry-vtail.json,vtail55_it-5,False,4,4,1e-06,0.035,True,8,96,0.8186368,-0.008483363,0.1310328,8
