@@ -65,7 +65,7 @@ Without the body term:
 
 ## Geometry
 
-**Everything in the headline columns matches the tested geometry.** Each of the 866 solves was read back from the panels that were solved, 69,247 checks in all, against the source JSON. Exact cases had no miss. The read-back was given 16 wrong aircraft and [caught all of them](readback-proof.csv). [Largest differences](readback.csv)
+**Everything in the headline columns matches the tested geometry.** Of 866 solves, 831 were read back from the panels that were solved, 69,247 checks in all, against the source JSON. The other 35 are the quarter-chord variant below, which is off by design. Exact cases had no miss. The read-back was given 16 wrong aircraft and [caught all of them](readback-proof.csv). [Largest differences](readback.csv)
 
 What the evaluator's path cannot hold:
 
