@@ -679,14 +679,18 @@ class _Study:
             rows["pitch_trim_throw"] = open_row(self.travel_gap or "Pitch model band is unavailable")
         if self.avl_pitch_authority:
             if station and phase == "launch" and self.thresholds("helix_angle"):
-                rows["helix_angle"] = (open_row("W4 command is unresolved") if self.full_roll_deg is None else
-                                       self.roll_row(model, sample, band, full_roll=self.full_roll_deg))
+                if self.full_roll_deg is None:
+                    rows["helix_angle"] = open_row("W4 command is unresolved")
+                else:
+                    with stage("cg_launch_roll", cg_roll=True):
+                        rows["helix_angle"] = self.roll_row(model, sample, band, full_roll=self.full_roll_deg)
         elif self.travel is not None and band is not None:
             rows["control_mixing_travel"] = mixing_travel_check(
                 sample, self.travel, band, self.setup.study.get("full_roll_deg"),
             )
             if phase == "launch" and self.thresholds("helix_angle"):
-                rows["helix_angle"] = self.roll_row(model, sample, band)
+                with stage("cg_launch_roll", cg_roll=True) if station else nullcontext():
+                    rows["helix_angle"] = self.roll_row(model, sample, band)
         else:
             for name in ("control_mixing_travel", "helix_angle"):
                 if name != "helix_angle" or phase == "launch":
